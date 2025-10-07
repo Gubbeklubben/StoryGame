@@ -12,7 +12,7 @@
 
     <Target Name="BuildFrontend" BeforeTargets="Build">
         <Exec Command="npm install" />
-        <Exec Command="npm run copy-client-libraries" />
+        <Exec Command="npx copyfiles -u 1 node_modules/jquery/dist/** node_modules/bootstrap/dist/** wwwroot/lib/" />
     </Target>
 
 </Project>

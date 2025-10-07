@@ -4,8 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "copy-client-libraries": "for lib in jquery bootstrap; do mkdir -p wwwroot/lib/$lib && cp -R node_modules/$lib/dist wwwroot/lib/$lib; done"
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
     "type": "git",
@@ -20,6 +19,7 @@
   "homepage": "https://github.com/Gubbeklubben/StoryGameMVC#readme",
   "dependencies": {
     "bootstrap": "^5.3.8",
+    "copyfiles": "^2.4.1",
     "jquery": "^3.7.1"
   }
 }
