@@ -7,7 +7,12 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.20" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.20" />
     </ItemGroup>
+
+    <Target Name="BuildFrontend" BeforeTargets="Build">
+        <Exec Command="npm install" />
+        <Exec Command="npm run copy-client-libraries" />
+    </Target>
 
 </Project>
