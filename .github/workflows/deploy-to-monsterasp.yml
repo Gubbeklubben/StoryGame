@@ -119,10 +119,26 @@ jobs:
           if ($publishUrl) {
             $base = $publishUrl.Trim()
             if ($base.EndsWith('/')) { $base = $base.TrimEnd('/') }
-            if ($base -notmatch '^https?://') { $base = "https://$base" }
-            $computerName = "$base/msdeploy.axd?site=$site"
-          }
-          else {
+            # If a full msdeploy endpoint is provided, respect it and ensure it contains the site query
+            if ($base -match 'msdeploy\.axd') {
+              if ($base -notmatch '([?&])site=') {
+                if ($base -match '\?') { $base = "$base&site=$site" } else { $base = "$base?site=$site" }
+              }
+              $computerName = $base
+            }
+            else {
+              # Ensure scheme and default to :8172 if no explicit port is provided
+              if ($base -notmatch '^https?://') { $base = "https://$base" }
+              # Insert :8172 when missing a port
+              if ($base -notmatch 'https?://[^/:]+:\d+') {
+                # Split into scheme://host[:port][/path]
+                $uri = [Uri]$base
+                $hostWithPort = if ($uri.Port -gt 0 -and $uri.IsDefaultPort -eq $false) { $uri.Authority } else { "$($uri.Host):8172" }
+                $base = "$($uri.Scheme)://$hostWithPort"
+              }
+              $computerName = "$base/msdeploy.axd?site=$site"
+            }
+          } else {
             $server = $env:SERVER
             $port = $env:PORT
             if (-not $server -or -not $port) {
@@ -134,7 +150,9 @@ jobs:
             $computerName = "https://${srv}:${port}/msdeploy.axd?site=${site}"
           }
 
-          Write-Host "Computed publish endpoint: $computerName"
+          # Log a sanitized endpoint (hide query values)
+          $redacted = $computerName -replace '(site=)[^&]+', '$1****'
+          Write-Host "Computed publish endpoint: $redacted"
           Write-Host "Deploying folder: $publishPath -> IIS site/app: $site"
 
           # Build arguments explicitly to avoid quoting issues
