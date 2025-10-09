@@ -56,38 +56,38 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	updateHudFromStory();
 
-	/* Theme toggle: switches between retro and adventure themes, persists selection */
+	/* Theme toggle: switches between retro and cyberpunk themes, persists selection */
 	var THEME_KEY = 'sg_theme';
 	function applyTheme(theme) {
 		var body = document.body;
-		if (theme === 'adventure') {
+		if (theme === 'cyberpunk') {
 			body.classList.remove('theme-retro');
-			body.classList.add('theme-adventure');
-			// update favicon to leather/gold (use existing favicon.ico as fallback)
+			body.classList.add('theme-cyberpunk');
+			// update favicon to neon/cyberpunk (fallback to existing favicon)
 			var icon = document.querySelector('link[rel="icon"]');
-			if (icon) icon.href = '/favicon.ico';
+			if (icon) icon.href = '/img/pixel-avatar.svg';
 		} else {
-			body.classList.remove('theme-adventure');
+			body.classList.remove('theme-cyberpunk');
 			body.classList.add('theme-retro');
 			var icon = document.querySelector('link[rel="icon"]');
 			if (icon) icon.href = '/img/pixel-avatar.svg';
 		}
 		// small visual feedback
-		var toggle = document.getElementById('theme-toggle');
-		if (toggle) toggle.textContent = theme === 'adventure' ? 'Adventure' : 'Retro';
+	var toggle = document.getElementById('theme-toggle');
+	if (toggle) toggle.textContent = theme === 'cyberpunk' ? 'Cyberpunk' : 'Retro';
 	}
 
 	// initialize theme from localStorage
 	var saved = localStorage.getItem(THEME_KEY) || 'retro';
-	applyTheme(saved === 'adventure' ? 'adventure' : 'retro');
+	applyTheme(saved === 'cyberpunk' ? 'cyberpunk' : 'retro');
 
 	var toggleBtn = document.getElementById('theme-toggle');
 	if (toggleBtn) {
 		toggleBtn.addEventListener('click', function () {
-			var current = document.body.classList.contains('theme-retro') ? 'retro' : 'adventure';
-			var next = current === 'retro' ? 'adventure' : 'retro';
+			var current = document.body.classList.contains('theme-retro') ? 'retro' : 'cyberpunk';
+			var next = current === 'retro' ? 'cyberpunk' : 'retro';
 			applyTheme(next);
-			localStorage.setItem(THEME_KEY, next === 'adventure' ? 'adventure' : 'retro');
+			localStorage.setItem(THEME_KEY, next === 'cyberpunk' ? 'cyberpunk' : 'retro');
 		});
 	}
 

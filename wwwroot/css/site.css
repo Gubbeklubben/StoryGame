@@ -93,88 +93,94 @@ body {
 /* Accessibility focus outline override */
 button:focus { outline: none; }
 
-/* Indiana-Jones: Leather & Gold theme */
+
+/* Cyberpunk: Neon dramatic theme */
 :root {
-  --ad-bg: #f3efe6; /* parchment-like */
-  --ad-leather: #6b3f2b; /* dark leather */
-  --ad-leather-2: #8a5a3b; /* lighter leather */
-  --ad-gold: #d6b24a; /* warm gold */
-  --ad-dark: #2e2a26;
+  --cyb-bg: #071025; /* deep indigo/near-black */
+  --cyb-panel: #0b1220; /* card panel dark */
+  --cyb-neon: #00ffd1; /* aqua neon */
+  --cyb-pink: #ff00d0; /* magenta/neon */
+  --cyb-accent: #7c5cff; /* violet accent */
+  --cyb-text: #e6f7ff; /* light cyan text */
 }
 
-body.theme-adventure {
-  background: linear-gradient(180deg, #efe7d6 0%, #e6dccb 60%);
-  color: var(--ad-dark);
-  font-family: 'Georgia', 'Times New Roman', serif;
+body.theme-cyberpunk {
+  background: radial-gradient(circle at 10% 10%, rgba(124,92,255,0.06), transparent 15%), linear-gradient(180deg, #050712 0%, var(--cyb-bg) 60%);
+  color: var(--cyb-text);
+  font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
 }
 
-.header-adventure {
-  background: linear-gradient(90deg, var(--ad-leather) 0%, var(--ad-leather-2) 60%);
-  border-bottom: 4px solid rgba(0,0,0,0.12);
+.header-cyberpunk {
+  background: linear-gradient(90deg, rgba(12,14,28,1) 0%, rgba(6,8,20,1) 100%);
+  border-bottom: 3px solid rgba(124,92,255,0.14);
 }
 
 .navbar-brand .fw-bold {
-  color: var(--ad-gold) !important;
-  text-shadow: 0 1px 0 rgba(0,0,0,0.6);
+  color: var(--cyb-neon) !important;
+  text-shadow: 0 0 8px rgba(0,255,209,0.12), 0 0 18px rgba(255,0,208,0.06);
 }
 
-.navbar-brand small {
-  color: rgba(255, 236, 167, 0.9) !important;
-}
+.navbar-brand small { color: rgba(198,255,245,0.85) !important; }
 
 .hud .badge {
-  background: linear-gradient(180deg, rgba(0,0,0,0.12), rgba(255,255,255,0.02));
-  color: var(--ad-gold);
-  border: 1px solid rgba(0,0,0,0.12);
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  color: var(--cyb-neon);
+  border: 1px solid rgba(124,92,255,0.12);
+  text-shadow: 0 0 6px rgba(0,255,209,0.08);
 }
 
 .story-card {
-  background: linear-gradient(180deg, #fbf5eb 0%, #f1e8d7 100%);
-  border: 1px solid rgba(0,0,0,0.1);
+  background: linear-gradient(180deg, rgba(5,7,16,0.9), rgba(7,12,24,0.95));
+  border: 1px solid rgba(124,92,255,0.08);
+  box-shadow: 0 8px 30px rgba(7,12,24,0.6), 0 0 40px rgba(124,92,255,0.03) inset;
 }
 
 .story-avatar {
   border-radius:6px;
-  border: 2px solid rgba(0,0,0,0.08);
+  border: 2px solid rgba(0,255,209,0.12);
+  box-shadow: 0 6px 20px rgba(0,255,209,0.06);
+  background-color: #071427;
 }
 
 .choice-btn {
-  background: linear-gradient(180deg, #fff7ea, #f1e2c3);
-  border: 1px solid rgba(0,0,0,0.12);
-  color: var(--ad-dark);
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.12));
+  border: 1px solid rgba(124,92,255,0.12);
+  color: var(--cyb-text);
+  transition: transform 160ms ease, box-shadow 160ms ease, background 200ms ease, border-color 160ms ease;
 }
 
 .choice-btn:hover, .choice-btn:focus {
-  box-shadow: 0 12px 28px rgba(0,0,0,0.18), 0 0 20px rgba(214,178,74,0.06);
+  box-shadow: 0 10px 30px rgba(124,92,255,0.12), 0 0 18px rgba(0,255,209,0.08);
+  transform: translateY(-3px);
+  border-color: rgba(0,255,209,0.28);
 }
 
-.choice-btn .choice-key {
-  color: rgba(0,0,0,0.45);
-}
+.choice-btn .choice-key { color: rgba(198,255,245,0.9); }
 
 .choice-btn .choice-text::before {
-  content: '\1F3D5'; /* small map emoji (decorative) */
+  content: '\25B6'; /* small play/arrow glyph */
   margin-right: 8px;
-  color: var(--ad-leather);
+  color: var(--cyb-pink);
 }
 
-#progress-bar {
-  background: linear-gradient(90deg, var(--ad-gold), #f0d56a);
-}
+#progress-bar { background: linear-gradient(90deg, var(--cyb-neon), var(--cyb-pink)); }
 
-/* subtle parchment texture overlay (low-cost approach) */
-body.theme-adventure::after {
+/* neon scanline overlay and soft vignette for cyberpunk mood */
+body.theme-cyberpunk::before {
   content: '';
-  position: fixed;
-  left: 0; right: 0; top: 0; bottom: 0;
-  pointer-events: none;
-  background-image: radial-gradient(rgba(0,0,0,0.02) 1px, transparent 1px);
-  background-size: 20px 20px;
-  opacity: 0.35;
-  mix-blend-mode: multiply;
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 100% 4px;
+  opacity: 0.06;
 }
 
-/* small responsive tweaks */
+body.theme-cyberpunk::after {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(ellipse at center, rgba(124,92,255,0.04) 0%, transparent 30%), rgba(0,0,0,0.4);
+}
+
+/* small responsive tweaks specific to cyberpunk */
 @media (max-width: 575px) {
   .story-avatar { display:none; }
   .navbar-brand small { display:none; }
@@ -367,7 +373,7 @@ body.theme-retro .card-footer .text-muted {
   text-shadow: 0 1px 0 rgba(0,0,0,0.6);
 }
 
-/* Keep choice text gold on hover/focus (retro and adventure themes) */
+/* Keep choice text neon/contrast on hover/focus (retro and cyberpunk themes) */
 body.theme-retro .choice-btn .choice-text,
 body.theme-retro .choice-btn .choice-key,
 body.theme-retro .choice-btn:hover .choice-text,
@@ -378,14 +384,14 @@ body.theme-retro .choice-btn:focus .choice-key {
   text-shadow: 0 1px 0 rgba(0,0,0,0.6);
 }
 
-body.theme-adventure .choice-btn .choice-text,
-body.theme-adventure .choice-btn .choice-key,
-body.theme-adventure .choice-btn:hover .choice-text,
-body.theme-adventure .choice-btn:focus .choice-text,
-body.theme-adventure .choice-btn:hover .choice-key,
-body.theme-adventure .choice-btn:focus .choice-key {
-  color: var(--ad-gold) !important;
-  text-shadow: none;
+body.theme-cyberpunk .choice-btn .choice-text,
+body.theme-cyberpunk .choice-btn .choice-key,
+body.theme-cyberpunk .choice-btn:hover .choice-text,
+body.theme-cyberpunk .choice-btn:focus .choice-text,
+body.theme-cyberpunk .choice-btn:hover .choice-key,
+body.theme-cyberpunk .choice-btn:focus .choice-key {
+  color: var(--cyb-neon) !important;
+  text-shadow: 0 0 8px rgba(0,255,209,0.08);
 }
 
 /* Golden glow on hover/focus for choice text */
@@ -402,11 +408,11 @@ body.theme-retro .choice-btn:focus .choice-key {
   text-shadow: 0 0 6px rgba(255,217,77,0.9), 0 0 14px rgba(255,217,77,0.28);
 }
 
-body.theme-adventure .choice-btn:hover .choice-text,
-body.theme-adventure .choice-btn:focus .choice-text,
-body.theme-adventure .choice-btn:hover .choice-key,
-body.theme-adventure .choice-btn:focus .choice-key {
-  text-shadow: 0 0 6px rgba(214,178,74,0.95), 0 0 12px rgba(214,178,74,0.22);
+body.theme-cyberpunk .choice-btn:hover .choice-text,
+body.theme-cyberpunk .choice-btn:focus .choice-text,
+body.theme-cyberpunk .choice-btn:hover .choice-key,
+body.theme-cyberpunk .choice-btn:focus .choice-key {
+  text-shadow: 0 0 8px rgba(0,255,209,0.95), 0 0 18px rgba(124,92,255,0.28);
 }
 
 /* Larger card to better display act background images (images are 768px tall) */
@@ -503,15 +509,15 @@ body.theme-retro .story-list .card .card-body p {
   color: rgba(255,255,255,0.88);
 }
 
-/* Adventure theme: light cards with dark text */
-body.theme-adventure .story-list .card {
-  background: rgba(255,255,255,0.96);
-  color: #222222;
-  border: 1px solid rgba(0,0,0,0.08);
+/* Cyberpunk theme: tinted dark cards with neon text */
+body.theme-cyberpunk .story-list .card {
+  background: rgba(8,12,18,0.7);
+  color: var(--cyb-text);
+  border: 1px solid rgba(124,92,255,0.06);
 }
-body.theme-adventure .story-list .card .card-text,
-body.theme-adventure .story-list .card .card-body p {
-  color: rgba(0,0,0,0.78);
+body.theme-cyberpunk .story-list .card .card-text,
+body.theme-cyberpunk .story-list .card .card-body p {
+  color: rgba(230,247,255,0.9);
 }
 
 
