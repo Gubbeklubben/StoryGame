@@ -3,26 +3,44 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - StoryGameBasicMVC</title>
+    <title>@ViewData["Title"] - StoryGameMVC</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/StoryGameBasicMVC.styles.css" asp-append-version="true" />
 </head>
-<body>
+<body class="theme-retro">
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+        <nav class="navbar navbar-expand-md navbar-dark header-retro shadow-sm">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">StoryGameBasicMVC</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                <a class="navbar-brand d-flex align-items-center" asp-area="" asp-controller="Home" asp-action="Index">
+                    <img src="~/favicon.ico" alt="logo" width="32" height="32" class="me-2 rounded" />
+                    <span class="fw-bold">StoryGame</span>
+                    <small class="text-muted ms-2">Choose Your Fate</small>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    <ul class="navbar-nav me-auto mb-2 mb-md-0">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link text-light" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
                     </ul>
+
+                    <div class="d-flex align-items-center hud gap-3">
+                        <div class="hud-item text-center">
+                            <div class="badge bg-primary">Level <span id="hud-level">1</span></div>
+                        </div>
+                        <div class="hud-item text-center">
+                            <div class="badge bg-success">HP <span id="hud-hp">100</span></div>
+                        </div>
+                        <div class="hud-item text-center d-none d-md-block">
+                            <div class="text-muted small">Progress: <span id="hud-progress">0%</span></div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </nav>

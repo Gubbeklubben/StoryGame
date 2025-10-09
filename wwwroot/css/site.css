@@ -20,3 +20,240 @@ html {
 body {
   margin-bottom: 60px;
 }
+
+/* Gamified UI styles */
+.bg-gradient {
+  background: linear-gradient(90deg, #0b3d91 0%, #1e90ff 50%, #2db6ff 100%);
+}
+
+.hud .badge {
+  font-weight: 600;
+  opacity: 0.95;
+}
+
+.story-card {
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.story-avatar {
+  width:48px;
+  height:48px;
+  border-radius:8px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+}
+
+.story-text {
+  white-space: pre-wrap;
+  font-size: 1.05rem;
+}
+
+.choice-btn {
+  background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(0,0,0,0.06));
+  border: 1px solid rgba(255,255,255,0.06);
+  padding: 0.85rem 1rem;
+  transition: transform 150ms ease, box-shadow 150ms ease, background 180ms ease;
+  text-align: left;
+}
+
+.choice-btn .choice-key {
+  font-family: monospace;
+}
+
+.choice-btn:hover, .choice-btn:focus {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(30,144,255,0.18);
+}
+
+.choice-btn:active {
+  transform: translateY(0px) scale(0.995);
+}
+
+.choice-btn:disabled {
+  opacity: 0.6;
+}
+
+.story-progress .progress {
+  background: rgba(255,255,255,0.06);
+}
+
+.pulse {
+  animation: pulse 1.4s infinite ease-in-out;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0.4); }
+  70% { box-shadow: 0 0 0 12px rgba(0, 123, 255, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0); }
+}
+
+/* Small helpers */
+.lead.story-text + .choices { margin-top: 1rem; }
+
+/* Accessibility focus outline override */
+button:focus { outline: none; }
+
+/* Indiana-Jones: Leather & Gold theme */
+:root {
+  --ad-bg: #f3efe6; /* parchment-like */
+  --ad-leather: #6b3f2b; /* dark leather */
+  --ad-leather-2: #8a5a3b; /* lighter leather */
+  --ad-gold: #d6b24a; /* warm gold */
+  --ad-dark: #2e2a26;
+}
+
+body.theme-adventure {
+  background: linear-gradient(180deg, #efe7d6 0%, #e6dccb 60%);
+  color: var(--ad-dark);
+  font-family: 'Georgia', 'Times New Roman', serif;
+}
+
+.header-adventure {
+  background: linear-gradient(90deg, var(--ad-leather) 0%, var(--ad-leather-2) 60%);
+  border-bottom: 4px solid rgba(0,0,0,0.12);
+}
+
+.navbar-brand .fw-bold {
+  color: var(--ad-gold) !important;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.6);
+}
+
+.navbar-brand small {
+  color: rgba(255, 236, 167, 0.9) !important;
+}
+
+.hud .badge {
+  background: linear-gradient(180deg, rgba(0,0,0,0.12), rgba(255,255,255,0.02));
+  color: var(--ad-gold);
+  border: 1px solid rgba(0,0,0,0.12);
+}
+
+.story-card {
+  background: linear-gradient(180deg, #fbf5eb 0%, #f1e8d7 100%);
+  border: 1px solid rgba(0,0,0,0.1);
+}
+
+.story-avatar {
+  border-radius:6px;
+  border: 2px solid rgba(0,0,0,0.08);
+}
+
+.choice-btn {
+  background: linear-gradient(180deg, #fff7ea, #f1e2c3);
+  border: 1px solid rgba(0,0,0,0.12);
+  color: var(--ad-dark);
+}
+
+.choice-btn:hover, .choice-btn:focus {
+  box-shadow: 0 12px 28px rgba(0,0,0,0.18), 0 0 20px rgba(214,178,74,0.06);
+}
+
+.choice-btn .choice-key {
+  color: rgba(0,0,0,0.45);
+}
+
+.choice-btn .choice-text::before {
+  content: '\1F3D5'; /* small map emoji (decorative) */
+  margin-right: 8px;
+  color: var(--ad-leather);
+}
+
+#progress-bar {
+  background: linear-gradient(90deg, var(--ad-gold), #f0d56a);
+}
+
+/* subtle parchment texture overlay (low-cost approach) */
+body.theme-adventure::after {
+  content: '';
+  position: fixed;
+  left: 0; right: 0; top: 0; bottom: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(0,0,0,0.02) 1px, transparent 1px);
+  background-size: 20px 20px;
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+}
+
+/* small responsive tweaks */
+@media (max-width: 575px) {
+  .story-avatar { display:none; }
+  .navbar-brand small { display:none; }
+}
+
+/* Retro 8-bit theme overrides */
+body.theme-retro {
+  background: repeating-linear-gradient(0deg, #081421 0 2px, #051018 2px 4px), linear-gradient(180deg,#071126 0%, #081421 100%);
+  color: #e6f7ff;
+  font-family: 'Press Start 2P', monospace;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.6);
+}
+
+.header-retro {
+  background: linear-gradient(90deg,#0b2a4a 0%, #122e54 100%);
+  border-bottom: 3px solid #0f2844;
+}
+
+.navbar-brand .fw-bold {
+  color: #ffd94d !important;
+  text-shadow: 0 0 6px rgba(255,217,77,0.12);
+}
+
+.story-card {
+  border-radius: 6px;
+  background: linear-gradient(180deg,#071829,#061722);
+  border: 2px solid #0b2b45;
+}
+
+.story-avatar {
+  image-rendering: pixelated;
+  width:56px; height:56px;
+  border-radius: 4px;
+  border: 2px solid #0b2b45;
+}
+
+.story-text {
+  color: #cfefff;
+  font-size: 0.85rem;
+}
+
+.choice-btn {
+  background: linear-gradient(180deg,#0b2b45,#06223a);
+  border: 2px solid #133a5a;
+  color: #e6f7ff;
+  padding: 0.9rem 1rem;
+  box-shadow: none;
+}
+
+.choice-btn .choice-text::before {
+  content: '\2590';
+  margin-right: 8px;
+  color: #ffd94d;
+}
+
+.choice-btn:hover, .choice-btn:focus {
+  transform: none;
+  box-shadow: 0 0 0 3px rgba(255,217,77,0.06), inset 0 0 0 2px rgba(255,217,77,0.02);
+}
+
+#progress-bar {
+  background: linear-gradient(90deg,#ffd94d,#ffda6a);
+}
+
+/* Pixel grid overlay for authenticity */
+body.theme-retro::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 8px 8px, 8px 8px;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+}
+
+/* make choice-key look like pixel labels */
+.choice-key {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  color: #ffd94d;
+}
+
+
