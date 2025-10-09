@@ -272,6 +272,17 @@ ServiceFabricBackup/
 *.ldf
 *.ndf
 
+# Ignore local SQLite DB(s) created by the app (README references AppDatabase.db)
+AppDatabase.db
+*.db
+*.sqlite
+*.sqlite3
+
+# Node debug/log files
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
 # Business Intelligence projects
 *.rdl.data
 *.bim.layout
