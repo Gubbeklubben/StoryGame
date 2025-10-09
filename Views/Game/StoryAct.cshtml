@@ -9,7 +9,8 @@
             <form
                 asp-controller="Game"
                 asp-action="NextStoryAct"
-                asp-route-linkId="@link.LinkId">
+                method="post">
+                <input type="hidden" name="linkId" value="@link.LinkId" />
                 <button type="submit">@link.Text</button>
             </form>
         }

@@ -19,7 +19,8 @@ public class GameController(AppDbContext context) : Controller
         return View("StoryAct", story.RootStoryAct);
     }
 
-    public IActionResult NextStoryAct(int linkId)
+    [HttpPost]
+    public IActionResult NextStoryAct([FromForm] int linkId)
     {
         var link = context.Links
             .Include(link => link.Branches)
