@@ -156,9 +156,13 @@ jobs:
           Write-Host "Deploying folder: $publishPath -> IIS site/app: $site"
 
           # Build arguments explicitly to avoid quoting issues
-          # Quote values to handle special characters in password/username/site
-          function Quote([string]$s) { '"{0}"' -f ($s -replace '"','""') }
-          $dest = ("-dest:iisApp={0},computerName={1},userName={2},password={3},authType=Basic" -f (Quote $site), (Quote $computerName), (Quote $username), (Quote $password))
+          # IMPORTANT: msdeploy can misparse when the entire -dest argument is quoted.
+          # Avoid quoting unless necessary; most hosts' creds (no spaces/commas) work unquoted.
+          if ($password -match '[,\"]') {
+            Write-Error "Password contains a comma or double-quote, which msdeploy cannot parse reliably. Please rotate to a password without ',' or '"' characters."
+            exit 1
+          }
+          $dest = ("-dest:iisApp={0},computerName={1},userName={2},password={3},authType=Basic" -f $site, $computerName, $username, $password)
           $args = @(
             '-verb:sync'
             "-source:contentPath=$publishPath"
