@@ -11,7 +11,7 @@ public class GameController(AppDbContext context) : Controller
         var story = context.Stories
             .Include(story => story.RootStoryAct)
             .ThenInclude(act => act!.Links)
-            .FirstOrDefault(s => s.Title.Equals("Dummy"));
+            .FirstOrDefault(s => s.StoryId == 1);
         
         if (story == null)
             return NotFound();
@@ -22,14 +22,16 @@ public class GameController(AppDbContext context) : Controller
     public IActionResult NextStoryAct(int linkId)
     {
         var link = context.Links
-            .Include(link => link.Branches)
-            .ThenInclude(branch => branch.Destination)
+            .Include(link => link.Condition)
+            .Include(link => link.DefaultDestination)
             .ThenInclude(dest => dest!.Links)
-            .FirstOrDefault(l => l.LinkId == linkId);
+            .Include(link => link.ConditionalDestination)
+            .ThenInclude(dest => dest!.Links)
+            .FirstOrDefault(link => link.LinkId == linkId);
 
         if (link == null)
             return NotFound();
         
-        return View("StoryAct", link.Branches.First(_ => true).Destination);
+        return View("StoryAct", link.DefaultDestination);
     }
 }
