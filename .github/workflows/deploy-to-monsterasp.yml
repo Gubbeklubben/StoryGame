@@ -89,6 +89,7 @@ jobs:
           ALT_SITE: ${{ secrets.SITE }}
           DESTINATION_APP_URL: ${{ secrets.DESTINATIONAPPURL }}
         run: |
+          $ErrorActionPreference = 'Stop'
           $msdeploy = Join-Path ${env:ProgramFiles} 'IIS\Microsoft Web Deploy V3\msdeploy.exe'
           if (-not (Test-Path $msdeploy)) {
             Write-Error "msdeploy.exe not found at $msdeploy. Ensure Web Deploy is available on the runner."
@@ -136,15 +137,18 @@ jobs:
           Write-Host "Computed publish endpoint: $computerName"
           Write-Host "Deploying folder: $publishPath -> IIS site/app: $site"
 
-          # Use IIS application provider to target the site/app directly
-          & $msdeploy `
-            -verb:sync `
-            -source:contentPath="$publishPath" `
-            -dest:iisApp="$site",computerName="$computerName",userName="$username",password="$password",authType="Basic" `
-            -enableRule:AppOffline `
-            -allowUntrusted `
-            -retryAttempts:2 `
-            -verbose
+          # Build arguments explicitly to avoid quoting issues
+          $dest = ("-dest:iisApp={0},computerName={1},userName={2},password={3},authType=Basic" -f $site, $computerName, $username, $password)
+          $args = @(
+            '-verb:sync'
+            "-source:contentPath=$publishPath"
+            $dest
+            '-enableRule:AppOffline'
+            '-allowUntrusted'
+            '-retryAttempts:2'
+            '-verbose'
+          )
+          & $msdeploy @args
 
       - name: Verify deployment (simple HTTP check)
         if: always()
