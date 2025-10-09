@@ -2,7 +2,7 @@
 
 Small ASP.NET Core MVC demo app demonstrating a choose-your-own-adventure story engine backed by SQLite.
 
-![Project Screenshot](screenshot-placeholder.png)  <!-- WARNING: This image file likely doesn't exist yet -->
+![Project Screenshot Placeholder](screenshot-placeholder.png)  <!-- WARNING: This image file likely doesn't exist yet -->
 
 ## Quick overview
 
