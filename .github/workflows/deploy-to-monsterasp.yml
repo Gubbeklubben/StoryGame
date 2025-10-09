@@ -24,8 +24,27 @@ jobs:
       - name: Build
         run: dotnet build --configuration Release --no-restore
 
-      - name: Publish
-        run: dotnet publish --configuration Release --output publish --no-build
+      - name: Publish web project (avoid solution-level -o to fix NETSDK1194)
+        shell: pwsh
+        env:
+          # Optional: set this to the relative path of your web .csproj (e.g., src/StoryGameMVC/StoryGameMVC.csproj)
+          WEB_PROJECT: ${{ vars.WEB_PROJECT }}
+        run: |
+          $proj = $env:WEB_PROJECT
+          if (-not $proj) {
+            $candidates = Get-ChildItem -Recurse -Filter *.csproj | Select-Object -ExpandProperty FullName
+            if (-not $candidates) {
+              Write-Error "No .csproj files found to publish."
+              exit 1
+            }
+            $web = foreach ($c in $candidates) {
+              if (Select-String -Path $c -Pattern 'Sdk="Microsoft.NET.Sdk.Web"' -Quiet) { $c }
+            }
+            if ($web -and $web.Count -gt 0) { $proj = $web[0] }
+            else { $proj = $candidates[0] }
+          }
+          Write-Host "Publishing project: $proj"
+          dotnet publish "$proj" --configuration Release --output publish --no-build
 
       - name: Ensure Web Deploy (msdeploy) is installed
         shell: pwsh
@@ -99,7 +118,7 @@ jobs:
             }
             $srv = $server.Trim()
             if ($srv.EndsWith('/')) { $srv = $srv.TrimEnd('/') }
-            $computerName = "https://$srv:$port/msdeploy.axd?site=$site"
+            $computerName = "https://${srv}:${port}/msdeploy.axd?site=${site}"
           }
 
           Write-Host "Computed publish endpoint: $computerName"
