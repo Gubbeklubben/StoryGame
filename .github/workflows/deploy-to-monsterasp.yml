@@ -31,16 +31,19 @@ jobs:
           # Optional: if you create a repo variable named WEB_PROJECT, it will be picked up here.
           $proj = $env:WEB_PROJECT
           if (-not $proj) {
-            $candidates = Get-ChildItem -Path $env:GITHUB_WORKSPACE -Recurse -Filter *.csproj -File | Select-Object -ExpandProperty FullName
+            $candidates = Get-ChildItem -Path $env:GITHUB_WORKSPACE -Recurse -Filter *.csproj -File
             if (-not $candidates) {
               Write-Error "No .csproj files found to publish."
               exit 1
             }
-            $web = foreach ($c in $candidates) {
-              if (Select-String -Path $c -Pattern 'Sdk="Microsoft.NET.Sdk.Web"' -Quiet) { $c }
+            $web = $candidates `
+              | Where-Object { Select-String -Path $_.FullName -Pattern 'Sdk="Microsoft.NET.Sdk.Web"' -Quiet } `
+              | Select-Object -First 1 -ExpandProperty FullName
+            if (-not $web) {
+              $proj = $candidates | Select-Object -First 1 -ExpandProperty FullName
+            } else {
+              $proj = $web
             }
-            if ($web -and $web.Count -gt 0) { $proj = $web[0] }
-            else { $proj = $candidates[0] }
           }
           $proj = (Resolve-Path -LiteralPath $proj).Path
           $projDir = Split-Path -Path $proj -Parent
@@ -92,7 +95,7 @@ jobs:
             exit 1
           }
           Write-Host "Using msdeploy at $msdeploy"
-          $publishPath = Join-Path (Get-Location) 'publish'
+          $publishPath = Join-Path $env:GITHUB_WORKSPACE 'publish'
           if (-not (Test-Path $publishPath)) {
             Write-Error "Publish folder not found: $publishPath"
             exit 1
