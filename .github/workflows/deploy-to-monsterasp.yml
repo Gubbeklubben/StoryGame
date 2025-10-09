@@ -156,11 +156,14 @@ jobs:
           Write-Host "Deploying folder: $publishPath -> IIS site/app: $site"
 
           # Build arguments explicitly to avoid quoting issues
-          $dest = ("-dest:iisApp={0},computerName={1},userName={2},password={3},authType=Basic" -f $site, $computerName, $username, $password)
+          # Quote values to handle special characters in password/username/site
+          function Quote([string]$s) { '"{0}"' -f ($s -replace '"','""') }
+          $dest = ("-dest:iisApp={0},computerName={1},userName={2},password={3},authType=Basic" -f (Quote $site), (Quote $computerName), (Quote $username), (Quote $password))
           $args = @(
             '-verb:sync'
             "-source:contentPath=$publishPath"
             $dest
+            '-authType:Basic'
             '-enableRule:AppOffline'
             '-allowUntrusted'
             '-retryAttempts:2'
