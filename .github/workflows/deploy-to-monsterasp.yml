@@ -158,20 +158,22 @@ jobs:
           # Build arguments explicitly to avoid quoting issues
           # IMPORTANT: msdeploy can misparse when the entire -dest argument is quoted.
           # Avoid quoting unless necessary; most hosts' creds (no spaces/commas) work unquoted.
-          if ($password -match '[,\"]') {
-            Write-Error "Password contains a comma or double-quote, which msdeploy cannot parse reliably. Please rotate to a password without ',' or '"' characters."
+          if ($password -match '[,\\\"]') {
+            Write-Error "Password contains a comma or double-quote character, which msdeploy cannot parse reliably. Please rotate to a password without comma or double-quote."
             exit 1
           }
-          $dest = ("-dest:iisApp={0},computerName={1},userName={2},password={3},authType=Basic" -f $site, $computerName, $username, $password)
+          # Follow MonsterASP guidance: use contentPath provider on destination and includeAcls=False
+          $dest = ("-dest:contentPath={0},computerName={1},userName={2},password={3},authtype=Basic,includeAcls=False" -f $site, $computerName, $username, $password)
           $args = @(
-            '-verb:sync'
+            "-verb:sync"
             "-source:contentPath=$publishPath"
             $dest
-            '-authType:Basic'
-            '-enableRule:AppOffline'
-            '-allowUntrusted'
-            '-retryAttempts:2'
-            '-verbose'
+            "-allowUntrusted"
+            "-disableLink:AppPoolExtension"
+            "-disableLink:ContentExtension"
+            "-disableLink:CertificateExtension"
+            "-retryAttempts:2"
+            "-verbose"
           )
           & $msdeploy @args
 
