@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 8 8" shape-rendering="crispEdges">
+  <!-- Simple 8x8 pixel adventurer avatar -->
+  <rect width="8" height="8" fill="#071829"/>
+  <!-- hat -->
+  <rect x="1" y="0" width="6" height="1" fill="#6b3f2b"/>
+  <rect x="2" y="1" width="4" height="1" fill="#8a5a3b"/>
+  <!-- face -->
+  <rect x="2" y="2" width="4" height="2" fill="#ffd9a6"/>
+  <!-- eyes -->
+  <rect x="3" y="2" width="1" height="1" fill="#2e2a26"/>
+  <rect x="4" y="2" width="1" height="1" fill="#2e2a26"/>
+  <!-- jacket -->
+  <rect x="1" y="4" width="6" height="3" fill="#3b5a3a"/>
+</svg>

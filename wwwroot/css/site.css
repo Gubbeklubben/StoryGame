@@ -182,52 +182,75 @@ body.theme-adventure::after {
 
 /* Retro 8-bit theme overrides */
 body.theme-retro {
-  background: repeating-linear-gradient(0deg, #081421 0 2px, #051018 2px 4px), linear-gradient(180deg,#071126 0%, #081421 100%);
-  color: #e6f7ff;
+  background-color: #071126;
+  background-image: url('/img/pixel-tile.svg');
+  background-repeat: repeat;
+  /* stronger base text color for better contrast */
+  color: #ffffff;
   font-family: 'Press Start 2P', monospace;
-  text-shadow: 0 1px 0 rgba(0,0,0,0.6);
+  text-shadow: 0 1px 0 rgba(0,0,0,0.45);
 }
 
 .header-retro {
-  background: linear-gradient(90deg,#0b2a4a 0%, #122e54 100%);
-  border-bottom: 3px solid #0f2844;
+  background: linear-gradient(90deg,#071a36 0%, #102a48 100%);
+  border-bottom: 3px solid #07182b;
 }
 
 .navbar-brand .fw-bold {
-  color: #ffd94d !important;
-  text-shadow: 0 0 6px rgba(255,217,77,0.12);
+  color: #fff3a6 !important;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.5);
 }
 
 .story-card {
   border-radius: 6px;
-  background: linear-gradient(180deg,#071829,#061722);
-  border: 2px solid #0b2b45;
+  background: linear-gradient(180deg,#051526,#04141a);
+  border: 2px solid #0b314f;
+}
+
+.story-card {
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  transition: background-image 400ms ease-in-out, box-shadow 300ms ease;
+}
+
+.story-card.bg-loaded {
+  box-shadow: 0 12px 30px rgba(0,0,0,0.5) inset;
 }
 
 .story-avatar {
-  image-rendering: pixelated;
   width:56px; height:56px;
   border-radius: 4px;
   border: 2px solid #0b2b45;
+  background-image: url('/img/pixel-avatar.svg');
+  background-size: cover;
+  image-rendering: pixelated;
 }
 
 .story-text {
-  color: #cfefff;
-  font-size: 0.85rem;
+  /* brighter, higher contrast story text */
+  color: #ffffff;
+  font-size: 0.9rem;
+  line-height: 1.45;
 }
 
 .choice-btn {
-  background: linear-gradient(180deg,#0b2b45,#06223a);
-  border: 2px solid #133a5a;
-  color: #e6f7ff;
+  /* slightly translucent so backdrop blur can be seen behind */
+  background: rgba(6,34,57,0.64);
+  border: 2px solid rgba(22,72,107,0.6);
+  color: #f3f4f6;
   padding: 0.9rem 1rem;
   box-shadow: none;
 }
 
 .choice-btn .choice-text::before {
-  content: '\2590';
-  margin-right: 8px;
-  color: #ffd94d;
+  content: '';
+  display:inline-block;
+  width:18px; height:18px;
+  margin-right:8px;
+  vertical-align:middle;
+  background-image: url('/img/pixel-map.svg');
+  background-size: contain;
 }
 
 .choice-btn:hover, .choice-btn:focus {
@@ -249,11 +272,246 @@ body.theme-retro::before {
   mix-blend-mode: overlay;
 }
 
+/* Dim the tiled background slightly to reduce visual noise */
+body.theme-retro::after {
+  content: '';
+  position: fixed; inset: 0;
+  background: rgba(3,10,16,0.28);
+  pointer-events: none;
+}
+
+/* Backdrop inside the card for better text contrast */
+.story-card .card-body {
+  background: rgba(0,0,0,0.24);
+  padding: 1.25rem;
+  border-radius: 6px;
+}
+
+/* Only blur the small area behind the story description for readability */
+.story-desc {
+  position: relative; /* establish stacking context for the overlay */
+}
+
+.story-desc::before {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; top: 0; bottom: 0;
+  background: rgba(0,0,0,0.18);
+  backdrop-filter: blur(6px) saturate(1.05);
+  -webkit-backdrop-filter: blur(6px) saturate(1.05);
+  pointer-events: none;
+  border-radius: 6px;
+  z-index: 1; /* sit above the background image but below the text */
+}
+
+/* ensure the text sits above the blur overlay */
+.story-desc .story-text,
+.story-desc > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Fallback for browsers without backdrop-filter: use a stronger opaque background */
+@supports not ((-webkit-backdrop-filter: blur(0)) or (backdrop-filter: blur(0))) {
+  .story-desc::before {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(0,0,0,0.45);
+  }
+}
+
+/* Make footer/tips legible by slightly elevating them */
+.story-card .card-footer {
+  background: transparent;
+  padding-top: 0.75rem;
+  opacity: 0.95;
+}
+
 /* make choice-key look like pixel labels */
 .choice-key {
   font-family: 'Press Start 2P', monospace;
   font-size: 9px;
+  color: #f3f4f6; /* light gray by default */
+}
+
+/* Improve contrast for muted/grey text on retro dark background */
+body.theme-retro .text-muted,
+body.theme-retro .navbar-brand small,
+body.theme-retro .card-header small,
+body.theme-retro .card-footer small,
+body.theme-retro .card-footer .text-muted {
+  color: rgba(255,255,255,0.78) !important;
+}
+
+/* Make the small 'Act' label and footer tips more legible */
+.story-card .card-header small {
+  color: rgba(255,255,255,0.72) !important;
+  opacity: 1;
+}
+
+.story-card .card-footer {
+  color: rgba(255,255,255,0.7);
+}
+
+
+/* HUD badges - clearer, higher contrast */
+.header-retro .hud .badge {
+  background: #133a5a;
   color: #ffd94d;
+  border: 1px solid rgba(255,217,77,0.08);
+}
+
+/* Story title contrast */
+.story-card .card-header h4 {
+  color: #ffd94d;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.6);
+}
+
+/* Keep choice text gold on hover/focus (retro and adventure themes) */
+body.theme-retro .choice-btn .choice-text,
+body.theme-retro .choice-btn .choice-key,
+body.theme-retro .choice-btn:hover .choice-text,
+body.theme-retro .choice-btn:focus .choice-text,
+body.theme-retro .choice-btn:hover .choice-key,
+body.theme-retro .choice-btn:focus .choice-key {
+  color: #f3f4f6 !important; /* keep light gray text */
+  text-shadow: 0 1px 0 rgba(0,0,0,0.6);
+}
+
+body.theme-adventure .choice-btn .choice-text,
+body.theme-adventure .choice-btn .choice-key,
+body.theme-adventure .choice-btn:hover .choice-text,
+body.theme-adventure .choice-btn:focus .choice-text,
+body.theme-adventure .choice-btn:hover .choice-key,
+body.theme-adventure .choice-btn:focus .choice-key {
+  color: var(--ad-gold) !important;
+  text-shadow: none;
+}
+
+/* Golden glow on hover/focus for choice text */
+.choice-btn .choice-text,
+.choice-btn .choice-key {
+  transition: color 160ms ease, text-shadow 220ms ease;
+}
+
+body.theme-retro .choice-btn:hover .choice-text,
+body.theme-retro .choice-btn:focus .choice-text,
+body.theme-retro .choice-btn:hover .choice-key,
+body.theme-retro .choice-btn:focus .choice-key {
+  /* warmer, pixel-friendly glow */
+  text-shadow: 0 0 6px rgba(255,217,77,0.9), 0 0 14px rgba(255,217,77,0.28);
+}
+
+body.theme-adventure .choice-btn:hover .choice-text,
+body.theme-adventure .choice-btn:focus .choice-text,
+body.theme-adventure .choice-btn:hover .choice-key,
+body.theme-adventure .choice-btn:focus .choice-key {
+  text-shadow: 0 0 6px rgba(214,178,74,0.95), 0 0 12px rgba(214,178,74,0.22);
+}
+
+/* Larger card to better display act background images (images are 768px tall) */
+.story-card {
+  /* allow the card to expand vertically and keep header/footer visible */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  /* match image bounds and fill the card area */
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center center;
+  min-height: 480px; /* mobile-friendly minimum */
+  box-sizing: border-box; /* ensure border is included in bounds */
+  position: relative; /* for pseudo overlays (pixel grid, overlays) */
+}
+
+/* --- Retro: force nearest-neighbor scaling for pixel assets --- */
+body.theme-retro img,
+body.theme-retro .pixel-icon,
+body.theme-retro .pixel-avatar,
+body.theme-retro .pixel-map,
+body.theme-retro .site-logo {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  -moz-image-rendering: pixelated;
+  -webkit-optimize-contrast: pixelated;
+  -ms-interpolation-mode: nearest-neighbor; /* IE fallback */
+}
+
+/* subtle pixel grid overlay on story card to emphasize blocky pixels */
+body.theme-retro .story-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0; /* sits above the background but below content */
+  background-image:
+    linear-gradient(transparent 75%, rgba(0,0,0,0.035) 75%),
+    linear-gradient(90deg, transparent 75%, rgba(0,0,0,0.035) 75%);
+  background-size: 8px 8px; /* pixel size of the grid */
+  mix-blend-mode: overlay;
+  opacity: 0.7;
+}
+
+/* slightly accentuate contrast for retro backgrounds so pixels look 'snappier' */
+body.theme-retro .story-card.bg-loaded {
+  filter: contrast(1.08) saturate(1.1);
+}
+
+.story-card .card-body {
+  /* let the body grow and scroll if content is taller than available space */
+  flex: 1 1 auto;
+  overflow: auto;
+}
+
+@media (min-width: 768px) {
+  .story-card {
+    min-height: 768px; /* match image height on larger screens so the image is fully visible */
+  }
+}
+
+/* Home index story list thumbnails */
+.story-thumb {
+  width: 180px;
+  height: 120px;
+  object-fit: cover;
+  border-right: 1px solid rgba(0,0,0,0.06);
+}
+
+.story-card-list-item { gap: 0; }
+.story-list-item .card-body { padding: 0.75rem; }
+
+/* pagination small tweaks */
+.pagination .page-item.active .page-link { background-color: #0d6efd; border-color: #0d6efd; color: #fff; }
+
+/* Improve contrast for story cards on the Home page */
+.story-list .card {
+  /* soften default card style and ensure readable text */
+  background: rgba(255,255,255,0.06);
+  color: #ffffff;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+/* Retro theme: darker cards with brighter text */
+body.theme-retro .story-list .card {
+  background: rgba(3,10,16,0.65);
+  color: #ffffff;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+body.theme-retro .story-list .card .card-text,
+body.theme-retro .story-list .card .card-body p {
+  color: rgba(255,255,255,0.88);
+}
+
+/* Adventure theme: light cards with dark text */
+body.theme-adventure .story-list .card {
+  background: rgba(255,255,255,0.96);
+  color: #222222;
+  border: 1px solid rgba(0,0,0,0.08);
+}
+body.theme-adventure .story-list .card .card-text,
+body.theme-adventure .story-list .card .card-body p {
+  color: rgba(0,0,0,0.78);
 }
 
 

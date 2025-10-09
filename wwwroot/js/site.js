@@ -56,4 +56,59 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	updateHudFromStory();
 
+	/* Theme toggle: switches between retro and adventure themes, persists selection */
+	var THEME_KEY = 'sg_theme';
+	function applyTheme(theme) {
+		var body = document.body;
+		if (theme === 'adventure') {
+			body.classList.remove('theme-retro');
+			body.classList.add('theme-adventure');
+			// update favicon to leather/gold (use existing favicon.ico as fallback)
+			var icon = document.querySelector('link[rel="icon"]');
+			if (icon) icon.href = '/favicon.ico';
+		} else {
+			body.classList.remove('theme-adventure');
+			body.classList.add('theme-retro');
+			var icon = document.querySelector('link[rel="icon"]');
+			if (icon) icon.href = '/img/pixel-avatar.svg';
+		}
+		// small visual feedback
+		var toggle = document.getElementById('theme-toggle');
+		if (toggle) toggle.textContent = theme === 'adventure' ? 'Adventure' : 'Retro';
+	}
+
+	// initialize theme from localStorage
+	var saved = localStorage.getItem(THEME_KEY) || 'retro';
+	applyTheme(saved === 'adventure' ? 'adventure' : 'retro');
+
+	var toggleBtn = document.getElementById('theme-toggle');
+	if (toggleBtn) {
+		toggleBtn.addEventListener('click', function () {
+			var current = document.body.classList.contains('theme-retro') ? 'retro' : 'adventure';
+			var next = current === 'retro' ? 'adventure' : 'retro';
+			applyTheme(next);
+			localStorage.setItem(THEME_KEY, next === 'adventure' ? 'adventure' : 'retro');
+		});
+	}
+
+	// Try loading background images declared in data-bg (pipe-separated candidates)
+	(function loadActBackground() {
+		var card = document.querySelector('.story-card[data-bg]');
+		if (!card) return;
+		var candidates = (card.getAttribute('data-bg') || '').split('|').filter(Boolean);
+		// probe each candidate
+		function tryLoad(urls) {
+			if (!urls.length) return;
+			var url = urls.shift();
+			var img = new Image();
+			img.onload = function () {
+				card.style.backgroundImage = 'url("' + url + '")';
+				card.classList.add('bg-loaded');
+			};
+			img.onerror = function () { tryLoad(urls); };
+			img.src = url;
+		}
+		tryLoad(candidates.slice());
+	})();
+
 });

@@ -1,10 +1,27 @@
 @model StoryAct
+@using System.Text.RegularExpressions
+
+@{
+    // build candidate background paths: prefer slugified title (normalized), then id, then raw title
+    string Slugify(string title)
+    {
+        var s = Regex.Replace(title.ToLowerInvariant(), "[^a-z0-9]+", "-")?.Trim('-') ?? string.Empty;
+        s = Regex.Replace(s, "-{2,}", "-");
+        return s;
+    }
+
+    var slug = Slugify(Model.Title);
+    var slugPath = Url.Content($"~/img/acts/{slug}.webp");
+    var idPath = Url.Content($"~/img/acts/{Model.StoryActId}.webp");
+    var titlePath = Url.Content($"~/img/acts/{Model.Title}.webp"); // last-resort fallback (useful during local dev)
+    var bgCandidates = string.Join('|', new[] { slugPath, idPath, titlePath });
+}
 
 <div class="row justify-content-center mt-4">
     <div class="col-12 col-md-10 col-lg-8">
-        <div class="card story-card shadow-lg">
+        <div class="card story-card shadow-lg" data-bg="@bgCandidates">
             <div class="card-header d-flex align-items-center gap-3">
-                <img src="~/favicon.ico" alt="avatar" class="story-avatar" />
+                <img src="~/img/pixel-avatar.svg" alt="avatar" class="story-avatar" />
                 <div>
                     <h4 class="mb-0">@Model.Title</h4>
                     <small class="text-muted">Act</small>
@@ -17,8 +34,10 @@
                 </div>
             </div>
 
-            <div class="card-body">
-                <p class="lead story-text">@Model.Description</p>
+            <div class="card-body position-relative">
+                <div class="story-desc position-relative mb-3">
+                    <p class="lead story-text mb-0">@Model.Description</p>
+                </div>
 
                 <div class="choices mt-4 row g-2">
                     @foreach (var link in Model.Links.Select((l, i) => new { l, i }))
