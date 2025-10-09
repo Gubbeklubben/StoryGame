@@ -26,13 +26,12 @@ jobs:
 
       - name: Publish web project (avoid solution-level -o to fix NETSDK1194)
         shell: pwsh
-        env:
-          # Optional: set this to the relative path of your web .csproj (e.g., src/StoryGameMVC/StoryGameMVC.csproj)
-          WEB_PROJECT: ${{ vars.WEB_PROJECT }}
         run: |
+          $ErrorActionPreference = 'Stop'
+          # Optional: if you create a repo variable named WEB_PROJECT, it will be picked up here.
           $proj = $env:WEB_PROJECT
           if (-not $proj) {
-            $candidates = Get-ChildItem -Recurse -Filter *.csproj | Select-Object -ExpandProperty FullName
+            $candidates = Get-ChildItem -Path $env:GITHUB_WORKSPACE -Recurse -Filter *.csproj -File | Select-Object -ExpandProperty FullName
             if (-not $candidates) {
               Write-Error "No .csproj files found to publish."
               exit 1
@@ -43,8 +42,18 @@ jobs:
             if ($web -and $web.Count -gt 0) { $proj = $web[0] }
             else { $proj = $candidates[0] }
           }
-          Write-Host "Publishing project: $proj"
-          dotnet publish "$proj" --configuration Release --output publish --no-build
+          $proj = (Resolve-Path -LiteralPath $proj).Path
+          $projDir = Split-Path -Path $proj -Parent
+          $publishDir = Join-Path $env:GITHUB_WORKSPACE 'publish'
+          New-Item -ItemType Directory -Path $publishDir -Force | Out-Null
+
+          Write-Host "Publishing project from: $projDir"
+          Push-Location $projDir
+          try {
+            dotnet publish --configuration Release --output "$publishDir" --no-build
+          } finally {
+            Pop-Location
+          }
 
       - name: Ensure Web Deploy (msdeploy) is installed
         shell: pwsh
