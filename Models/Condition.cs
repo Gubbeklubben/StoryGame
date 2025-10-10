@@ -1,13 +1,6 @@
 namespace StoryGameMVC.Models;
 
-public class Condition
+public class Condition(string name)
 {
-    public string Name { get; private set; }  = string.Empty;
-
-    private Condition() {}  // EF Core
-
-    public Condition(string name)
-    {
-        Name = name;
-    }
+    public string Name { get; private set; } = name;
 }

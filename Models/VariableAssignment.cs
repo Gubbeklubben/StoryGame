@@ -1,15 +1,7 @@
 namespace StoryGameMVC.Models;
 
-public class VariableAssignment
+public class VariableAssignment(string name, bool value)
 {
-    public string Name { get; private set; }  = string.Empty;
-    public bool Value { get; private set; }
-
-    private VariableAssignment() {}  // EF Core
-
-    public VariableAssignment(string name, bool value)
-    {
-        Name = name;
-        Value = value;
-    }
+    public string Name { get; private set; } = name;
+    public bool Value { get; private set; } = value;
 }

@@ -14,72 +14,62 @@ public class DbSeed
             return;
 
         // Create story
-        var demoStory = new Story
+        var demoStory = new Story("The Hero's Journey")
         {
-            Title = "The Hero's Journey",
             Description = "A tale of choices, challenges, and consequences."
         };
         context.Stories.Add(demoStory);
 
         // Create story acts
-        var rootAct = new StoryAct
+        var rootAct = new StoryAct("The Beginning")
         {
-            Title = "The Beginning",
             Description =
                 "You wake up in a small village surrounded by dense forests."
         };
 
-        var exploreForestAct = new StoryAct
+        var exploreForestAct = new StoryAct("Explore the Forest")
         {
-            Title = "Explore the Forest",
             Description =
                 "You venture into the forest, where danger and mystery await."
         };
 
-        var visitVillageElderAct = new StoryAct
+        var visitVillageElderAct = new StoryAct("Visit the Village Elder")
         {
-            Title = "Visit the Village Elder",
             Description = "You decide to visit the wise elder in the village."
         };
 
-        var encounterBeastAct = new StoryAct
+        var encounterBeastAct = new StoryAct("Encounter a Beast")
         {
-            Title = "Encounter a Beast",
             Description =
                 "You encounter a ferocious beast in the forest. Will you fight or flee?"
         };
 
-        var treasureRoomAct = new StoryAct
+        var treasureRoomAct = new StoryAct("Find a Treasure Room")
         {
-            Title = "Find a Treasure Room",
             Description =
                 "You discover a treasure room deep in the forest, filled with gold."
         };
 
-        var defeatBeastAct = new StoryAct
+        var defeatBeastAct = new StoryAct("Defeat the Beast")
         {
-            Title = "Defeat the Beast",
             Description =
                 "You defeat the beast in an epic battle and gain its treasure."
         };
 
-        var fleeToVillageAct = new StoryAct
+        var fleeToVillageAct = new StoryAct("Flee to the Village")
         {
-            Title = "Flee to the Village",
             Description =
                 "You flee from the beast and return to the safety of the village."
         };
 
-        var elderGuidanceAct = new StoryAct
+        var elderGuidanceAct = new StoryAct("The Elder's Wisdom")
         {
-            Title = "The Elder's Wisdom",
             Description =
                 "The elder provides wisdom that might help you in your journey."
         };
 
-        var mysteriousLoopAct = new StoryAct
+        var mysteriousLoopAct = new StoryAct("Lost in the Loop")
         {
-            Title = "Lost in the Loop",
             Description =
                 "You find yourself in a mysterious time loop, repeating the same events."
         };
