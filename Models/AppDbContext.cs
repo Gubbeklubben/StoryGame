@@ -17,10 +17,14 @@ public class AppDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
-        
+
         modelBuilder.Entity<Story>()
             .HasOne(story => story.RootStoryAct)
             .WithOne(); // no back ref StoryAct -> Story
+
+        modelBuilder.Entity<Story>()
+            .HasMany(story => story.StoryActs)
+            .WithOne();
 
         modelBuilder.Entity<StoryAct>()
             .HasMany(storyAct => storyAct.Links)

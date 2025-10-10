@@ -13,4 +13,5 @@ public class Story(string title)
     
     public int? RootStoryActId { get; set; }
     public StoryAct? RootStoryAct { get; set; }
+    public List<StoryAct> StoryActs { get; set; } = [];
 }

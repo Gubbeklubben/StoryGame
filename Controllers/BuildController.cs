@@ -23,7 +23,8 @@ public class BuildController : Controller
     [HttpGet]
     public IActionResult AddStory()
     {
-        return View();
+        var story = new Story("New Story");
+        return View(story);
     }
 
     // POST-metode for å sende skjemaet til db

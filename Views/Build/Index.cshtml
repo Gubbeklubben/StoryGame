@@ -1,0 +1,26 @@
+@model IEnumerable<StoryGameMVC.Models.Story>
+
+@{
+    ViewData["Title"] = "Stories";
+}
+
+<h2>Stories</h2>
+
+@if (Model != null && Model.Any())
+{
+    <ul>
+        @foreach (var story in Model)
+        {
+            <li>
+                <strong>@story.Title</strong><br />
+                @story.Description
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p>No stories available.</p>
+}
+
+<a asp-action="AddStory" class="btn btn-primary">Add New Story</a>
