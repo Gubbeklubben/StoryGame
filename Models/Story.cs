@@ -1,10 +1,16 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace StoryGameMVC.Models;
 
-public class Story
+public class Story(string title)
 {
-    public int StoryId { get; private set; }
-    public string Title { get; set; } = string.Empty;
+    public int StoryId { get; private set; }  // private setter for EF Core
+    [Required]
+    public string Title { get; set; } = title;
+
+    [MaxLength(2000)]  // Randomly chosen
     public string Description { get; set; } = string.Empty;
+    
     public int? RootStoryActId { get; set; }
     public StoryAct? RootStoryAct { get; set; }
 }
