@@ -6,9 +6,9 @@ on:
   workflow_dispatch: {}
 
 jobs:
-  build-deploy:
+  build:
     runs-on: windows-latest
-    name: Build and deploy with MSDeploy
+    name: Build and publish artifact
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -58,6 +58,27 @@ jobs:
             Pop-Location
           }
 
+      - name: Upload publish artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: publish
+          path: publish
+          if-no-files-found: error
+          retention-days: 7
+
+  msdeploy:
+    runs-on: windows-latest
+    name: Deploy with MSDeploy
+    needs: build
+    outputs:
+      msdeploy_succeeded: ${{ steps.msdeploy_result.outputs.msdeploy_succeeded }}
+    steps:
+      - name: Download publish artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: publish
+          path: publish
+
       - name: Ensure Web Deploy (msdeploy) is installed
         shell: pwsh
         run: |
@@ -74,20 +95,19 @@ jobs:
           Write-Host "msdeploy found at: $msdeploy"
 
       - name: Deploy with MSDeploy
+        id: msdeploy
+        continue-on-error: true
         shell: pwsh
         env:
-          # Using the secret names you already listed in your repo
           MSDEPLOY_PUBLISH_URL: ${{ secrets.PUBLISHURL }}
           MSDEPLOY_SITE: ${{ secrets.MSDEPLOYSITE }}
           MSDEPLOY_USERNAME: ${{ secrets.USERNAME }}
           MSDEPLOY_PASSWORD: ${{ secrets.USERPWD }}
-          # Fallbacks/alternatives often present in publish profiles
           ALT_LOGIN: ${{ secrets.LOGIN }}
           ALT_PASSWORD: ${{ secrets.PASSWORD }}
           SERVER: ${{ secrets.SERVER }}
           PORT: ${{ secrets.PORT }}
           ALT_SITE: ${{ secrets.SITE }}
-          DESTINATION_APP_URL: ${{ secrets.DESTINATIONAPPURL }}
         run: |
           $ErrorActionPreference = 'Stop'
           $msdeploy = Join-Path ${env:ProgramFiles} 'IIS\Microsoft Web Deploy V3\msdeploy.exe'
@@ -102,7 +122,7 @@ jobs:
             exit 1
           }
 
-          # Secrets normalization: allow alternative names you already have created
+          # Secrets normalization
           $site = $env:MSDEPLOY_SITE
           if (-not $site) { $site = $env:ALT_SITE }
           $username = $env:MSDEPLOY_USERNAME
@@ -119,7 +139,6 @@ jobs:
           if ($publishUrl) {
             $base = $publishUrl.Trim()
             if ($base.EndsWith('/')) { $base = $base.TrimEnd('/') }
-            # If a full msdeploy endpoint is provided, respect it and ensure it contains the site query
             if ($base -match 'msdeploy\.axd') {
               if ($base -notmatch '([?&])site=') {
                 if ($base -match '\?') { $base = "$base&site=$site" } else { $base = "$base?site=$site" }
@@ -127,11 +146,8 @@ jobs:
               $computerName = $base
             }
             else {
-              # Ensure scheme and default to :8172 if no explicit port is provided
               if ($base -notmatch '^https?://') { $base = "https://$base" }
-              # Insert :8172 when missing a port
               if ($base -notmatch 'https?://[^/:]+:\d+') {
-                # Split into scheme://host[:port][/path]
                 $uri = [Uri]$base
                 $hostWithPort = if ($uri.Port -gt 0 -and $uri.IsDefaultPort -eq $false) { $uri.Authority } else { "$($uri.Host):8172" }
                 $base = "$($uri.Scheme)://$hostWithPort"
@@ -150,19 +166,14 @@ jobs:
             $computerName = "https://${srv}:${port}/msdeploy.axd?site=${site}"
           }
 
-          # Log a sanitized endpoint (hide query values)
           $redacted = $computerName -replace '(site=)[^&]+', '$1****'
           Write-Host "Computed publish endpoint: $redacted"
           Write-Host "Deploying folder: $publishPath -> IIS site/app: $site"
 
-          # Build arguments explicitly to avoid quoting issues
-          # IMPORTANT: msdeploy can misparse when the entire -dest argument is quoted.
-          # Avoid quoting unless necessary; most hosts' creds (no spaces/commas) work unquoted.
           if ($password -match '[,\\\"]') {
             Write-Error "Password contains a comma or double-quote character, which msdeploy cannot parse reliably. Please rotate to a password without comma or double-quote."
             exit 1
           }
-          # Follow MonsterASP guidance: use contentPath provider on destination and includeAcls=False
           $dest = ("-dest:contentPath={0},computerName={1},userName={2},password={3},authtype=Basic,includeAcls=False" -f $site, $computerName, $username, $password)
           $args = @(
             "-verb:sync"
@@ -177,8 +188,16 @@ jobs:
           )
           & $msdeploy @args
 
+      - name: Save msdeploy result
+        id: msdeploy_result
+        shell: pwsh
+        run: |
+          $ok = "${{ steps.msdeploy.outcome == 'success' }}".ToLower()
+          Write-Host "msdeploy step outcome: $ok"
+          "msdeploy_succeeded=$ok" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
       - name: Verify deployment (simple HTTP check)
-        if: always()
+        if: steps.msdeploy.outcome == 'success'
         shell: pwsh
         env:
           DESTINATION_APP_URL: ${{ secrets.DESTINATIONAPPURL }}
@@ -196,3 +215,41 @@ jobs:
             Write-Error "Verification failed: $($_.Exception.Message)"
             exit 2
           }
+
+  sftp-fallback:
+    runs-on: ubuntu-latest
+    name: Deploy via SFTP (fallback)
+    needs: [build, msdeploy]
+    if: ${{ always() && needs.msdeploy.outputs.msdeploy_succeeded != 'true' }}
+    steps:
+      - name: Download publish artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: publish
+          path: publish
+
+      - name: SFTP deploy to /wwwroot
+        shell: bash
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_LOGIN: ${{ secrets.FTP_LOGIN }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_PORT: ${{ secrets.FTP_PORT }}
+          FTP_ROOT: ${{ secrets.FTP_ROOT }}
+        run: |
+          set -euo pipefail
+          if [ -z "${FTP_SERVER:-}" ] || [ -z "${FTP_LOGIN:-}" ] || [ -z "${FTP_PASSWORD:-}" ]; then
+            echo "Missing required FTP secrets (FTP_SERVER, FTP_LOGIN, FTP_PASSWORD)."
+            exit 1
+          fi
+          sudo apt-get update -y
+          sudo apt-get install -y lftp
+          PORT="${FTP_PORT:-22}"
+          LOCAL_DIR="publish"
+          REMOTE_DIR="${FTP_ROOT:-/}"
+          if [ ! -d "$LOCAL_DIR" ]; then
+            echo "Publish directory not found: $LOCAL_DIR/"
+            exit 1
+          fi
+          echo "Syncing ${LOCAL_DIR}/ -> ${REMOTE_DIR} on ${FTP_SERVER}:${PORT}"
+          lftp -u "${FTP_LOGIN},${FTP_PASSWORD}" -p "$PORT" sftp://"${FTP_SERVER}" -e "set ssl:verify-certificate no; set net:max-retries 2; set net:timeout 20; mkdir -p \"${REMOTE_DIR}\"; cd \"${REMOTE_DIR}\"; mirror -R --delete --verbose --parallel=2 --exclude-glob .git* --exclude-glob obj/** --exclude-glob bin/** --exclude-glob node_modules/** --exclude-glob uploads --exclude-glob uploads/** \"${LOCAL_DIR}/\" \"./\"; bye"
