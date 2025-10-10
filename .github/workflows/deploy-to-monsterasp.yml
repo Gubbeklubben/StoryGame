@@ -2,7 +2,7 @@ name: Build and Deploy to MonsterASP
 
 on:
   push:
-    branches: [ main, frontend ]
+    branches: [ frontend ]
   workflow_dispatch: {}
 
 jobs:
