@@ -14,4 +14,9 @@ public class Story(string title)
     public int? RootStoryActId { get; set; }
     public StoryAct? RootStoryAct { get; set; }
     public List<StoryAct> StoryActs { get; set; } = [];
+
+    public Story() : this(string.Empty) // Parameterløs konstruktør for form submission
+    {
+        StoryActs = new List<StoryAct>();
+    }
 }

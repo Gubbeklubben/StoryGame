@@ -11,4 +11,6 @@ public class StoryAct(string title)
     [MaxLength(2000)]
     public string Description { get; set; } = string.Empty;
     public ICollection<Link> Links { get; private set; } = new List<Link>();
+
+    public StoryAct() : this(string.Empty) { } // Parameterløs konstruktør for form submission
 }
