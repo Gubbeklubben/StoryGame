@@ -12,6 +12,7 @@ public class AppDbContext : DbContext
     public DbSet<Story> Stories { get; set; }
     public DbSet<StoryAct> StoryActs { get; set; }
     public DbSet<Link> Links { get; set; }
+    public DbSet<GameState>  GameStates { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -20,23 +21,33 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Story>()
             .HasOne(story => story.RootStoryAct)
             .WithOne(); // no back ref StoryAct -> Story
-        
+
         modelBuilder.Entity<StoryAct>()
             .HasMany(storyAct => storyAct.Links)
-            .WithOne(link => link.Source)
-            .OnDelete(DeleteBehavior.Cascade);
+            .WithOne(link => link.Source);
 
         modelBuilder.Entity<Link>()
-            .OwnsMany(link => link.Branches, branch =>
+            .HasOne(link => link.DefaultDestination)
+            .WithMany()
+            .HasForeignKey(link => link.DefaultDestinationId);
+
+        modelBuilder.Entity<Link>()
+            .HasOne(link => link.ConditionalDestination)
+            .WithMany()
+            .HasForeignKey(link => link.ConditionalDestinationId)
+            .IsRequired(false);
+
+        modelBuilder.Entity<Link>()
+            .OwnsOne(link => link.Condition, c =>
             {
-                branch
-                    .OwnsOne(b => b.Condition)
-                    .WithOwner();  // no back ref on condition
-                branch
-                    .HasOne(b => b.Destination)
-                    .WithMany() // no back ref
-                    .HasForeignKey("DestinationId");
-                branch.HasKey("LinkId", "DestinationId");
+                c.WithOwner().HasForeignKey("LinkId");
+            });
+
+        modelBuilder.Entity<Link>()
+            .OwnsMany(link => link.SideEffects, s =>
+            {
+                s.WithOwner().HasForeignKey("LinkId");
+                s.HasKey("LinkId", "Name");
             });
     }
 

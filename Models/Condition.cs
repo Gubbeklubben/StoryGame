@@ -1,6 +1,6 @@
 namespace StoryGameMVC.Models;
 
-public class Condition
+public class Condition(string name)
 {
-    public required string VariableName { get; set; } = string.Empty;
+    public string Name { get; private set; } = name;
 }
