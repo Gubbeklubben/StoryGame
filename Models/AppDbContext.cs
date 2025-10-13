@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 
 namespace StoryGameMVC.Models;
@@ -32,9 +33,9 @@ public class AppDbContext : DbContext
             .HasForeignKey(link => link.DefaultDestinationId);
 
         modelBuilder.Entity<Link>()
-            .HasOne(link => link.ConditionalDestination)
+            .HasOne(link => link.OnFalseDestination)
             .WithMany()
-            .HasForeignKey(link => link.ConditionalDestinationId)
+            .HasForeignKey(link => link.OnFalseDestinationId)
             .IsRequired(false);
 
         modelBuilder.Entity<Link>()
@@ -44,11 +45,29 @@ public class AppDbContext : DbContext
             });
 
         modelBuilder.Entity<Link>()
-            .OwnsMany(link => link.SideEffects, s =>
+            .OwnsMany(link => link.DefaultSideEffects, s =>
             {
                 s.WithOwner().HasForeignKey("LinkId");
                 s.HasKey("LinkId", "Name");
             });
+        modelBuilder.Entity<Link>()
+            .OwnsMany(link => link.OnFalseSideEffects, s =>
+            {
+                s.WithOwner().HasForeignKey("LinkId");
+                s.HasKey("LinkId", "Name");
+            });
+
+        var jsonOptions = new JsonSerializerOptions
+        { WriteIndented = false };
+        
+        modelBuilder.Entity<GameState>()
+            .Property(gs => gs.Environment)
+            .HasColumnType("text")
+            .HasConversion(
+                v => JsonSerializer.Serialize(v, jsonOptions),
+                v => JsonSerializer.Deserialize<Dictionary<string, bool>>(
+                         v, jsonOptions) ?? new Dictionary<string, bool>()
+                );
     }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)

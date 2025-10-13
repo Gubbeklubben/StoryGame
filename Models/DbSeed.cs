@@ -95,9 +95,13 @@ public class DbSeed
         // Create links between story acts
         var rootToForestLink =
             new Link("Explore the forest", exploreForestAct.StoryActId);
+        
+        rootToForestLink.DefaultSideEffects.Add(
+            new VariableAssignment("HasTorch", true));
+        
         var rootToElderLink = new Link("Visit the village elder",
             visitVillageElderAct.StoryActId);
-
+        
         rootAct.Links.Add(rootToForestLink);
         rootAct.Links.Add(rootToElderLink);
 
@@ -120,7 +124,7 @@ public class DbSeed
             {
                 Condition =
                     new Condition("HasSword"), // Requires "HasSword" to fight
-                SideEffects =
+                DefaultSideEffects =
                 {
                     new VariableAssignment("BeastDefeated", true)
                 } // Update environment
