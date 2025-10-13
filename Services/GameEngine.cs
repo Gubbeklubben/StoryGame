@@ -2,36 +2,63 @@ using StoryGameMVC.Models;
 
 namespace StoryGameMVC.Services;
 
-// As long as it is possible, but considered invalid, I prefer to throw an exc
-public class MissingOnFalseDestinationException(int linkId) : Exception(
-        $"Link with LinkId {linkId} redirects nowhere on unfulfilled condition"
-    );
-
-public class GameEngine : IGameEngine
+/* A tree walk interpreter that executes player choices.
+ * Evaluates expressions depending on the game state, and executes
+ * statements that modify the game state.
+ */
+public class GameEngine :
+    IGameEngine,
+    Statement.IVoidVisitor,
+    Expression.IVisitor<bool>
 {
-    public void FollowLink(Link link, GameState gameState)
+    private GameState? _gameState;
+    
+    public void ExecuteChoice(Choice choice, GameState gameState)
     {
-        if (link.Condition != null && !Evaluate(link.Condition, gameState.Environment))
-            gameState.CurrentAct = link.OnFalseDestination
-                   ?? throw new MissingOnFalseDestinationException(link.LinkId);
-        
-        Execute(link.DefaultSideEffects, gameState.Environment);
-        gameState.CurrentAct = link.DefaultDestination;
+        _gameState = gameState;
+        Execute(choice.Statements);
+        _gameState = null;
     }
 
-    private static bool Evaluate(
-        Condition condition,
-        Dictionary<string, bool> environment)
-    {
-        try { return environment[condition.Name]; }
-        catch (KeyNotFoundException) { return false; }
-    }
-
-    private static void Execute(
-        IEnumerable<VariableAssignment> statements,
-        Dictionary<string, bool> environment)
+    private void Execute(IEnumerable<Statement> statements)
     {
         foreach (var stmt in statements)
-            environment[stmt.Name] = stmt.Value;
+            Execute(stmt);
+    }
+
+    private void Execute(Statement stmt)
+    {
+        stmt.Accept(this);
+    }
+
+    private bool Evaluate(Expression expr)
+    {
+        return expr.Accept(this);
+    }
+
+    public void VisitAssignVariable(Statement.AssignVariable stmt)
+    {
+        _gameState!.Environment[stmt.Name] = Evaluate(stmt.Value);
+    }
+
+    public void VisitGotoStoryAct(Statement.GotoStoryAct stmt)
+    {
+        _gameState!.CurrentActId = stmt.StoryActId;
+    }
+
+    public void VisitIfElse(Statement.IfElse stmt)
+    {
+        Execute(Evaluate(stmt.Condition) ? stmt.IfBranch : stmt.ElseBranch);
+    }
+
+    public bool VisitLiteral(Expression.Literal expr)
+    {
+        return expr.Value;
+    }
+
+    public bool VisitVariable(Expression.Variable expr)
+    {
+        try { return _gameState!.Environment[expr.Name]; }
+        catch (KeyNotFoundException) { return false; }
     }
 }

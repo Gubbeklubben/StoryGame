@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+
 namespace StoryGameMVC.Models;
 
 public class DbSeed
@@ -13,130 +15,84 @@ public class DbSeed
         if (context.Stories.Any())
             return;
 
-        // Create story
-        var demoStory = new Story("The Hero's Journey")
+        // Create the root story act
+        var rootAct = new StoryAct("The Dragon Encounter")
         {
-            Description = "A tale of choices, challenges, and consequences."
-        };
-        context.Stories.Add(demoStory);
-
-        // Create story acts
-        var rootAct = new StoryAct("The Beginning")
-        {
-            Description =
-                "You wake up in a small village surrounded by dense forests."
+            Description = "You encounter a fierce dragon. What will you do?",
+            IsRoot = true
         };
 
-        var exploreForestAct = new StoryAct("Explore the Forest")
+        // Create follow-up acts
+        var act2 = new StoryAct("Victory!")
         {
-            Description =
-                "You venture into the forest, where danger and mystery await."
+            Description = "You slay the dragon and emerge victorious!"
         };
 
-        var visitVillageElderAct = new StoryAct("Visit the Village Elder")
+        var act3 = new StoryAct("Defeat!")
         {
-            Description = "You decide to visit the wise elder in the village."
+            Description = "You flee from the dragon, but your cowardice is noted."
         };
 
-        var encounterBeastAct = new StoryAct("Encounter a Beast")
+        var act4 = new StoryAct("Hero Ending!")
         {
             Description =
-                "You encounter a ferocious beast in the forest. Will you fight or flee?"
+                "You bravery is impressive, but counts for nothing in the end."
         };
 
-        var treasureRoomAct = new StoryAct("Find a Treasure Room")
+        var act5 = new StoryAct("Loser Ending!")
         {
-            Description =
-                "You discover a treasure room deep in the forest, filled with gold."
+            Description = "You fucking coward!"
         };
 
-        var defeatBeastAct = new StoryAct("Defeat the Beast")
+        // Create the story
+        var story = new Story("The Brave Hero")
         {
-            Description =
-                "You defeat the beast in an epic battle and gain its treasure."
+            Description = "A story about bravery, choices, and consequences.",
         };
+        story.StoryActs.Add(rootAct);
+        story.StoryActs.Add(act2);
+        story.StoryActs.Add(act3);
+        story.StoryActs.Add(act4);
+        story.StoryActs.Add(act5);
+        context.Stories.Add(story);
+        context.SaveChanges();
 
-        var fleeToVillageAct = new StoryAct("Flee to the Village")
-        {
-            Description =
-                "You flee from the beast and return to the safety of the village."
-        };
-
-        var elderGuidanceAct = new StoryAct("The Elder's Wisdom")
-        {
-            Description =
-                "The elder provides wisdom that might help you in your journey."
-        };
-
-        var mysteriousLoopAct = new StoryAct("Lost in the Loop")
-        {
-            Description =
-                "You find yourself in a mysterious time loop, repeating the same events."
-        };
-
-        // Add the story acts to the database
-        context.StoryActs.AddRange(
-            rootAct,
-            exploreForestAct,
-            visitVillageElderAct,
-            encounterBeastAct,
-            treasureRoomAct,
-            defeatBeastAct,
-            fleeToVillageAct,
-            elderGuidanceAct,
-            mysteriousLoopAct
+        // Update the GotoStoryAct statements with the correct IDs after saving
+        var assignHeroBraveTrue = new Statement.AssignVariable("isHeroBrave", true);
+        var assignHeroBraveFalse = new Statement.AssignVariable("isHeroBrave", false);
+        var gotoAct2 = new Statement.GotoStoryAct(act2.StoryActId);
+        var gotoAct3 = new Statement.GotoStoryAct(act3.StoryActId);
+        
+        var gotoEnding = new Statement.IfElse(
+            new Expression.Variable("isHeroBrave"),
+            [new Statement.GotoStoryAct(act4.StoryActId), new Statement.AssignVariable("justATest", true)],
+            [new Statement.GotoStoryAct(act5.StoryActId)]
         );
-        context.SaveChanges();
 
-        // Assign the root story act for the story
-        demoStory.RootStoryActId = rootAct.StoryActId;
-        context.SaveChanges();
-
-        // Create links between story acts
-        var rootToForestLink =
-            new Link("Explore the forest", exploreForestAct.StoryActId);
-        
-        rootToForestLink.DefaultSideEffects.Add(
-            new VariableAssignment("HasTorch", true));
-        
-        var rootToElderLink = new Link("Visit the village elder",
-            visitVillageElderAct.StoryActId);
-        
-        rootAct.Links.Add(rootToForestLink);
-        rootAct.Links.Add(rootToElderLink);
-
-        // Links for "Explore the Forest"
-        var forestToBeastLink = new Link("Go deeper into the forest",
-            encounterBeastAct.StoryActId)
+        // Add choices to the root act
+        var choice1 = new Choice("Choose to fight the dragon")
         {
-            Condition =
-                new Condition("HasTorch"), // Requires "HasTorch" to proceed
+            Statements = { assignHeroBraveTrue, gotoAct2 }
         };
 
-        var forestToTreasureLink = new Link("Search for treasure",
-            treasureRoomAct.StoryActId);
-        exploreForestAct.Links.Add(forestToBeastLink);
-        exploreForestAct.Links.Add(forestToTreasureLink);
+        var choice2 = new Choice("Choose to flee the dragon")
+        {
+            Statements = { assignHeroBraveFalse, gotoAct3 }
+        };
+        var finalChoice = new Choice("Face your destiny")
+        {
+            Statements = { gotoEnding }
+        };
 
-        // Links for "Encounter a Beast"
-        var beastToFightLink =
-            new Link("Fight the beast", defeatBeastAct.StoryActId)
+        rootAct.Choices.Add(choice1);
+        rootAct.Choices.Add(choice2);
+        act2.Choices.Add(finalChoice);
+        act3.Choices.Add(
+            new Choice(finalChoice.Text)
             {
-                Condition =
-                    new Condition("HasSword"), // Requires "HasSword" to fight
-                DefaultSideEffects =
-                {
-                    new VariableAssignment("BeastDefeated", true)
-                } // Update environment
-            };
-
-        var beastToFleeLink = new Link("Flee to the village",
-            fleeToVillageAct.StoryActId);
-        encounterBeastAct.Links.Add(beastToFightLink);
-        encounterBeastAct.Links.Add(beastToFleeLink);
+                Statements = { gotoEnding }
+            });
 
         context.SaveChanges();
     }
 }
-
-// Links for "Visit the Village Elder"

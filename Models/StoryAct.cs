@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
 
 namespace StoryGameMVC.Models;
@@ -10,5 +11,7 @@ public class StoryAct(string title)
 
     [MaxLength(2000)]
     public string Description { get; set; } = string.Empty;
-    public ICollection<Link> Links { get; private set; } = new List<Link>();
+    
+    public bool IsRoot { get; set; }  // Avoid circular dependencies with Story
+    public ICollection<Choice> Choices { get; private set; } = new Collection<Choice>();
 }
