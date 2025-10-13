@@ -1,0 +1,15 @@
+<form
+    asp-action="UploadImage"
+    asp-controller="Build"
+    method="post"
+    enctype="multipart/form-data"
+    class="image-upload-form"
+>
+    <div>
+        <label for="file">Choose an image:</label>
+    </div>
+    <div>
+        <input type="file" name="file" accept="image/*" />
+    </div>
+    <button type="submit">Upload</button>
+</form>

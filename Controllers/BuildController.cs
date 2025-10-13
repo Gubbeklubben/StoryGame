@@ -1,15 +1,18 @@
 using Microsoft.AspNetCore.Mvc;
 using StoryGameMVC.Models;
+using StoryGameMVC.Services;
 
 namespace StoryGameMVC.Controllers;
 
 public class BuildController : Controller
 {
     private readonly AppDbContext _context;
+    private readonly IUploadService _uploadService;
 
-    public BuildController(AppDbContext context)
+    public BuildController(AppDbContext context, IUploadService uploadService)
     {
         _context = context;
+        _uploadService = uploadService;
     }
 
     // Eksempel: liste alle historiar
@@ -20,4 +23,22 @@ public class BuildController : Controller
     }
 
     // Legg til fleire handlingar for å opprette, redigere og slette historier, story acts og lenker
+
+
+    // Upload image action
+    // TODO: Add parameter(s) to associate image with a given story act,
+    // and save the returned file path in the correct row in the DB
+    [HttpPost]
+    public async Task<IActionResult> UploadImage(IFormFile file)
+    {
+        try
+        {
+            var fileUrl = await _uploadService.UploadImageAsync(file);
+            return Ok(new { filePath = fileUrl });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
 }
