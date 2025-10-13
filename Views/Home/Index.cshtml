@@ -4,4 +4,10 @@
 
 <div class="container">
     <a asp-controller="Game" asp-action="NewGame">Demo</a>
+
+    @* For demonstration/testing purposes - TODO: remove later *@
+    <div>
+        <h2>Upload an Image</h2>
+        @await Html.PartialAsync("~/Views/Build/_ImageUpload.cshtml")
+    </div>
 </div>
