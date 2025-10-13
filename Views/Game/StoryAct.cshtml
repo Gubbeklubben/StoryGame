@@ -1,18 +1,81 @@
 @model StoryAct
+@using System.Text.RegularExpressions
 
-<div class="card">
-    <h2 class="card-title">@Model.Title</h2>
-    <div class="card-body">
-        <p>@Model.Description</p>
-        @foreach (var link in Model.Links)
-        {
-            <form
-                asp-controller="Game"
-                asp-action="NextStoryAct"
-                method="post">
-                <input type="hidden" name="linkId" value="@link.LinkId" />
-                <button type="submit">@link.Text</button>
-            </form>
-        }
+@{
+    // build candidate background paths: prefer slugified title (normalized), then id, then raw title
+    string Slugify(string title)
+    {
+        var s = Regex.Replace(title.ToLowerInvariant(), "[^a-z0-9]+", "-")?.Trim('-') ?? string.Empty;
+        s = Regex.Replace(s, "-{2,}", "-");
+        return s;
+    }
+
+    var slug = Slugify(Model.Title);
+    var slugPath = Url.Content($"~/img/acts/{slug}.webp");
+    var idPath = Url.Content($"~/img/acts/{Model.StoryActId}.webp");
+    var titlePath = Url.Content($"~/img/acts/{Model.Title}.webp"); // last-resort fallback (useful during local dev)
+    // Remove universal fallback - let JS handle random fallbacks
+    var bgCandidates = string.Join('|', new[] { slugPath, idPath, titlePath });
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-12 col-md-10 col-lg-8">
+        <div class="card story-card shadow-lg" data-bg="@bgCandidates">
+            <div class="card-header d-flex align-items-center gap-3">
+                <img src="~/img/pixel-avatar.svg" alt="avatar" class="story-avatar" />
+                <div>
+                    <h4 class="mb-0">@Model.Title</h4>
+                    <small class="text-muted">Act @Model.StoryActId</small>
+                </div>
+            </div>
+
+            <div class="card-body position-relative">
+                <div class="story-desc position-relative mb-3">
+                    <p class="lead story-text mb-0">@Model.Description</p>
+                </div>
+
+                <div class="choices mt-4 row g-2">
+                    @if (Model.Links.Any())
+                    {
+                        @foreach (var link in Model.Links.Select((l, i) => new { l, i }))
+                        {
+                            <div class="col-12 col-md-6">
+                                <form asp-controller="Game" asp-action="NextStoryAct" method="post" class="choice-form">
+                                    <input type="hidden" name="linkId" value="@link.l.LinkId" />
+                                    <button type="submit"
+                                        class="btn choice-btn w-100 d-flex align-items-center justify-content-between"
+                                        data-choice-index="@link.i">
+                                        <span class="choice-text">@link.l.Text</span>
+                                        <span class="choice-key text-muted">[@(link.i + 1)]</span>
+                                    </button>
+                                </form>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="col-12 mb-3">
+                            <div class="text-center">
+                                <h5 class="text-muted mb-3 story-ending">Your adventure has ended</h5>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <a asp-controller="Game" asp-action="NewGame"
+                               class="btn choice-btn w-100 d-flex align-items-center justify-content-between">
+                                <span class="choice-text">Try Again</span>
+                                <span class="choice-key text-muted">[1]</span>
+                            </a>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <a asp-controller="Home" asp-action="Index"
+                               class="btn choice-btn w-100 d-flex align-items-center justify-content-between">
+                                <span class="choice-text">Home</span>
+                                <span class="choice-key text-muted">[2]</span>
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
     </div>
 </div>

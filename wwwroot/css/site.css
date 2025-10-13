@@ -1,22 +1,453 @@
+/* Base styles */
 html {
   font-size: 14px;
+  position: relative;
+  min-height: 100%;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+  html { font-size: 16px; }
+}
+
+body {
+  margin-bottom: 60px;
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
   box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
 }
 
-html {
-  position: relative;
-  min-height: 100%;
+button:focus { outline: none; }
+
+/* Story card */
+.story-card {
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(5,7,16,0.9), rgba(7,12,24,0.95));
+  border: 1px solid rgba(124,92,255,0.08);
+  box-shadow: 0 8px 30px rgba(7,12,24,0.6), 0 0 40px rgba(124,92,255,0.03) inset;
+  display: flex;
+  flex-direction: column;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  min-height: 60vh;
+  aspect-ratio: 4/3;
+  max-height: 80vh;
+  transition: background-image 400ms ease-in-out, box-shadow 300ms ease;
 }
 
-body {
-  margin-bottom: 60px;
+.story-card.bg-loaded {
+  box-shadow: 0 12px 30px rgba(0,0,0,0.5) inset;
 }
+
+.story-card .card-body {
+  flex: 1 1 auto;
+  overflow: auto;
+  background: rgba(0,0,0,0.24);
+  padding: 1.25rem;
+  border-radius: 6px;
+}
+
+.story-card .card-footer {
+  background: transparent;
+  padding-top: 0.75rem;
+  opacity: 0.95;
+}
+
+@media (min-width: 576px) {
+  .story-card { 
+    min-height: 50vh; 
+    max-height: 75vh;
+  }
+}
+
+@media (min-width: 768px) { 
+  .story-card { 
+    min-height: 45vh; 
+    max-height: 70vh;
+    aspect-ratio: 16/9;
+  }
+}
+
+@media (min-width: 992px) {
+  .story-card { 
+    min-height: 40vh; 
+    max-height: 65vh;
+  }
+}
+
+@media (min-width: 1200px) {
+  .story-card { 
+    min-height: 35vh; 
+    max-height: 60vh;
+  }
+}
+
+/* Story elements */
+.story-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+  border: 2px solid rgba(0,255,209,0.12);
+  background-color: #071427;
+}
+
+.story-text {
+  white-space: pre-wrap;
+  font-size: 1.05rem;
+}
+
+.story-desc {
+  position: relative;
+}
+
+.story-desc::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.18);
+  backdrop-filter: blur(6px) saturate(1.05);
+  -webkit-backdrop-filter: blur(6px) saturate(1.05);
+  pointer-events: none;
+  border-radius: 6px;
+  z-index: 1;
+}
+
+.story-desc .story-text,
+.story-desc > * {
+  position: relative;
+  z-index: 2;
+}
+
+@supports not ((-webkit-backdrop-filter: blur(0)) or (backdrop-filter: blur(0))) {
+  .story-desc::before {
+    backdrop-filter: none;
+    background: rgba(0,0,0,0.45);
+  }
+}
+
+/* Choice buttons */
+.choice-btn {
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.12));
+  border: 1px solid rgba(124,92,255,0.12);
+  color: #f8f9fa;
+  padding: 0.85rem 1rem;
+  transition: transform 160ms ease, box-shadow 160ms ease, background 200ms ease, border-color 160ms ease;
+  text-align: left;
+}
+
+.choice-btn:hover, .choice-btn:focus {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(124,92,255,0.12), 0 0 18px rgba(0,255,209,0.08);
+  border-color: rgba(0,255,209,0.28);
+}
+
+.choice-btn:active {
+  transform: translateY(0px) scale(0.995);
+}
+
+.choice-btn:disabled {
+  opacity: 0.6;
+}
+
+.choice-btn .choice-key {
+  font-family: monospace;
+  color: rgba(198,255,245,0.9);
+  transition: color 160ms ease, text-shadow 220ms ease;
+}
+
+.choice-btn .choice-text::before {
+  content: '\25B6';
+  margin-right: 8px;
+  color: #ff00d0;
+}
+
+/* Navbar */
+.navbar-brand .fw-bold {
+  color: #00ffd1 !important;
+  text-shadow: 0 0 8px rgba(0,255,209,0.12), 0 0 18px rgba(255,0,208,0.06);
+}
+
+/* Home page */
+.home-container {
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-attachment: scroll;
+  transition: background-image 400ms ease-in-out;
+  min-height: calc(100vh - 120px);
+  position: relative;
+}
+
+/* Better mobile support - disable fixed attachment on small screens */
+@media (min-width: 768px) {
+  .home-container {
+    background-attachment: fixed;
+  }
+}
+
+.home-container.bg-loaded {
+  box-shadow: inset 0 0 50px rgba(0,0,0,0.3);
+}
+
+.home-container::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.2);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.home-container > * {
+  position: relative;
+  z-index: 2;
+}
+
+.story-list .card {
+  background: rgba(255,255,255,0.06);
+  color: #ffffff;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+.story-thumb {
+  width: 180px;
+  height: 120px;
+  object-fit: cover;
+  border-right: 1px solid rgba(0,0,0,0.06);
+}
+
+.story-card-list-item { gap: 0; }
+.story-list-item .card-body { padding: 0.75rem; }
+
+/* Pagination */
+.pagination .page-item.active .page-link { 
+  background-color: #0d6efd; 
+  border-color: #0d6efd; 
+  color: #fff; 
+}
+
+/* Animations */
+.pulse {
+  animation: pulse 1.4s infinite ease-in-out;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0.4); }
+  70% { box-shadow: 0 0 0 12px rgba(0, 123, 255, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0); }
+}
+
+.story-ending {
+  color: #ffd700 !important;
+  animation: story-ending-pulse 3s infinite ease-in-out;
+  text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+@keyframes story-ending-pulse {
+  0% { 
+    opacity: 0.7;
+    text-shadow: 0 0 8px rgba(255, 215, 0, 0.3);
+  }
+  50% { 
+    opacity: 1;
+    text-shadow: 0 0 20px rgba(255, 215, 0, 0.8), 0 0 30px rgba(255, 215, 0, 0.4);
+  }
+  100% { 
+    opacity: 0.7;
+    text-shadow: 0 0 8px rgba(255, 215, 0, 0.3);
+  }
+}
+
+/* Responsive tweaks */
+@media (max-width: 575px) {
+  .story-avatar { display: none; }
+}
+
+/* ========== RETRO 8-BIT THEME ========== */
+@font-face {
+    font-family: 'Press Start 2P';
+    src: url('../fonts/PressStart2P-Regular.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+body.theme-retro {
+  background-color: #071126;
+  color: #ffffff;
+  font-family: 'Press Start 2P', 'Courier New', monospace;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.45);
+  /* font-size: 12px; */
+  /* line-height: 1.6; */
+}
+
+/* Pixel grid overlays */
+body.theme-retro::before {
+  content: '';
+  position: fixed; 
+  inset: 0;
+  background-image: 
+    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), 
+    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 8px 8px;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+}
+
+body.theme-retro::after {
+  content: '';
+  position: fixed; 
+  inset: 0;
+  background: rgba(3,10,16,0.28);
+  pointer-events: none;
+}
+
+/* Retro header */
+.header-retro {
+  background: linear-gradient(90deg,#071a36 0%, #102a48 100%);
+  border-bottom: 3px solid #07182b;
+}
+
+/* Retro navbar */
+body.theme-retro .navbar-brand .fw-bold {
+  color: #fff3a6 !important;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.5);
+}
+
+/* Retro story card */
+body.theme-retro .story-card {
+  border-radius: 6px;
+  background: linear-gradient(180deg,#051526,#04141a);
+  border: 2px solid #0b314f;
+  filter: contrast(1.08) saturate(1.1);
+  background-size: contain;
+  background-position: center;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+body.theme-retro .story-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(transparent 75%, rgba(0,0,0,0.035) 75%),
+    linear-gradient(90deg, transparent 75%, rgba(0,0,0,0.035) 75%);
+  background-size: 8px 8px;
+  mix-blend-mode: overlay;
+  opacity: 0.7;
+}
+
+body.theme-retro .story-card .card-header h4 {
+  color: #ffd94d;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.6);
+}
+
+/* Retro story elements */
+body.theme-retro .story-avatar {
+  width: 56px; 
+  height: 56px;
+  border-radius: 4px;
+  border: 2px solid #0b2b45;
+  background-image: url('/img/pixel-avatar.svg');
+  background-size: cover;
+}
+
+body.theme-retro .story-text {
+  color: #ffffff;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+/* Retro choices */
+body.theme-retro .choice-btn {
+  background: rgba(6,34,57,0.64);
+  border: 2px solid rgba(22,72,107,0.6);
+  color: #f3f4f6;
+  padding: 0.9rem 1rem;
+  box-shadow: none;
+}
+
+body.theme-retro .choice-btn:hover, 
+body.theme-retro .choice-btn:focus {
+  transform: none;
+  box-shadow: 0 0 0 3px rgba(255,217,77,0.06), inset 0 0 0 2px rgba(255,217,77,0.02);
+}
+
+body.theme-retro .choice-btn .choice-text::before {
+  content: '';
+  display: inline-block;
+  width: 18px; 
+  height: 18px;
+  margin-right: 8px;
+  vertical-align: middle;
+  background-image: url('/img/pixel-map.svg');
+  background-size: contain;
+}
+
+body.theme-retro .choice-btn .choice-text,
+body.theme-retro .choice-btn .choice-key {
+  color: #f3f4f6 !important;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.6);
+}
+
+body.theme-retro .choice-btn:hover .choice-text,
+body.theme-retro .choice-btn:focus .choice-text,
+body.theme-retro .choice-btn:hover .choice-key,
+body.theme-retro .choice-btn:focus .choice-key {
+  text-shadow: 0 0 6px rgba(255,217,77,0.9), 0 0 14px rgba(255,217,77,0.28);
+}
+
+.choice-key {
+  font-family: 'Press Start 2P', 'Courier New', monospace;
+  font-size: 8px;
+  color: #f3f4f6;
+}
+
+/* Retro text improvements */
+body.theme-retro .text-muted,
+body.theme-retro .card-header small,
+body.theme-retro .card-footer small {
+  color: rgba(255,255,255,0.78) !important;
+}
+
+body.theme-retro .story-card .card-header small {
+  color: rgba(255,255,255,0.72) !important;
+}
+
+body.theme-retro .story-card .card-footer {
+  color: rgba(255,255,255,0.7);
+}
+
+/* Retro story list */
+body.theme-retro .story-list .card {
+  background: rgba(3,10,16,0.65);
+  color: #ffffff;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+body.theme-retro .story-list .card .card-text,
+body.theme-retro .story-list .card .card-body p {
+  color: rgba(255,255,255,0.88);
+}
+
+/* Pixel-perfect rendering */
+body.theme-retro img,
+body.theme-retro .pixel-icon,
+body.theme-retro .pixel-avatar,
+body.theme-retro .pixel-map,
+body.theme-retro .site-logo {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  -moz-image-rendering: pixelated;
+  -webkit-optimize-contrast: pixelated;
+  -ms-interpolation-mode: nearest-neighbor;
+}
+
+/* Utility classes */
+.lead.story-text + .choices { margin-top: 1rem; }
