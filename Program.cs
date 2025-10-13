@@ -6,7 +6,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 var mvcBuilder = builder.Services.AddControllersWithViews();
-
 // Add hot reload support for development
 if (builder.Environment.IsDevelopment())
 {
@@ -18,7 +17,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
         builder.Configuration.GetConnectionString("AppDbContext"));
 });
 builder.Services.AddScoped<IUploadService, UploadService>();
-
+builder.Services.AddScoped<IGameEngine, GameEngine>();
 
 var app = builder.Build();
 DbSeed.Seed(app);

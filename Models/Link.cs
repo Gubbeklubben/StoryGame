@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
 
 namespace StoryGameMVC.Models;
@@ -14,13 +15,15 @@ public class Link
     
     public int DefaultDestinationId { get; set; }
     public StoryAct DefaultDestination { get; set; } = null!;
+    public ICollection<VariableAssignment> DefaultSideEffects
+        { get; private set; } = new Collection<VariableAssignment>();
     
     public Condition? Condition { get; set; }
-    public int? ConditionalDestinationId { get; set; }
-    public StoryAct? ConditionalDestination { get; set; }
+    public int? OnFalseDestinationId { get; set; }
+    public StoryAct? OnFalseDestination { get; set; }
 
-    public ICollection<VariableAssignment> SideEffects { get; private set; }
-        = new List<VariableAssignment>();
+    public ICollection<VariableAssignment> OnFalseSideEffects
+        { get; private set; } = new Collection<VariableAssignment>();
 
     /*
      * Not entirely clear to me how Link instances will be created.
@@ -40,10 +43,10 @@ public class Link
         string text,
         int defaultDestinationId,
         Condition condition,
-        int conditionalDestinationId) : this(text, defaultDestinationId)
+        int onFalseDestinationId) : this(text, defaultDestinationId)
     {
         Condition = condition;
-        ConditionalDestinationId = conditionalDestinationId;
+        OnFalseDestinationId = onFalseDestinationId;
     }
 
     public Link(
@@ -58,9 +61,9 @@ public class Link
         string text,
         StoryAct defaultDestination,
         Condition condition,
-        StoryAct conditionalDestination) : this(text, defaultDestination)
+        StoryAct onFalseDestination) : this(text, defaultDestination)
     {
         Condition = condition;
-        ConditionalDestination = conditionalDestination;
+        OnFalseDestination = onFalseDestination;
     }
 }

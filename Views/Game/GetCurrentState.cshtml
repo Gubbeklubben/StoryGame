@@ -1,0 +1,26 @@
+@model GameState
+
+<div class="card">
+    <h2 class="card-title">@Model.CurrentAct.Title</h2>
+    <div class="card-body">
+        <p>@Model.CurrentAct.Description</p>
+        @foreach (var link in Model.CurrentAct.Links)
+        {
+            <form
+                asp-controller="Game"
+                asp-action="FollowLink"
+                method="post">
+                <input type="hidden" name="linkId" value="@link.LinkId" />
+                <button type="submit">@link.Text</button>
+            </form>
+        }
+    </div>
+    <!-- Below is just a placeholder for what I think is a good idea.
+         To display the game's var environment one way or the other. -->
+    <ul style="list-style-type: none">
+        @foreach (var entry in Model.Environment.Where(entry => entry.Value))
+        {
+            <li>@entry.Key</li>
+        }
+    </ul>
+</div>
