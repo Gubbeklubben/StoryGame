@@ -5,7 +5,6 @@
       "name": ".NET Core Launch (web)",
       "type": "coreclr",
       "request": "launch",
-      // Remove or set preLaunchTask to a task you have (e.g. "build") if you want automatic build before launch
       "preLaunchTask": "build",
       "program": "${workspaceFolder}/bin/Debug/net8.0/StoryGameMVC.dll",
       "args": [],
@@ -27,7 +26,7 @@
       "name": ".NET Core Launch (web with hot reload)",
       "type": "coreclr",
       "request": "launch",
-      "preLaunchTask": "watch",
+      "preLaunchTask": "build",
       "program": "${workspaceFolder}/bin/Debug/net8.0/StoryGameMVC.dll",
       "args": [],
       "cwd": "${workspaceFolder}",

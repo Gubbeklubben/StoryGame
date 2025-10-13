@@ -3,6 +3,12 @@
 }
 
 <div class="container home-container">
+
+@* For demonstration/testing purposes - TODO: remove later *@
+    <div>
+        <h2>Upload an Image</h2>
+        @await Html.PartialAsync("~/Views/Build/_ImageUpload.cshtml")
+    </div>
     @inject StoryGameMVC.Models.AppDbContext DbContext
 
     <h2 class="my-3 text-center">Available Stories</h2>
