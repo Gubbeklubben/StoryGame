@@ -502,3 +502,5 @@ $RECYCLE.BIN/
 AppDatabase.db-shm
 AppDatabase.db-wal
 AppDatabase.db
+
+.github/workflows/deploy-to-monsterasp.yml

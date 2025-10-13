@@ -1,46 +1,97 @@
+/* Base styles */
 html {
   font-size: 14px;
+  position: relative;
+  min-height: 100%;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+  html { font-size: 16px; }
 }
 
 body {
   margin-bottom: 60px;
 }
 
-/* Gamified UI styles */
-.bg-gradient {
-  background: linear-gradient(90deg, #0b3d91 0%, #1e90ff 50%, #2db6ff 100%);
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
 }
 
-.hud .badge {
-  font-weight: 600;
-  opacity: 0.95;
-}
+button:focus { outline: none; }
 
+/* Story card */
 .story-card {
   border-radius: 14px;
   overflow: hidden;
+  background: linear-gradient(180deg, rgba(5,7,16,0.9), rgba(7,12,24,0.95));
+  border: 1px solid rgba(124,92,255,0.08);
+  box-shadow: 0 8px 30px rgba(7,12,24,0.6), 0 0 40px rgba(124,92,255,0.03) inset;
+  display: flex;
+  flex-direction: column;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  min-height: 60vh;
+  aspect-ratio: 4/3;
+  max-height: 80vh;
+  transition: background-image 400ms ease-in-out, box-shadow 300ms ease;
 }
 
+.story-card.bg-loaded {
+  box-shadow: 0 12px 30px rgba(0,0,0,0.5) inset;
+}
+
+.story-card .card-body {
+  flex: 1 1 auto;
+  overflow: auto;
+  background: rgba(0,0,0,0.24);
+  padding: 1.25rem;
+  border-radius: 6px;
+}
+
+.story-card .card-footer {
+  background: transparent;
+  padding-top: 0.75rem;
+  opacity: 0.95;
+}
+
+@media (min-width: 576px) {
+  .story-card { 
+    min-height: 50vh; 
+    max-height: 75vh;
+  }
+}
+
+@media (min-width: 768px) { 
+  .story-card { 
+    min-height: 45vh; 
+    max-height: 70vh;
+    aspect-ratio: 16/9;
+  }
+}
+
+@media (min-width: 992px) {
+  .story-card { 
+    min-height: 40vh; 
+    max-height: 65vh;
+  }
+}
+
+@media (min-width: 1200px) {
+  .story-card { 
+    min-height: 35vh; 
+    max-height: 60vh;
+  }
+}
+
+/* Story elements */
 .story-avatar {
-  width:48px;
-  height:48px;
-  border-radius:8px;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
   box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+  border: 2px solid rgba(0,255,209,0.12);
+  background-color: #071427;
 }
 
 .story-text {
@@ -48,21 +99,49 @@ body {
   font-size: 1.05rem;
 }
 
-.choice-btn {
-  background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(0,0,0,0.06));
-  border: 1px solid rgba(255,255,255,0.06);
-  padding: 0.85rem 1rem;
-  transition: transform 150ms ease, box-shadow 150ms ease, background 180ms ease;
-  text-align: left;
+.story-desc {
+  position: relative;
 }
 
-.choice-btn .choice-key {
-  font-family: monospace;
+.story-desc::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.18);
+  backdrop-filter: blur(6px) saturate(1.05);
+  -webkit-backdrop-filter: blur(6px) saturate(1.05);
+  pointer-events: none;
+  border-radius: 6px;
+  z-index: 1;
+}
+
+.story-desc .story-text,
+.story-desc > * {
+  position: relative;
+  z-index: 2;
+}
+
+@supports not ((-webkit-backdrop-filter: blur(0)) or (backdrop-filter: blur(0))) {
+  .story-desc::before {
+    backdrop-filter: none;
+    background: rgba(0,0,0,0.45);
+  }
+}
+
+/* Choice buttons */
+.choice-btn {
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.12));
+  border: 1px solid rgba(124,92,255,0.12);
+  color: #f8f9fa;
+  padding: 0.85rem 1rem;
+  transition: transform 160ms ease, box-shadow 160ms ease, background 200ms ease, border-color 160ms ease;
+  text-align: left;
 }
 
 .choice-btn:hover, .choice-btn:focus {
   transform: translateY(-3px);
-  box-shadow: 0 10px 30px rgba(30,144,255,0.18);
+  box-shadow: 0 10px 30px rgba(124,92,255,0.12), 0 0 18px rgba(0,255,209,0.08);
+  border-color: rgba(0,255,209,0.28);
 }
 
 .choice-btn:active {
@@ -73,410 +152,66 @@ body {
   opacity: 0.6;
 }
 
-.story-progress .progress {
-  background: rgba(255,255,255,0.06);
+.choice-btn .choice-key {
+  font-family: monospace;
+  color: rgba(198,255,245,0.9);
+  transition: color 160ms ease, text-shadow 220ms ease;
 }
 
-.pulse {
-  animation: pulse 1.4s infinite ease-in-out;
+.choice-btn .choice-text::before {
+  content: '\25B6';
+  margin-right: 8px;
+  color: #ff00d0;
 }
 
-@keyframes pulse {
-  0% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0.4); }
-  70% { box-shadow: 0 0 0 12px rgba(0, 123, 255, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0); }
-}
-
-/* Small helpers */
-.lead.story-text + .choices { margin-top: 1rem; }
-
-/* Accessibility focus outline override */
-button:focus { outline: none; }
-
-
-/* Cyberpunk: Neon dramatic theme */
-:root {
-  --cyb-bg: #071025; /* deep indigo/near-black */
-  --cyb-panel: #0b1220; /* card panel dark */
-  --cyb-neon: #00ffd1; /* aqua neon */
-  --cyb-pink: #ff00d0; /* magenta/neon */
-  --cyb-accent: #7c5cff; /* violet accent */
-  --cyb-text: #e6f7ff; /* light cyan text */
-}
-
-body.theme-cyberpunk {
-  background: radial-gradient(circle at 10% 10%, rgba(124,92,255,0.06), transparent 15%), linear-gradient(180deg, #050712 0%, var(--cyb-bg) 60%);
-  color: var(--cyb-text);
-  font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-}
-
-.header-cyberpunk {
-  background: linear-gradient(90deg, rgba(12,14,28,1) 0%, rgba(6,8,20,1) 100%);
-  border-bottom: 3px solid rgba(124,92,255,0.14);
-}
-
+/* Navbar */
 .navbar-brand .fw-bold {
-  color: var(--cyb-neon) !important;
+  color: #00ffd1 !important;
   text-shadow: 0 0 8px rgba(0,255,209,0.12), 0 0 18px rgba(255,0,208,0.06);
 }
 
-.navbar-brand small { color: rgba(198,255,245,0.85) !important; }
-
-.hud .badge {
-  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
-  color: var(--cyb-neon);
-  border: 1px solid rgba(124,92,255,0.12);
-  text-shadow: 0 0 6px rgba(0,255,209,0.08);
-}
-
-.story-card {
-  background: linear-gradient(180deg, rgba(5,7,16,0.9), rgba(7,12,24,0.95));
-  border: 1px solid rgba(124,92,255,0.08);
-  box-shadow: 0 8px 30px rgba(7,12,24,0.6), 0 0 40px rgba(124,92,255,0.03) inset;
-}
-
-.story-avatar {
-  border-radius:6px;
-  border: 2px solid rgba(0,255,209,0.12);
-  box-shadow: 0 6px 20px rgba(0,255,209,0.06);
-  background-color: #071427;
-}
-
-.choice-btn {
-  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.12));
-  border: 1px solid rgba(124,92,255,0.12);
-  color: var(--cyb-text);
-  transition: transform 160ms ease, box-shadow 160ms ease, background 200ms ease, border-color 160ms ease;
-}
-
-.choice-btn:hover, .choice-btn:focus {
-  box-shadow: 0 10px 30px rgba(124,92,255,0.12), 0 0 18px rgba(0,255,209,0.08);
-  transform: translateY(-3px);
-  border-color: rgba(0,255,209,0.28);
-}
-
-.choice-btn .choice-key { color: rgba(198,255,245,0.9); }
-
-.choice-btn .choice-text::before {
-  content: '\25B6'; /* small play/arrow glyph */
-  margin-right: 8px;
-  color: var(--cyb-pink);
-}
-
-#progress-bar { background: linear-gradient(90deg, var(--cyb-neon), var(--cyb-pink)); }
-
-/* neon scanline overlay and soft vignette for cyberpunk mood */
-body.theme-cyberpunk::before {
-  content: '';
-  position: fixed; inset: 0; pointer-events: none; z-index: 0;
-  background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px);
-  background-size: 100% 4px;
-  opacity: 0.06;
-}
-
-body.theme-cyberpunk::after {
-  content: '';
-  position: fixed; inset: 0; pointer-events: none; z-index: 0;
-  background: radial-gradient(ellipse at center, rgba(124,92,255,0.04) 0%, transparent 30%), rgba(0,0,0,0.4);
-}
-
-/* small responsive tweaks specific to cyberpunk */
-@media (max-width: 575px) {
-  .story-avatar { display:none; }
-  .navbar-brand small { display:none; }
-}
-
-/* Retro 8-bit theme overrides */
-body.theme-retro {
-  background-color: #071126;
-  background-image: url('/img/pixel-tile.svg');
-  background-repeat: repeat;
-  /* stronger base text color for better contrast */
-  color: #ffffff;
-  font-family: 'Press Start 2P', monospace;
-  text-shadow: 0 1px 0 rgba(0,0,0,0.45);
-}
-
-.header-retro {
-  background: linear-gradient(90deg,#071a36 0%, #102a48 100%);
-  border-bottom: 3px solid #07182b;
-}
-
-.navbar-brand .fw-bold {
-  color: #fff3a6 !important;
-  text-shadow: 0 1px 0 rgba(0,0,0,0.5);
-}
-
-.story-card {
-  border-radius: 6px;
-  background: linear-gradient(180deg,#051526,#04141a);
-  border: 2px solid #0b314f;
-}
-
-.story-card {
+/* Home page */
+.home-container {
+  background-size: cover;
   background-repeat: no-repeat;
   background-position: center;
-  background-size: cover;
-  transition: background-image 400ms ease-in-out, box-shadow 300ms ease;
+  background-attachment: scroll;
+  transition: background-image 400ms ease-in-out;
+  min-height: calc(100vh - 120px);
+  position: relative;
 }
 
-.story-card.bg-loaded {
-  box-shadow: 0 12px 30px rgba(0,0,0,0.5) inset;
+/* Better mobile support - disable fixed attachment on small screens */
+@media (min-width: 768px) {
+  .home-container {
+    background-attachment: fixed;
+  }
 }
 
-.story-avatar {
-  width:56px; height:56px;
-  border-radius: 4px;
-  border: 2px solid #0b2b45;
-  background-image: url('/img/pixel-avatar.svg');
-  background-size: cover;
-  image-rendering: pixelated;
+.home-container.bg-loaded {
+  box-shadow: inset 0 0 50px rgba(0,0,0,0.3);
 }
 
-.story-text {
-  /* brighter, higher contrast story text */
-  color: #ffffff;
-  font-size: 0.9rem;
-  line-height: 1.45;
-}
-
-.choice-btn {
-  /* slightly translucent so backdrop blur can be seen behind */
-  background: rgba(6,34,57,0.64);
-  border: 2px solid rgba(22,72,107,0.6);
-  color: #f3f4f6;
-  padding: 0.9rem 1rem;
-  box-shadow: none;
-}
-
-.choice-btn .choice-text::before {
-  content: '';
-  display:inline-block;
-  width:18px; height:18px;
-  margin-right:8px;
-  vertical-align:middle;
-  background-image: url('/img/pixel-map.svg');
-  background-size: contain;
-}
-
-.choice-btn:hover, .choice-btn:focus {
-  transform: none;
-  box-shadow: 0 0 0 3px rgba(255,217,77,0.06), inset 0 0 0 2px rgba(255,217,77,0.02);
-}
-
-#progress-bar {
-  background: linear-gradient(90deg,#ffd94d,#ffda6a);
-}
-
-/* Pixel grid overlay for authenticity */
-body.theme-retro::before {
-  content: '';
-  position: fixed; inset: 0;
-  background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
-  background-size: 8px 8px, 8px 8px;
-  pointer-events: none;
-  mix-blend-mode: overlay;
-}
-
-/* Dim the tiled background slightly to reduce visual noise */
-body.theme-retro::after {
-  content: '';
-  position: fixed; inset: 0;
-  background: rgba(3,10,16,0.28);
-  pointer-events: none;
-}
-
-/* Backdrop inside the card for better text contrast */
-.story-card .card-body {
-  background: rgba(0,0,0,0.24);
-  padding: 1.25rem;
-  border-radius: 6px;
-}
-
-/* Only blur the small area behind the story description for readability */
-.story-desc {
-  position: relative; /* establish stacking context for the overlay */
-}
-
-.story-desc::before {
+.home-container::before {
   content: '';
   position: absolute;
-  left: 0; right: 0; top: 0; bottom: 0;
-  background: rgba(0,0,0,0.18);
-  backdrop-filter: blur(6px) saturate(1.05);
-  -webkit-backdrop-filter: blur(6px) saturate(1.05);
+  inset: 0;
+  background: rgba(0,0,0,0.2);
   pointer-events: none;
-  border-radius: 6px;
-  z-index: 1; /* sit above the background image but below the text */
+  z-index: 1;
 }
 
-/* ensure the text sits above the blur overlay */
-.story-desc .story-text,
-.story-desc > * {
+.home-container > * {
   position: relative;
   z-index: 2;
 }
 
-/* Fallback for browsers without backdrop-filter: use a stronger opaque background */
-@supports not ((-webkit-backdrop-filter: blur(0)) or (backdrop-filter: blur(0))) {
-  .story-desc::before {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    background: rgba(0,0,0,0.45);
-  }
+.story-list .card {
+  background: rgba(255,255,255,0.06);
+  color: #ffffff;
+  border: 1px solid rgba(255,255,255,0.06);
 }
 
-/* Make footer/tips legible by slightly elevating them */
-.story-card .card-footer {
-  background: transparent;
-  padding-top: 0.75rem;
-  opacity: 0.95;
-}
-
-/* make choice-key look like pixel labels */
-.choice-key {
-  font-family: 'Press Start 2P', monospace;
-  font-size: 9px;
-  color: #f3f4f6; /* light gray by default */
-}
-
-/* Improve contrast for muted/grey text on retro dark background */
-body.theme-retro .text-muted,
-body.theme-retro .navbar-brand small,
-body.theme-retro .card-header small,
-body.theme-retro .card-footer small,
-body.theme-retro .card-footer .text-muted {
-  color: rgba(255,255,255,0.78) !important;
-}
-
-/* Make the small 'Act' label and footer tips more legible */
-.story-card .card-header small {
-  color: rgba(255,255,255,0.72) !important;
-  opacity: 1;
-}
-
-.story-card .card-footer {
-  color: rgba(255,255,255,0.7);
-}
-
-
-/* HUD badges - clearer, higher contrast */
-.header-retro .hud .badge {
-  background: #133a5a;
-  color: #ffd94d;
-  border: 1px solid rgba(255,217,77,0.08);
-}
-
-/* Story title contrast */
-.story-card .card-header h4 {
-  color: #ffd94d;
-  text-shadow: 0 1px 0 rgba(0,0,0,0.6);
-}
-
-/* Keep choice text neon/contrast on hover/focus (retro and cyberpunk themes) */
-body.theme-retro .choice-btn .choice-text,
-body.theme-retro .choice-btn .choice-key,
-body.theme-retro .choice-btn:hover .choice-text,
-body.theme-retro .choice-btn:focus .choice-text,
-body.theme-retro .choice-btn:hover .choice-key,
-body.theme-retro .choice-btn:focus .choice-key {
-  color: #f3f4f6 !important; /* keep light gray text */
-  text-shadow: 0 1px 0 rgba(0,0,0,0.6);
-}
-
-body.theme-cyberpunk .choice-btn .choice-text,
-body.theme-cyberpunk .choice-btn .choice-key,
-body.theme-cyberpunk .choice-btn:hover .choice-text,
-body.theme-cyberpunk .choice-btn:focus .choice-text,
-body.theme-cyberpunk .choice-btn:hover .choice-key,
-body.theme-cyberpunk .choice-btn:focus .choice-key {
-  color: var(--cyb-neon) !important;
-  text-shadow: 0 0 8px rgba(0,255,209,0.08);
-}
-
-/* Golden glow on hover/focus for choice text */
-.choice-btn .choice-text,
-.choice-btn .choice-key {
-  transition: color 160ms ease, text-shadow 220ms ease;
-}
-
-body.theme-retro .choice-btn:hover .choice-text,
-body.theme-retro .choice-btn:focus .choice-text,
-body.theme-retro .choice-btn:hover .choice-key,
-body.theme-retro .choice-btn:focus .choice-key {
-  /* warmer, pixel-friendly glow */
-  text-shadow: 0 0 6px rgba(255,217,77,0.9), 0 0 14px rgba(255,217,77,0.28);
-}
-
-body.theme-cyberpunk .choice-btn:hover .choice-text,
-body.theme-cyberpunk .choice-btn:focus .choice-text,
-body.theme-cyberpunk .choice-btn:hover .choice-key,
-body.theme-cyberpunk .choice-btn:focus .choice-key {
-  text-shadow: 0 0 8px rgba(0,255,209,0.95), 0 0 18px rgba(124,92,255,0.28);
-}
-
-/* Larger card to better display act background images (images are 768px tall) */
-.story-card {
-  /* allow the card to expand vertically and keep header/footer visible */
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  align-items: stretch;
-  /* match image bounds and fill the card area */
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-position: center center;
-  min-height: 480px; /* mobile-friendly minimum */
-  box-sizing: border-box; /* ensure border is included in bounds */
-  position: relative; /* for pseudo overlays (pixel grid, overlays) */
-}
-
-/* --- Retro: force nearest-neighbor scaling for pixel assets --- */
-body.theme-retro img,
-body.theme-retro .pixel-icon,
-body.theme-retro .pixel-avatar,
-body.theme-retro .pixel-map,
-body.theme-retro .site-logo {
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-  -moz-image-rendering: pixelated;
-  -webkit-optimize-contrast: pixelated;
-  -ms-interpolation-mode: nearest-neighbor; /* IE fallback */
-}
-
-/* subtle pixel grid overlay on story card to emphasize blocky pixels */
-body.theme-retro .story-card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0; /* sits above the background but below content */
-  background-image:
-    linear-gradient(transparent 75%, rgba(0,0,0,0.035) 75%),
-    linear-gradient(90deg, transparent 75%, rgba(0,0,0,0.035) 75%);
-  background-size: 8px 8px; /* pixel size of the grid */
-  mix-blend-mode: overlay;
-  opacity: 0.7;
-}
-
-/* slightly accentuate contrast for retro backgrounds so pixels look 'snappier' */
-body.theme-retro .story-card.bg-loaded {
-  filter: contrast(1.08) saturate(1.1);
-}
-
-.story-card .card-body {
-  /* let the body grow and scroll if content is taller than available space */
-  flex: 1 1 auto;
-  overflow: auto;
-}
-
-@media (min-width: 768px) {
-  .story-card {
-    min-height: 768px; /* match image height on larger screens so the image is fully visible */
-  }
-}
-
-/* Home index story list thumbnails */
 .story-thumb {
   width: 180px;
   height: 120px;
@@ -487,37 +222,232 @@ body.theme-retro .story-card.bg-loaded {
 .story-card-list-item { gap: 0; }
 .story-list-item .card-body { padding: 0.75rem; }
 
-/* pagination small tweaks */
-.pagination .page-item.active .page-link { background-color: #0d6efd; border-color: #0d6efd; color: #fff; }
-
-/* Improve contrast for story cards on the Home page */
-.story-list .card {
-  /* soften default card style and ensure readable text */
-  background: rgba(255,255,255,0.06);
-  color: #ffffff;
-  border: 1px solid rgba(255,255,255,0.06);
+/* Pagination */
+.pagination .page-item.active .page-link { 
+  background-color: #0d6efd; 
+  border-color: #0d6efd; 
+  color: #fff; 
 }
 
-/* Retro theme: darker cards with brighter text */
+/* Animations */
+.pulse {
+  animation: pulse 1.4s infinite ease-in-out;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0.4); }
+  70% { box-shadow: 0 0 0 12px rgba(0, 123, 255, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0); }
+}
+
+.story-ending {
+  color: #ffd700 !important;
+  animation: story-ending-pulse 3s infinite ease-in-out;
+  text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+@keyframes story-ending-pulse {
+  0% { 
+    opacity: 0.7;
+    text-shadow: 0 0 8px rgba(255, 215, 0, 0.3);
+  }
+  50% { 
+    opacity: 1;
+    text-shadow: 0 0 20px rgba(255, 215, 0, 0.8), 0 0 30px rgba(255, 215, 0, 0.4);
+  }
+  100% { 
+    opacity: 0.7;
+    text-shadow: 0 0 8px rgba(255, 215, 0, 0.3);
+  }
+}
+
+/* Responsive tweaks */
+@media (max-width: 575px) {
+  .story-avatar { display: none; }
+}
+
+/* ========== RETRO 8-BIT THEME ========== */
+@font-face {
+    font-family: 'Press Start 2P';
+    src: url('../fonts/PressStart2P-Regular.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+body.theme-retro {
+  background-color: #071126;
+  color: #ffffff;
+  font-family: 'Press Start 2P', 'Courier New', monospace;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.45);
+  /* font-size: 12px; */
+  /* line-height: 1.6; */
+}
+
+/* Pixel grid overlays */
+body.theme-retro::before {
+  content: '';
+  position: fixed; 
+  inset: 0;
+  background-image: 
+    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), 
+    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 8px 8px;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+}
+
+body.theme-retro::after {
+  content: '';
+  position: fixed; 
+  inset: 0;
+  background: rgba(3,10,16,0.28);
+  pointer-events: none;
+}
+
+/* Retro header */
+.header-retro {
+  background: linear-gradient(90deg,#071a36 0%, #102a48 100%);
+  border-bottom: 3px solid #07182b;
+}
+
+/* Retro navbar */
+body.theme-retro .navbar-brand .fw-bold {
+  color: #fff3a6 !important;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.5);
+}
+
+/* Retro story card */
+body.theme-retro .story-card {
+  border-radius: 6px;
+  background: linear-gradient(180deg,#051526,#04141a);
+  border: 2px solid #0b314f;
+  filter: contrast(1.08) saturate(1.1);
+  background-size: contain;
+  background-position: center;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+body.theme-retro .story-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(transparent 75%, rgba(0,0,0,0.035) 75%),
+    linear-gradient(90deg, transparent 75%, rgba(0,0,0,0.035) 75%);
+  background-size: 8px 8px;
+  mix-blend-mode: overlay;
+  opacity: 0.7;
+}
+
+body.theme-retro .story-card .card-header h4 {
+  color: #ffd94d;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.6);
+}
+
+/* Retro story elements */
+body.theme-retro .story-avatar {
+  width: 56px; 
+  height: 56px;
+  border-radius: 4px;
+  border: 2px solid #0b2b45;
+  background-image: url('/img/pixel-avatar.svg');
+  background-size: cover;
+}
+
+body.theme-retro .story-text {
+  color: #ffffff;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+/* Retro choices */
+body.theme-retro .choice-btn {
+  background: rgba(6,34,57,0.64);
+  border: 2px solid rgba(22,72,107,0.6);
+  color: #f3f4f6;
+  padding: 0.9rem 1rem;
+  box-shadow: none;
+}
+
+body.theme-retro .choice-btn:hover, 
+body.theme-retro .choice-btn:focus {
+  transform: none;
+  box-shadow: 0 0 0 3px rgba(255,217,77,0.06), inset 0 0 0 2px rgba(255,217,77,0.02);
+}
+
+body.theme-retro .choice-btn .choice-text::before {
+  content: '';
+  display: inline-block;
+  width: 18px; 
+  height: 18px;
+  margin-right: 8px;
+  vertical-align: middle;
+  background-image: url('/img/pixel-map.svg');
+  background-size: contain;
+}
+
+body.theme-retro .choice-btn .choice-text,
+body.theme-retro .choice-btn .choice-key {
+  color: #f3f4f6 !important;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.6);
+}
+
+body.theme-retro .choice-btn:hover .choice-text,
+body.theme-retro .choice-btn:focus .choice-text,
+body.theme-retro .choice-btn:hover .choice-key,
+body.theme-retro .choice-btn:focus .choice-key {
+  text-shadow: 0 0 6px rgba(255,217,77,0.9), 0 0 14px rgba(255,217,77,0.28);
+}
+
+.choice-key {
+  font-family: 'Press Start 2P', 'Courier New', monospace;
+  font-size: 8px;
+  color: #f3f4f6;
+}
+
+/* Retro text improvements */
+body.theme-retro .text-muted,
+body.theme-retro .card-header small,
+body.theme-retro .card-footer small {
+  color: rgba(255,255,255,0.78) !important;
+}
+
+body.theme-retro .story-card .card-header small {
+  color: rgba(255,255,255,0.72) !important;
+}
+
+body.theme-retro .story-card .card-footer {
+  color: rgba(255,255,255,0.7);
+}
+
+/* Retro story list */
 body.theme-retro .story-list .card {
   background: rgba(3,10,16,0.65);
   color: #ffffff;
   border: 1px solid rgba(255,255,255,0.06);
 }
+
 body.theme-retro .story-list .card .card-text,
 body.theme-retro .story-list .card .card-body p {
   color: rgba(255,255,255,0.88);
 }
 
-/* Cyberpunk theme: tinted dark cards with neon text */
-body.theme-cyberpunk .story-list .card {
-  background: rgba(8,12,18,0.7);
-  color: var(--cyb-text);
-  border: 1px solid rgba(124,92,255,0.06);
-}
-body.theme-cyberpunk .story-list .card .card-text,
-body.theme-cyberpunk .story-list .card .card-body p {
-  color: rgba(230,247,255,0.9);
+/* Pixel-perfect rendering */
+body.theme-retro img,
+body.theme-retro .pixel-icon,
+body.theme-retro .pixel-avatar,
+body.theme-retro .pixel-map,
+body.theme-retro .site-logo {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  -moz-image-rendering: pixelated;
+  -webkit-optimize-contrast: pixelated;
+  -ms-interpolation-mode: nearest-neighbor;
 }
 
-
+/* Utility classes */
+.lead.story-text + .choices { margin-top: 1rem; }
