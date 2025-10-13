@@ -4,5 +4,5 @@ namespace StoryGameMVC.Services;
 
 public interface IGameEngine
 {
-    void FollowLink(Link link, GameState gameState);
+    void ExecuteChoice(Choice choice, GameState gameState);
 }

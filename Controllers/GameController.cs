@@ -15,27 +15,33 @@ public class GameController(
     {
         if (storyId == 0)
             return RedirectToHome();
-        
-        var story = await context.Stories
-            .Include(story => story.RootStoryAct)
-            .ThenInclude(act => act!.Links)
-            .FirstOrDefaultAsync(s => s.StoryId == storyId);
-        
-        if (story?.RootStoryAct == null)
-            return NotFound();
 
-        // TODO: Associate GameState's with current user
+        var story = await context.Stories.FindAsync(storyId);
+        if (story == null)
+            return NotFound();
+        
+        /* Explicitly load only root act. Story validation logic must
+         * guarantee that any story allowed in the database has exactly one
+         * root act.
+         */
+        var rootAct = await context.Entry(story)
+            .Collection(s => s.StoryActs)
+            .Query()
+            .Where(act => act.IsRoot)
+            .FirstOrDefaultAsync();
+
+        // TODO: Get gameState associated with current user
         if (await context.GameStates.AnyAsync())
         {
             var gameState = await context.GameStates
                 .FirstOrDefaultAsync(gs => gs.GameStateId > 0);
             
-            gameState!.CurrentAct = story.RootStoryAct;
+            gameState!.CurrentAct = rootAct!;
             gameState!.Environment.Clear();
             NotifyEnvironmentUpdate(gameState);
         }
         else
-            await context.GameStates.AddAsync(new GameState(story.RootStoryAct));
+            await context.GameStates.AddAsync(new GameState(rootAct!));
         
         await context.SaveChangesAsync();
         
@@ -43,41 +49,28 @@ public class GameController(
     }
 
     [HttpPost]
-    public async Task<IActionResult> FollowLink([FromForm] int linkId)
+    public async Task<IActionResult> SubmitChoice([FromForm] string text)
     {
-        /* Viewing choices more directly like code to be executed in/on the
-         * current GameState, and serialize tiny AST's to json, would
-         * also spare us the following nasty includes.
-         */
         var gameState = await context.GameStates
             .Include(gs => gs.CurrentAct)
-            .ThenInclude(act => act.Links)
-            .ThenInclude(l => l.DefaultDestination)
-            .Include(gs => gs.CurrentAct)
-            .ThenInclude(act => act.Links)
-            .ThenInclude(l => l.OnFalseDestination)
-            .Include(gs => gs.CurrentAct)
-            .ThenInclude(act => act.Links)
-            .ThenInclude(l => l.Condition)
-            .Include(gs => gs.CurrentAct)
-            .ThenInclude(act => act.Links)
-            .ThenInclude(l => l.DefaultSideEffects)
+            .ThenInclude(act => act.Choices)
             .FirstOrDefaultAsync(gs => gs.GameStateId > 0);
         
         if (gameState == null)
             return RedirectToHome();
 
-        var link = gameState.CurrentAct!.Links
-            .FirstOrDefault(l => l.LinkId == linkId);
+        var choice = gameState.CurrentAct.Choices
+            .FirstOrDefault(choice => choice.Text == text);
         
-        if (link == null)
+        if (choice == null)
             return BadRequest();
-
-        // The following line throws if an unfulfilled condition redirects nowhere
-        gameEngine.FollowLink(link, gameState);
+        
+        gameEngine.ExecuteChoice(choice, gameState);
+        // Save the updated gameState
         NotifyEnvironmentUpdate(gameState);
         await context.SaveChangesAsync();
         
+        // TODO: In memory storage for gameState between redirects?
         return RedirectToAction(nameof(GetCurrentState));
     }
 
@@ -86,7 +79,7 @@ public class GameController(
     {
         var gameState = await context.GameStates
             .Include(gs => gs.CurrentAct)
-            .ThenInclude(act => act!.Links)
+            .ThenInclude(act => act!.Choices)
             .FirstOrDefaultAsync(gs => gs.GameStateId > 0);
         
         if (gameState == null)
