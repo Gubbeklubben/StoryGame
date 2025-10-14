@@ -12,8 +12,11 @@
         @foreach (var story in Model)
         {
             <li>
-                <strong>@story.Title</strong><br />
-                @story.Description
+                <strong>@story.Title</strong>
+                <a asp-action="EditStory" asp-route-id="@story.StoryId" class="btn btn-sm btn-secondary">Edit</a>
+                <form asp-action="DeleteStory" asp-route-id="@story.StoryId" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
             </li>
         }
     </ul>
@@ -23,4 +26,4 @@ else
     <p>No stories available.</p>
 }
 
-<a asp-action="EditStory" class="btn btn-primary">Add New Story</a>
+<a asp-action="CreateStory" class="btn btn-primary">Add New Story</a>
