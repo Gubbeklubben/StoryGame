@@ -30,6 +30,10 @@ public class StoryDbContext : DbContext
             IncludeFields = true
         };
 
+        modelBuilder.Entity<Story>()
+            .HasMany(story => story.StoryActs)
+            .WithOne();
+
         modelBuilder.Entity<StoryAct>()
             .OwnsMany(storyAct => storyAct.Choices, choice =>
             {
