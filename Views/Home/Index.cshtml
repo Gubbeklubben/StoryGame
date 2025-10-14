@@ -1,7 +1,18 @@
-﻿@{
+﻿@model IEnumerable<Story>
+
+@{
     ViewData["Title"] = "Home Page";
 }
 
 <div class="container">
-    <a asp-controller="Game" asp-action="NewGame">Demo</a>
+    <form method="post" asp-controller="Game" asp-action="StartGame">
+        <h2>New Game</h2>
+        <partial name="_SelectStory" model="Model"/>
+        <button type="submit">Start Game</button>
+    </form>
+    @* For demonstration/testing purposes - TODO: remove later *@
+    <div>
+        <h2>Upload an Image</h2>
+        @await Html.PartialAsync("~/Views/Build/_ImageUpload.cshtml")
+    </div>
 </div>

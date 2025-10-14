@@ -1,15 +1,23 @@
 using Microsoft.EntityFrameworkCore;
 using StoryGameMVC.Models;
+using StoryGameMVC.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+var mvcBuilder = builder.Services.AddControllersWithViews();
+// Add hot reload support for development
+if (builder.Environment.IsDevelopment())
+{
+    mvcBuilder.AddRazorRuntimeCompilation();
+}
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
     options.UseSqlite(
         builder.Configuration.GetConnectionString("AppDbContext"));
 });
+builder.Services.AddScoped<IUploadService, UploadService>();
+builder.Services.AddScoped<IGameEngine, GameEngine>();
 
 var app = builder.Build();
 DbSeed.Seed(app);

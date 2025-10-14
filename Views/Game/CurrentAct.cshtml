@@ -4,14 +4,14 @@
     <h2 class="card-title">@Model.Title</h2>
     <div class="card-body">
         <p>@Model.Description</p>
-        @foreach (var link in Model.Links)
+        @foreach (var choice in Model.Choices)
         {
             <form
                 asp-controller="Game"
-                asp-action="NextStoryAct"
+                asp-action="SubmitChoice"
                 method="post">
-                <input type="hidden" name="linkId" value="@link.LinkId" />
-                <button type="submit">@link.Text</button>
+                <input type="hidden" name="text" value="@choice.Text" />
+                <button type="submit">@choice.Text</button>
             </form>
         }
     </div>

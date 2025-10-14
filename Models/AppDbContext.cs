@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using Microsoft.EntityFrameworkCore;
 
 namespace StoryGameMVC.Models;
@@ -11,7 +13,6 @@ public class AppDbContext : DbContext
     
     public DbSet<Story> Stories { get; set; }
     public DbSet<StoryAct> StoryActs { get; set; }
-    public DbSet<Link> Links { get; set; }
     public DbSet<GameState>  GameStates { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -19,40 +20,42 @@ public class AppDbContext : DbContext
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.Entity<Story>()
-            .HasOne(story => story.RootStoryAct)
-            .WithOne(); // no back ref StoryAct -> Story
+            .HasMany(story => story.StoryActs)
+            .WithOne()
+            .OnDelete(DeleteBehavior.Cascade);
+        
+        var jsonOptions = new JsonSerializerOptions
+        {
+            WriteIndented = false,
+            IncludeFields = true
+        };
 
         modelBuilder.Entity<Story>()
             .HasMany(story => story.StoryActs)
             .WithOne();
 
         modelBuilder.Entity<StoryAct>()
-            .HasMany(storyAct => storyAct.Links)
-            .WithOne(link => link.Source);
-
-        modelBuilder.Entity<Link>()
-            .HasOne(link => link.DefaultDestination)
-            .WithMany()
-            .HasForeignKey(link => link.DefaultDestinationId);
-
-        modelBuilder.Entity<Link>()
-            .HasOne(link => link.ConditionalDestination)
-            .WithMany()
-            .HasForeignKey(link => link.ConditionalDestinationId)
-            .IsRequired(false);
-
-        modelBuilder.Entity<Link>()
-            .OwnsOne(link => link.Condition, c =>
+            .OwnsMany(storyAct => storyAct.Choices, choice =>
             {
-                c.WithOwner().HasForeignKey("LinkId");
+                choice.WithOwner();
+                choice.HasKey("Text", "StoryActId");
+                choice.Property(c => c.Statements)
+                    .HasColumnType("text")
+                    .HasConversion(
+                        v => JsonSerializer.Serialize(v, jsonOptions),
+                        v => JsonSerializer.Deserialize<ICollection<Statement>>(v, jsonOptions)
+                             ?? Array.Empty<Statement>()
+                    );
             });
-
-        modelBuilder.Entity<Link>()
-            .OwnsMany(link => link.SideEffects, s =>
-            {
-                s.WithOwner().HasForeignKey("LinkId");
-                s.HasKey("LinkId", "Name");
-            });
+        
+        modelBuilder.Entity<GameState>()
+            .Property(gs => gs.Environment)
+            .HasColumnType("text")
+            .HasConversion(
+                v => JsonSerializer.Serialize(v, jsonOptions),
+                v => JsonSerializer.Deserialize<Dictionary<string, bool>>(v, jsonOptions)
+                     ?? new Dictionary<string, bool>()
+                );
     }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
@@ -61,7 +64,6 @@ public class AppDbContext : DbContext
 
         configurationBuilder
             .Properties<string>()
-            // use OnModelCreating to configure longer strings for specific props
             .HaveMaxLength(255);
     }
 }
