@@ -45,7 +45,7 @@ public class GameController(
         
         await context.SaveChangesAsync();
         
-        return RedirectToAction(nameof(GetCurrentState));
+        return RedirectToAction(nameof(GetCurrentStoryAct));
     }
 
     [HttpPost]
@@ -71,11 +71,11 @@ public class GameController(
         await context.SaveChangesAsync();
         
         // TODO: In memory storage for gameState between redirects?
-        return RedirectToAction(nameof(GetCurrentState));
+        return RedirectToAction(nameof(GetCurrentStoryAct));
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetCurrentState()
+    public async Task<IActionResult> GetCurrentStoryAct()
     {
         var gameState = await context.GameStates
             .Include(gs => gs.CurrentAct)
@@ -85,7 +85,7 @@ public class GameController(
         if (gameState == null)
             return RedirectToHome();
         
-        return View(gameState);
+        return View("CurrentAct", gameState.CurrentAct);
     }
 
     [HttpGet]
