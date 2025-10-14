@@ -56,6 +56,14 @@ public class StoryDbContext : DbContext
                 v => JsonSerializer.Deserialize<Dictionary<string, bool>>(v, jsonOptions)
                      ?? new Dictionary<string, bool>()
                 );
+
+        modelBuilder.Entity<Story>()
+            .Property(story => story.Description)
+            .HasMaxLength(2000);
+
+        modelBuilder.Entity<StoryAct>()
+            .Property(storyAct => storyAct.Description)
+            .HasMaxLength(2000);
     }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
