@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     @* <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet"> *@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/loader.css" asp-append-version="true" />
     <link rel="icon" type="image/svg+xml" href="~/img/pixel-avatar.svg" />
     <link rel="alternate icon" href="~/favicon.ico" />
 </head>
@@ -41,6 +42,7 @@
 
     <footer class="border-top footer text-muted">
     </footer>
+    @await Html.PartialAsync("_Loader")
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

@@ -1,10 +1,53 @@
-/* Base styles */
+/* ==========================================================
+  StoryGameMVC site styles
+  - Organized sections with variables and comments
+  - Non-functional comments only; safe to change
+  ========================================================== */
+
+/* ----------------------
+  Base styles
+  ---------------------- */
 html {
   font-size: 14px;
   position: relative;
   min-height: 100%;
 }
 
+/* ----------------------
+  Design tokens / variables
+  Keep color tokens here so overrides are explicit and easy to change
+  ---------------------- */
+:root {
+  /* slightly-off white for primary UI text: darker than #ffffff but lighter than current greys */
+  --ui-text: #eceff1 ;
+
+  /* Shared accent colors to avoid duplicated rgba literals and accidental overrides */
+  --accent: #7c5cff;
+  --accent-rgb: 124,92,255;
+  --teal: #00ffd1;
+  --teal-rgb: 0,255,209;
+  /* Additional palette tokens for broader refactors */
+  --muted: #f3f4f6;
+  --muted-strong: #f8f9fa;
+  --gold: #ffd700;
+  --hotpink: #ff00d0;
+  --brand-blue: #258cfb;
+  --bg-dark: #071427;
+  --black-rgb: 0,0,0;
+}
+  /* ----------------------
+     Usage notes:
+     - Use hex tokens (e.g., --accent, --teal) for solid color properties (color, background-color).
+     - Use the corresponding -rgb tokens (e.g., --accent-rgb, --teal-rgb, --black-rgb) when you need to apply
+       opacity via rgba(), e.g. rgba(var(--accent-rgb), 0.12).
+     - Prefer semantic tokens: --muted for UI text, --gold for highlight/important, --bg-dark for surface backgrounds.
+     - Keep these variables here; add new tokens only if they are reused in multiple places.
+     ---------------------- */
+
+
+/* ----------------------
+   Global typography / breakpoints
+   ---------------------- */
 @media (min-width: 768px) {
   html { font-size: 16px; }
 }
@@ -14,7 +57,7 @@ body {
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem var(--brand-blue);
 }
 
 button:focus { outline: none; }
@@ -24,17 +67,29 @@ button:focus { outline: none; }
   border-radius: 14px;
   overflow: hidden;
   background: linear-gradient(180deg, rgba(5,7,16,0.9), rgba(7,12,24,0.95));
-  border: 1px solid rgba(124,92,255,0.08);
-  box-shadow: 0 8px 30px rgba(7,12,24,0.6), 0 0 40px rgba(124,92,255,0.03) inset;
+  border: 1px solid rgba(var(--accent-rgb),0.08);
+  box-shadow: 0 8px 30px rgba(7,12,24,0.6), 0 0 40px rgba(var(--accent-rgb),0.03) inset;
   display: flex;
   flex-direction: column;
-  background-size: cover;
+  /* Show the full image and preserve aspect ratio; scale with the container/window */
+  background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
   min-height: 60vh;
   aspect-ratio: 4/3;
   max-height: 80vh;
   transition: background-image 400ms ease-in-out, box-shadow 300ms ease;
+}
+
+/* Ensure story titles and description text are highly readable over background images */
+.story-card .card-header h4,
+.story-card .card-header .small,
+.story-card .story-text,
+.story-card .story-desc,
+.story-card .card-body h4,
+.story-card .card-body p {
+  color: var(--ui-text) !important;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.7);
 }
 
 .story-card.bg-loaded {
@@ -90,8 +145,8 @@ button:focus { outline: none; }
   height: 48px;
   border-radius: 8px;
   box-shadow: 0 6px 18px rgba(0,0,0,0.25);
-  border: 2px solid rgba(0,255,209,0.12);
-  background-color: #071427;
+  border: 2px solid rgba(var(--teal-rgb),0.12);
+  background-color: var(--bg-dark);
 }
 
 .story-text {
@@ -130,18 +185,20 @@ button:focus { outline: none; }
 
 /* Choice buttons */
 .choice-btn {
+  position: relative;
   background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.12));
-  border: 1px solid rgba(124,92,255,0.12);
-  color: #f8f9fa;
+  border: 1px solid rgba(var(--accent-rgb),0.12);
+  color: var(--muted-strong);
   padding: 0.85rem 1rem;
   transition: transform 160ms ease, box-shadow 160ms ease, background 200ms ease, border-color 160ms ease;
   text-align: left;
+  z-index: 2; /* keep content above the added overlay */
 }
 
 .choice-btn:hover, .choice-btn:focus {
   transform: translateY(-3px);
-  box-shadow: 0 10px 30px rgba(124,92,255,0.12), 0 0 18px rgba(0,255,209,0.08);
-  border-color: rgba(0,255,209,0.28);
+  box-shadow: 0 10px 30px rgba(var(--accent-rgb),0.12), 0 0 18px rgba(var(--teal-rgb),0.08);
+  border-color: rgba(var(--teal-rgb),0.28);
 }
 
 .choice-btn:active {
@@ -161,16 +218,37 @@ button:focus { outline: none; }
 .choice-btn .choice-text::before {
   content: '\25B6';
   margin-right: 8px;
-  color: #ff00d0;
+  color: var(--hotpink);
 }
 
-/* Navbar */
+/* Stronger, subtle dark overlay behind choices to improve readability against busy backgrounds
+   This sits beneath the button content and above the page image; increases contrast before hover. */
+.choice-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0.36), rgba(0,0,0,0.48));
+  border-radius: 6px;
+  z-index: 1; /* under the control content (z-index:2 on .choice-btn) */
+  pointer-events: none;
+}
+
+/* Slightly reduce overlay on small screens for a less heavy look */
+@media (max-width: 575px) {
+  .choice-btn::before { background: linear-gradient(180deg, rgba(0,0,0,0.28), rgba(0,0,0,0.36)); }
+}
+
+/* ----------------------
+   Navbar
+   ---------------------- */
 .navbar-brand .fw-bold {
-  color: #00ffd1 !important;
-  text-shadow: 0 0 8px rgba(0,255,209,0.12), 0 0 18px rgba(255,0,208,0.06);
+  color: var(--teal) !important;
+  text-shadow: 0 0 8px rgba(var(--teal-rgb),0.12), 0 0 18px rgba(255,0,208,0.06);
 }
 
-/* Home page */
+/* ----------------------
+  Home page / Containers
+  ---------------------- */
 .home-container {
   background-size: cover;
   background-repeat: no-repeat;
@@ -181,6 +259,9 @@ button:focus { outline: none; }
   position: relative;
 }
 
+/* ----------------------
+  Responsive tweaks
+  ---------------------- */
 /* Better mobile support - disable fixed attachment on small screens */
 @media (min-width: 768px) {
   .home-container {
@@ -208,15 +289,115 @@ button:focus { outline: none; }
 
 .story-list .card {
   background: rgba(255,255,255,0.06);
-  color: #ffffff;
+  color: var(--ui-text);
   border: 1px solid rgba(255,255,255,0.06);
 }
 
+/* Ensure story list card body text is white by default (prevents accidental overrides) */
+.story-list .card .card-body h5,
+.story-list .card .card-body p {
+  color: var(--ui-text) !important;
+}
+
+/* Make story list items pinch and glow on hover similar to chooser cards */
+.story-list .card {
+  transition: transform 220ms ease, box-shadow 220ms ease, color 200ms ease;
+}
+
+.story-list .card:hover, .story-list .card:focus {
+  transform: translateY(-6px) scaleX(0.96);
+  box-shadow: 0 14px 30px rgba(0,0,0,0.32), 0 6px 18px rgba(var(--accent-rgb),0.04) inset;
+}
+
+.story-list .card:hover .card-body h5,
+.story-list .card:hover .card-body p,
+.story-list .card:focus .card-body h5,
+.story-list .card:focus .card-body p {
+  color: var(--gold) !important;
+  text-shadow: 0 0 10px rgba(255,215,0,0.5);
+}
+
 .story-thumb {
-  width: 180px;
-  height: 120px;
-  object-fit: cover;
+  /* Responsive thumbnail: keep aspect ratio and scale with available space */
+  width: 100%;
+  max-width: 180px;
+  height: auto;
+  object-fit: contain;
   border-right: 1px solid rgba(0,0,0,0.06);
+}
+
+/* Chooser cards (home) should also show the full background image and keep aspect ratio */
+.chooser-card {
+  /* show full background image, keep aspect ratio and be responsive */
+  /* Fill container so image always covers and crops while preserving aspect ratio */
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  border-radius: 12px;
+  overflow: hidden;
+  display: block;
+  position: relative;
+  color: #fff;
+  min-height: 180px;
+  aspect-ratio: 16/9;
+  transition: transform 220ms ease, box-shadow 220ms ease;
+}
+
+/* Text overlay inside the chooser card */
+.chooser-card .card-body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  padding: 1rem;
+  background: linear-gradient(180deg, rgba(0,0,0,0.28), rgba(0,0,0,0.38));
+}
+
+.chooser-card::after {
+  /* subtle vignette to ensure readability */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0.12), rgba(0,0,0,0.32));
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Hover/focus effects */
+.chooser-card:hover, .chooser-card:focus {
+  /* lift and slightly narrow the card on hover to give a pinch effect */
+  transform: translateY(-6px) scaleX(0.96);
+  box-shadow: 0 18px 40px rgba(0,0,0,0.45), 0 6px 18px rgba(var(--accent-rgb),0.06) inset;
+  text-decoration: none;
+  outline: none;
+}
+
+.chooser-card:focus-visible {
+  box-shadow: 0 0 0 4px rgba(37,140,251,0.18), 0 18px 40px rgba(0,0,0,0.45);
+}
+
+/* Ensure overlay text remains bright white when hovered */
+.chooser-card:hover .card-body,
+.chooser-card:focus .card-body {
+  color: var(--gold) !important;
+}
+
+.chooser-card .card-body h2,
+.chooser-card .card-body p {
+  color: var(--ui-text) !important;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+}
+
+.chooser-card:hover .card-body h2,
+.chooser-card:hover .card-body p,
+.chooser-card:focus .card-body h2,
+.chooser-card:focus .card-body p {
+  color: var(--gold) !important;
+  text-shadow: 0 0 12px rgba(255,215,0,0.6), 0 2px 14px rgba(255,215,0,0.12);
+  opacity: 1;
 }
 
 .story-card-list-item { gap: 0; }
@@ -241,7 +422,7 @@ button:focus { outline: none; }
 }
 
 .story-ending {
-  color: #ffd700 !important;
+  color: var(--gold) !important;
   animation: story-ending-pulse 3s infinite ease-in-out;
   text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
 }
@@ -266,6 +447,161 @@ button:focus { outline: none; }
   .story-avatar { display: none; }
 }
 
+/* Small screen adjustments for chooser and story list */
+@media (max-width: 900px) {
+  /* Slightly larger breakpoint so the chooser stacks earlier on tablets and narrow desktops */
+  .home-chooser { padding: 0 1rem; }
+
+  .home-chooser .row {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    align-items: stretch;
+  }
+
+  .home-chooser .col-md-6 {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0;
+  }
+
+  .chooser-card {
+    aspect-ratio: 4/3;
+    min-height: 160px;
+  }
+
+  .chooser-card .card-body h2 {
+    font-size: 1.6rem;
+    line-height: 1.05;
+  }
+
+  .chooser-card .card-body p {
+    font-size: 0.95rem;
+  }
+
+  /* Make story list cards compact and two-column friendly */
+  .story-list { gap: 0.75rem; }
+  .story-list .card { min-height: 130px; }
+  .story-list .card .card-body { padding: 0.75rem; }
+
+  /* Disable heavy hover transforms on touch/smaller screens */
+  .chooser-card:hover, .chooser-card:focus,
+  .story-list .card:hover, .story-list .card:focus {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .story-thumb { max-width: 140px; }
+
+  /* smaller pagination */
+  .pagination { font-size: 0.9rem; }
+}
+
+/* Extra small screens */
+@media (max-width: 420px) {
+  .chooser-card .card-body h2 { font-size: 1.25rem; }
+  .chooser-card { min-height: 140px; }
+  .story-thumb { max-width: 120px; }
+}
+
+/* Make story card fit the mobile viewport and allow internal scrolling */
+@media (max-width: 480px) {
+  /* Ensure the page background doesn't force an outer scroll on phones */
+  html, body { height: 100%; }
+  body { margin-bottom: 0; }
+
+  /* Make containers fill the viewport so the story card can size against it */
+  .home-container, .container {
+    min-height: 100vh;
+    padding-bottom: 0;
+  }
+
+  /* assume header/navbar ~64px; subtract more if you have a taller header */
+  .story-card {
+    min-height: auto;
+    height: calc(100vh - var(--nav-height, 64px));
+    max-height: calc(100vh - var(--nav-height, 64px));
+    aspect-ratio: auto;
+  }
+
+  .story-card .card-body {
+    max-height: calc(100vh - var(--nav-height, 64px) - 110px); /* leave room for card header */
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0.75rem;
+  }
+
+  .story-card { margin-bottom: 0; }
+
+  /* reduce padding and font sizes inside card for compactness */
+  .story-card .card-header h4 { font-size: 1.05rem; }
+  .story-text { font-size: 0.98rem; }
+}
+
+/* Pin story card on very small screens so the outer page doesn't scroll.
+   Use :has() when supported, and a JS-toggle fallback class `body.story-card-active`.
+   This keeps the story card fixed in the viewport and lets its internal .card-body scroll. */
+@media (max-width: 480px) {
+  /* :has() support branch */
+  @supports selector(:has(*)) {
+    body:has(.story-card) {
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    body:has(.story-card) .story-card {
+      position: fixed;
+      top: var(--nav-height, 64px);
+      left: 0;
+      right: 0;
+      margin: 0 1rem;
+      height: calc(100vh - var(--nav-height, 64px));
+      max-height: calc(100vh - var(--nav-height, 64px));
+      z-index: 60;
+      border-radius: 12px;
+    }
+
+    body:has(.story-card) .story-card .card-body {
+      max-height: calc(100vh - var(--nav-height, 64px) - 110px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+  }
+
+  /* Fallback: add/remove this class via a tiny script when entering a story view */
+  body.story-card-active {
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  body.story-card-active .story-card {
+    position: fixed;
+    top: var(--nav-height, 64px);
+    left: 0;
+    right: 0;
+    margin: 0 1rem;
+    height: calc(100vh - var(--nav-height, 64px));
+    max-height: calc(100vh - var(--nav-height, 64px));
+    z-index: 60;
+    border-radius: 12px;
+  }
+
+  body.story-card-active .story-card .card-body {
+    max-height: calc(100vh - var(--nav-height, 64px) - 110px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+  /* Ensure the play-content anchor scrolls into view below the navbar on all viewports */
+  #play-content-anchor {
+    scroll-margin-top: calc(var(--nav-height, 64px) + 8px);
+  }
+
+/* ----------------------
+  Retro 8-bit theme (optional)
+  ---------------------- */
 /* ========== RETRO 8-BIT THEME ========== */
 @font-face {
     font-family: 'Press Start 2P';
@@ -277,7 +613,7 @@ button:focus { outline: none; }
 
 body.theme-retro {
   background-color: #071126;
-  color: #ffffff;
+  color: var(--ui-text);
   font-family: 'Press Start 2P', 'Courier New', monospace;
   text-shadow: 0 1px 0 rgba(0,0,0,0.45);
   /* font-size: 12px; */
@@ -295,89 +631,11 @@ body.theme-retro::before {
   background-size: 8px 8px;
   pointer-events: none;
   mix-blend-mode: overlay;
-}
-
-body.theme-retro::after {
-  content: '';
-  position: fixed; 
-  inset: 0;
-  background: rgba(3,10,16,0.28);
-  pointer-events: none;
-}
-
-/* Retro header */
-.header-retro {
-  background: linear-gradient(90deg,#071a36 0%, #102a48 100%);
-  border-bottom: 3px solid #07182b;
-}
-
-/* Retro navbar */
-body.theme-retro .navbar-brand .fw-bold {
-  color: #fff3a6 !important;
-  text-shadow: 0 1px 0 rgba(0,0,0,0.5);
-}
-
-/* Retro story card */
-body.theme-retro .story-card {
-  border-radius: 6px;
-  background: linear-gradient(180deg,#051526,#04141a);
-  border: 2px solid #0b314f;
-  filter: contrast(1.08) saturate(1.1);
-  background-size: contain;
-  background-position: center;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-}
-
-body.theme-retro .story-card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background-image:
-    linear-gradient(transparent 75%, rgba(0,0,0,0.035) 75%),
-    linear-gradient(90deg, transparent 75%, rgba(0,0,0,0.035) 75%);
-  background-size: 8px 8px;
-  mix-blend-mode: overlay;
   opacity: 0.7;
 }
 
-body.theme-retro .story-card .card-header h4 {
-  color: #ffd94d;
-  text-shadow: 0 1px 0 rgba(0,0,0,0.6);
-}
-
-/* Retro story elements */
-body.theme-retro .story-avatar {
-  width: 56px; 
-  height: 56px;
-  border-radius: 4px;
-  border: 2px solid #0b2b45;
-  background-image: url('/img/pixel-avatar.svg');
-  background-size: cover;
-}
-
-body.theme-retro .story-text {
-  color: #ffffff;
-  font-size: 0.9rem;
-  line-height: 1.45;
-}
-
-/* Retro choices */
-body.theme-retro .choice-btn {
-  background: rgba(6,34,57,0.64);
-  border: 2px solid rgba(22,72,107,0.6);
-  color: #f3f4f6;
-  padding: 0.9rem 1rem;
-  box-shadow: none;
-}
-
-body.theme-retro .choice-btn:hover, 
-body.theme-retro .choice-btn:focus {
-  transform: none;
-  box-shadow: 0 0 0 3px rgba(255,217,77,0.06), inset 0 0 0 2px rgba(255,217,77,0.02);
-}
+/* Loader styling moved to /css/loader.css for modularization.
+   Keep the loader as a pre-rendered partial and toggle it from JS. */
 
 body.theme-retro .choice-btn .choice-text::before {
   content: '';
@@ -392,7 +650,7 @@ body.theme-retro .choice-btn .choice-text::before {
 
 body.theme-retro .choice-btn .choice-text,
 body.theme-retro .choice-btn .choice-key {
-  color: #f3f4f6 !important;
+  color: var(--muted) !important;
   text-shadow: 0 1px 0 rgba(0,0,0,0.6);
 }
 
@@ -406,7 +664,7 @@ body.theme-retro .choice-btn:focus .choice-key {
 .choice-key {
   font-family: 'Press Start 2P', 'Courier New', monospace;
   font-size: 8px;
-  color: #f3f4f6;
+  color: var(--muted);
 }
 
 /* Retro text improvements */
@@ -427,7 +685,7 @@ body.theme-retro .story-card .card-footer {
 /* Retro story list */
 body.theme-retro .story-list .card {
   background: rgba(3,10,16,0.65);
-  color: #ffffff;
+  color: var(--ui-text);
   border: 1px solid rgba(255,255,255,0.06);
 }
 
@@ -451,3 +709,4 @@ body.theme-retro .site-logo {
 
 /* Utility classes */
 .lead.story-text + .choices { margin-top: 1rem; }
+
