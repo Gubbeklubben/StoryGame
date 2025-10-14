@@ -14,4 +14,7 @@ public class StoryAct(string title)
     
     public bool IsRoot { get; set; }  // Avoid circular dependencies with Story
     public ICollection<Choice> Choices { get; private set; } = new Collection<Choice>();
+    public ICollection<Link> Links { get; private set; } = new List<Link>();
+
+    public StoryAct() : this(string.Empty) { } // Parameterløs konstruktør for form submission
 }

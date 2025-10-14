@@ -22,6 +22,26 @@ public class BuildController : Controller
         return View(stories);
     }
 
+    // GET-metode for å vise skjemaet for å legge til historie - returnerer AddStory.cshtml
+    [HttpGet]
+    public IActionResult AddStory()
+    {
+        var story = new Story("New Story");
+        return View(story);
+    }
+
+    // POST-metode for å sende skjemaet til db
+    [HttpPost]
+    public IActionResult AddStory(Story story)
+    {
+        if (ModelState.IsValid)
+        {
+            _context.Stories.Add(story);
+            _context.SaveChanges();
+            return RedirectToAction("Index"); // Eller ein anna plass
+        }
+        return View(story);
+    }
     // Legg til fleire handlingar for å opprette, redigere og slette historier, story acts og lenker
 
 

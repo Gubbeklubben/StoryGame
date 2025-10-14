@@ -10,5 +10,13 @@ public class Story(string title)
     public string Title { get; set; } = title;
     [MaxLength(2000)]  // Randomly chosen
     public string Description { get; set; } = string.Empty;
-    public ICollection<StoryAct> StoryActs = new Collection<StoryAct>();
+    
+    public int? RootStoryActId { get; set; }
+    public StoryAct? RootStoryAct { get; set; }
+    public List<StoryAct> StoryActs { get; set; } = [];
+
+    public Story() : this(string.Empty) // Parameterløs konstruktør for form submission
+    {
+        StoryActs = new List<StoryAct>();
+    }
 }
