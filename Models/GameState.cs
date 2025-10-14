@@ -6,7 +6,7 @@ public class GameState(int currentActId)
     public int GameStateId { get; private set;}
     public int CurrentActId { get; set; } = currentActId;
     public StoryAct CurrentAct { get; set; } = null!;
-    public Dictionary<string, bool> Environment { get; private set; } = new();
+    public Dictionary<string, bool> Environment { get; private set; } = [];
 
     public GameState(StoryAct currentAct) : this(currentAct.StoryActId) {}
 }
