@@ -1,17 +1,29 @@
+@model IEnumerable<StoryGameMVC.Models.Story>
+
 @{
-    ViewData["Title"] = "Build";
+    ViewData["Title"] = "Stories";
 }
 
-<div class="container mt-4">
-    <h2>Build - Manage Stories</h2>
+<h2>Stories</h2>
 
-    <p class="text-muted">Use this page to upload images and manage story content (editing UI is TODO).</p>
+@if (Model != null && Model.Any())
+{
+    <ul>
+        @foreach (var story in Model)
+        {
+            <li>
+                <strong>@story.Title</strong>
+                <a asp-action="EditStory" asp-route-id="@story.StoryId" class="btn btn-sm btn-secondary">Edit</a>
+                <form asp-action="DeleteStory" asp-route-id="@story.StoryId" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p>No stories available.</p>
+}
 
-    <div class="card p-3 mb-3">
-        <h4>Upload an image</h4>
-        @await Html.PartialAsync("_ImageUpload")
-    </div>
-
-    @* Placeholder: list stories with links to editing tools can be added here later *@
-
-</div>
+<a asp-action="CreateStory" class="btn btn-primary">Add New Story</a>

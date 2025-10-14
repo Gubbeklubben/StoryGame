@@ -35,18 +35,18 @@
                 </div>
 
                 <div class="choices mt-4 row g-2">
-                    @if (Model.Links.Any())
+                    @if (Model.Choices.Any())
                     {
-                        @foreach (var link in Model.Links.Select((l, i) => new { l, i }))
+                        @foreach (var choice in Model.Choices.Select((c, i) => new { c, i }))
                         {
                             <div class="col-12 col-md-6">
-                                <form asp-controller="Game" asp-action="NextStoryAct" method="post" class="choice-form">
-                                    <input type="hidden" name="linkId" value="@link.l.LinkId" />
+                                <form asp-controller="Game" asp-action="SubmitChoice" method="post" class="choice-form">
+                                    <input type="hidden" name="text" value="@choice.c.Text" />
                                     <button type="submit"
                                         class="btn choice-btn w-100 d-flex align-items-center justify-content-between"
-                                        data-choice-index="@link.i">
-                                        <span class="choice-text">@link.l.Text</span>
-                                        <span class="choice-key text-muted">[@(link.i + 1)]</span>
+                                        data-choice-index="@choice.i">
+                                        <span class="choice-text">@choice.c.Text</span>
+                                        <span class="choice-key text-muted">[@(choice.i + 1)]</span>
                                     </button>
                                 </form>
                             </div>
@@ -60,14 +60,14 @@
                             </div>
                         </div>
                         <div class="col-12 col-md-6">
-                            <a asp-controller="Game" asp-action="NewGame"
+                            <a asp-controller="Home" asp-action="Index" asp-route-mode="play"
                                class="btn choice-btn w-100 d-flex align-items-center justify-content-between">
-                                <span class="choice-text">Try Again</span>
+                                <span class="choice-text">New Game</span>
                                 <span class="choice-key text-muted">[1]</span>
                             </a>
                         </div>
                         <div class="col-12 col-md-6">
-                            <a asp-controller="Home" asp-action="Index" asp-route-mode="play"
+                            <a asp-controller="Home" asp-action="Index"
                                class="btn choice-btn w-100 d-flex align-items-center justify-content-between">
                                 <span class="choice-text">Home</span>
                                 <span class="choice-key text-muted">[2]</span>

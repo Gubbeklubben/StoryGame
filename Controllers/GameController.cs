@@ -1,38 +1,82 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using StoryGameMVC.Models;
+using StoryGameMVC.Services;
+using StoryGameMVC.DAL;
 
 namespace StoryGameMVC.Controllers;
 
-public class GameController(AppDbContext context) : Controller
+public class GameController(
+    IStoryRepository storyRepository,
+    IGameStateRepository gameStateRepository,
+    IGameEngine gameEngine,
+    ILogger<GameController> logger) : Controller
 {
-    public IActionResult NewGame()
+    [HttpPost]
+    public async Task<IActionResult> StartGame(int storyId)
     {
-        var story = context.Stories
-            .Include(story => story.RootStoryAct)
-            .ThenInclude(act => act!.Links)
-            .FirstOrDefault(s => s.StoryId == 1);
-        
+        if (storyId == 0)
+            return RedirectToHome();
+
+        var story = await storyRepository.FindAsync(storyId);
         if (story == null)
             return NotFound();
-        
-        return View("StoryAct", story.RootStoryAct);
+
+        var rootAct = await storyRepository.GetRootStoryActAsync(story);
+        var gameState = await gameStateRepository.GetGameStateAsync();
+
+        if (gameState == null)
+            await gameStateRepository.AddGameStateAsync(new GameState(rootAct));
+        else
+        {
+            gameState.CurrentAct = rootAct;
+            gameState.Environment.Clear();
+            await gameStateRepository.UpdateGameStateAsync(gameState);
+        }
+        return RedirectToAction(nameof(GetCurrentStoryAct));
     }
+    
 
     [HttpPost]
-    public IActionResult NextStoryAct([FromForm] int linkId)
+    public async Task<IActionResult> SubmitChoice([FromForm] string text)
     {
-        var link = context.Links
-            .Include(link => link.Condition)
-            .Include(link => link.DefaultDestination)
-            .ThenInclude(dest => dest!.Links)
-            .Include(link => link.ConditionalDestination)
-            .ThenInclude(dest => dest!.Links)
-            .FirstOrDefault(link => link.LinkId == linkId);
-
-        if (link == null)
-            return NotFound();
+        var gameState = await gameStateRepository.GetGameStateWithStoryActAsync();
         
-        return View("StoryAct", link.DefaultDestination);
+        if (gameState == null)
+            return RedirectToHome();
+
+        var choice = gameState.CurrentAct.Choices
+            .FirstOrDefault(choice => choice.Text == text);
+        
+        if (choice == null)
+            return BadRequest();
+        
+        gameEngine.ExecuteChoice(choice, gameState);
+        await gameStateRepository.UpdateGameStateAsync(gameState);
+        
+        // TODO: In memory storage for gameState between redirects?
+        return RedirectToAction(nameof(GetCurrentStoryAct));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> GetCurrentStoryAct()
+    {
+        var gameState = await gameStateRepository.GetGameStateWithStoryActAsync();
+        
+        if (gameState == null)
+            return RedirectToHome();
+        
+        return View("CurrentAct", gameState.CurrentAct);
+    }
+
+    [HttpGet]
+    public IActionResult ExitGame()
+    {
+        return RedirectToHome();
+    }
+
+    private RedirectToActionResult RedirectToHome()
+    {
+        return  RedirectToAction(nameof(Index), controllerName: "Home");
     }
 }
