@@ -8,7 +8,7 @@ public class DbSeed
     {
         using var serviceScope = app.ApplicationServices.CreateScope();
         var context = serviceScope.ServiceProvider
-            .GetRequiredService<AppDbContext>();
+            .GetRequiredService<StoryDbContext>();
         context.Database.EnsureDeleted(); // Start fresh
         context.Database.EnsureCreated();
 

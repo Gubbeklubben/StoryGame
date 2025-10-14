@@ -2,11 +2,13 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using StoryGameMVC.Models;
 using StoryGameMVC.Services;
+using StoryGameMVC.DAL;
 
 namespace StoryGameMVC.Controllers;
 
 public class GameController(
-    AppDbContext context,
+    IStoryRepository storyRepository,
+    IGameStateRepository gameStateRepository,
     IGameEngine gameEngine,
     ILogger<GameController> logger) : Controller
 {
@@ -16,45 +18,29 @@ public class GameController(
         if (storyId == 0)
             return RedirectToHome();
 
-        var story = await context.Stories.FindAsync(storyId);
+        var story = await storyRepository.FindAsync(storyId);
         if (story == null)
             return NotFound();
-        
-        /* Explicitly load only root act. Story validation logic must
-         * guarantee that any story allowed in the database has exactly one
-         * root act.
-         */
-        var rootAct = await context.Entry(story)
-            .Collection(s => s.StoryActs)
-            .Query()
-            .Where(act => act.IsRoot)
-            .FirstOrDefaultAsync();
 
-        // TODO: Get gameState associated with current user
-        if (await context.GameStates.AnyAsync())
-        {
-            var gameState = await context.GameStates
-                .FirstOrDefaultAsync(gs => gs.GameStateId > 0);
-            
-            gameState!.CurrentAct = rootAct!;
-            gameState!.Environment.Clear();
-            NotifyEnvironmentUpdate(gameState);
-        }
+        var rootAct = await storyRepository.GetRootStoryActAsync(story);
+        var gameState = await gameStateRepository.GetGameStateAsync();
+
+        if (gameState == null)
+            await gameStateRepository.AddGameStateAsync(new GameState(rootAct));
         else
-            await context.GameStates.AddAsync(new GameState(rootAct!));
-        
-        await context.SaveChangesAsync();
-        
+        {
+            gameState.CurrentAct = rootAct;
+            gameState.Environment.Clear();
+            await gameStateRepository.UpdateGameStateAsync(gameState);
+        }
         return RedirectToAction(nameof(GetCurrentStoryAct));
     }
+    
 
     [HttpPost]
     public async Task<IActionResult> SubmitChoice([FromForm] string text)
     {
-        var gameState = await context.GameStates
-            .Include(gs => gs.CurrentAct)
-            .ThenInclude(act => act.Choices)
-            .FirstOrDefaultAsync(gs => gs.GameStateId > 0);
+        var gameState = await gameStateRepository.GetGameStateWithStoryActAsync();
         
         if (gameState == null)
             return RedirectToHome();
@@ -66,9 +52,7 @@ public class GameController(
             return BadRequest();
         
         gameEngine.ExecuteChoice(choice, gameState);
-        // Save the updated gameState
-        NotifyEnvironmentUpdate(gameState);
-        await context.SaveChangesAsync();
+        await gameStateRepository.UpdateGameStateAsync(gameState);
         
         // TODO: In memory storage for gameState between redirects?
         return RedirectToAction(nameof(GetCurrentStoryAct));
@@ -77,10 +61,7 @@ public class GameController(
     [HttpGet]
     public async Task<IActionResult> GetCurrentStoryAct()
     {
-        var gameState = await context.GameStates
-            .Include(gs => gs.CurrentAct)
-            .ThenInclude(act => act!.Choices)
-            .FirstOrDefaultAsync(gs => gs.GameStateId > 0);
+        var gameState = await gameStateRepository.GetGameStateWithStoryActAsync();
         
         if (gameState == null)
             return RedirectToHome();
@@ -97,11 +78,5 @@ public class GameController(
     private RedirectToActionResult RedirectToHome()
     {
         return  RedirectToAction(nameof(Index), controllerName: "Home");
-    }
-
-    // EF Core does not automatically detect Dictionary modifications
-    private void NotifyEnvironmentUpdate(GameState gameState)
-    {
-        context.Entry(gameState).Property(gs => gs.Environment).IsModified = true;
     }
 }

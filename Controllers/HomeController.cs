@@ -6,7 +6,7 @@ using StoryGameMVC.Models;
 namespace StoryGameMVC.Controllers;
 
 public class HomeController(
-    AppDbContext context,
+    StoryDbContext context,
     ILogger<HomeController> logger) : Controller
 {
     private readonly ILogger<HomeController> _logger = logger;
