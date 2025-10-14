@@ -22,9 +22,9 @@ public class BuildController : Controller
         return View(stories);
     }
 
-    // GET-metode for å vise skjemaet for å legge til historie - returnerer AddStory.cshtml
+    // GET-metode for å vise skjemaet for å redigere historie - returnerer EditStory.cshtml
     [HttpGet]
-    public IActionResult AddStory()
+    public IActionResult EditStory()
     {
         var story = new Story("New Story");
         return View(story);
@@ -32,7 +32,7 @@ public class BuildController : Controller
 
     // POST-metode for å sende skjemaet til db
     [HttpPost]
-    public IActionResult AddStory(Story story)
+    public IActionResult EditStory(Story story)
     {
         if (ModelState.IsValid)
         {
