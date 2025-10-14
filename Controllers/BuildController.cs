@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using StoryGameMVC.Models;
 using StoryGameMVC.Services;
 
@@ -15,35 +16,73 @@ public class BuildController : Controller
         _uploadService = uploadService;
     }
 
-    // Eksempel: liste alle historiar
+    // Get-methode to list all stories - returns Index.cshtml
     public IActionResult Index()
     {
         var stories = _context.Stories.ToList();
         return View(stories);
     }
 
-    // GET-metode for å vise skjemaet for å redigere historie - returnerer EditStory.cshtml
+    // Get-methode to create a new story - returns EditStory.cshtml
     [HttpGet]
-    public IActionResult EditStory()
+    public IActionResult CreateStory()
     {
         var story = new Story("New Story");
-        return View(story);
+        return View("EditStory", story); // Uses the EditStory view for story creation
     }
 
-    // POST-metode for å sende skjemaet til db
+    // Post: Save new story
     [HttpPost]
-    public IActionResult EditStory(Story story)
+    public IActionResult CreateStory(Story story)
     {
         if (ModelState.IsValid)
         {
             _context.Stories.Add(story);
             _context.SaveChanges();
-            return RedirectToAction("Index"); // Eller ein anna plass
+            return RedirectToAction("Index"); // Jump back to index after creating
+        }
+        return View("EditStory", story);
+    }
+
+    // GET: Fetch existing story for editing
+    [HttpGet]
+    public IActionResult EditStory(int id)
+    {
+        var story = _context.Stories
+            .Include(s => s.StoryActs)
+            .FirstOrDefault(s => s.StoryId == id);
+
+        if (story == null)
+            return NotFound();
+
+        return View(story);
+    }
+
+    // POST: Save edited story to db
+    [HttpPost]
+    public IActionResult EditStory(Story story)
+    {
+        if (ModelState.IsValid)
+        {
+            _context.Stories.Update(story);
+            _context.SaveChanges();
+            return RedirectToAction("Index");
         }
         return View(story);
     }
-    // Legg til fleire handlingar for å opprette, redigere og slette historier, story acts og lenker
 
+    // POST: Delete story from db
+    [HttpPost]
+    public IActionResult DeleteStory(int id)
+    {
+        var story = _context.Stories.Find(id);
+        if (story == null)
+            return NotFound();
+
+        _context.Stories.Remove(story);
+        _context.SaveChanges();
+        return RedirectToAction("Index");
+    }
 
     // Upload image action
     // TODO: Add parameter(s) to associate image with a given story act,
