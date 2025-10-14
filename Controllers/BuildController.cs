@@ -7,10 +7,10 @@ namespace StoryGameMVC.Controllers;
 
 public class BuildController : Controller
 {
-    private readonly AppDbContext _context;
+    private readonly StoryDbContext _context;
     private readonly IUploadService _uploadService;
 
-    public BuildController(AppDbContext context, IUploadService uploadService)
+    public BuildController(StoryDbContext context, IUploadService uploadService)
     {
         _context = context;
         _uploadService = uploadService;

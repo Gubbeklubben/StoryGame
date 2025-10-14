@@ -4,9 +4,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace StoryGameMVC.Models;
 
-public class AppDbContext : DbContext
+public class StoryDbContext : DbContext
 {
-    public AppDbContext(DbContextOptions options) : base(options)
+    public StoryDbContext(DbContextOptions options) : base(options)
     {
         Database.EnsureCreated();
     }

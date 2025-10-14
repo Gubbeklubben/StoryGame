@@ -17,6 +17,6 @@ public class Story(string title)
 
     public Story() : this(string.Empty) // Parameterløs konstruktør for form submission
     {
-        StoryActs = new List<StoryAct>();
+        StoryActs = [];
     }
 }
