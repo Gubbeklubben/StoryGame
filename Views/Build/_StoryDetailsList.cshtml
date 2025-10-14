@@ -1,35 +1,44 @@
 @model IEnumerable<StoryAct>
 
-<ul class="list-group">
-    <li class="list-group-item">
-        <a data-bs-toggle="collapse"
-            href="#story-acts-list"
-            role="button"
-            aria-expanded="true"
-            aria-controls="story-acts-list"
-        >
-            Story acts
-        </a>
-        <ul class="list-group collapse show" id="story-acts-list">
-        @foreach (var storyAct in Model)
-        {
-            <li class="list-group-item">
-                <a>@storyAct.Title</a>
-            </li>
-        }
-        </ul>
-    </li>
-    <li class="list-group-item">
-        <a data-bs-toggle="collapse"
-            href="#collapse-variables-list"
-            role="button"
-            aria-expanded="false"
-            aria-controls="collapse-variables-list"
-        >
-            Variables
-        </a>
-        <ul class="list-group collapse show" id="variables-list">
-            <li>TODO: Where do we get this from?</li>
-        </ul>
-    </li>
-</ul>
+<div class="mt-3">
+    <a class="collapse-toggle text-decoration-none fs-4 fw-bold"
+        data-bs-toggle="collapse"
+        href="#story-acts-list"
+        role="button"
+        aria-expanded="true"
+        aria-controls="story-acts-list"
+    >
+        <i class="bi bi-chevron-right me-2 arrow"></i>
+        Story acts
+    </a>
+    <ul class="list-group collapse show" id="story-acts-list">
+    @foreach (var storyAct in Model)
+    {
+        <li class="list-group-item p-0">
+            @* TODO: Not sure yet how the route should look? 
+                EditStory should maybe take both a story ID and an act ID? *@
+            <a asp-controller="Build" asp-action="EditStoryAct" asp-route-id="@storyAct.StoryActId"
+                class="d-block px-3 py-2 text-decoration-none text-dark list-group-item-action">
+                @storyAct.Title
+            </a>
+        </li>
+    }
+    </ul>
+</div>
+<div class="mt-3">
+    <a class="collapse-toggle text-decoration-none fs-4 fw-bold"
+        data-bs-toggle="collapse"
+        href="#variables-list"
+        role="button"
+        aria-expanded="false"
+        aria-controls="variables-list"
+    >
+        <i class="bi bi-chevron-right me-2 arrow"></i>
+        Variables
+    </a>
+    <ul class="list-group collapse show" id="variables-list">
+        <li class="list-group-item">
+            TODO: Where do we get this from?
+        </li>
+    </ul>
+</div>

@@ -20,3 +20,13 @@ html {
 body {
   margin-bottom: 60px;
 }
+
+/* Styles for rotating the arrow icon in the collapsible sections */
+.collapse-toggle .arrow {
+    display: inline-block;
+    transition: transform 0.2s ease;
+}
+
+.collapse-toggle:not(.collapsed) .arrow {
+    transform: rotate(90deg); /* expanded = down */
+}
