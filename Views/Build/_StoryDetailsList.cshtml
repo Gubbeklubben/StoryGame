@@ -1,0 +1,35 @@
+@model IEnumerable<StoryAct>
+
+<ul class="list-group">
+    <li class="list-group-item">
+        <a data-bs-toggle="collapse"
+            href="#story-acts-list"
+            role="button"
+            aria-expanded="true"
+            aria-controls="story-acts-list"
+        >
+            Story acts
+        </a>
+        <ul class="list-group collapse show" id="story-acts-list">
+        @foreach (var storyAct in Model)
+        {
+            <li class="list-group-item">
+                <a>@storyAct.Title</a>
+            </li>
+        }
+        </ul>
+    </li>
+    <li class="list-group-item">
+        <a data-bs-toggle="collapse"
+            href="#collapse-variables-list"
+            role="button"
+            aria-expanded="false"
+            aria-controls="collapse-variables-list"
+        >
+            Variables
+        </a>
+        <ul class="list-group collapse show" id="variables-list">
+            <li>TODO: Where do we get this from?</li>
+        </ul>
+    </li>
+</ul>

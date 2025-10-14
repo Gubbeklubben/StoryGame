@@ -4,6 +4,10 @@
     ViewData["Title"] = "Add Story";
 }
 
+@section Sidebar {
+    <partial name="_StoryDetailsList" model="Model.StoryActs" />
+}
+
 <h2>Add Story</h2>
 
 <form asp-action="EditStory" method="post">
