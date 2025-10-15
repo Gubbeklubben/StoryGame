@@ -18,11 +18,18 @@ public class StoryValidator :
     private readonly Dictionary<string, VariableStates> _variableStates = [];
     private readonly List<StoryValidationError> _errors = [];
     
+    private int? _currentStoryActId;
+    private string _currentChoice = "";
+    private bool _isExpectingGoto;
+    
     public StoryValidationReport Validate(Story story)
     {
+        
         foreach (var storyAct in  story.StoryActs)
         {
+            _currentStoryActId = storyAct.StoryActId;
             Validate(storyAct);
+            _currentStoryActId = null;
         }
         // Any act that has at least one goto will now be in the set
         DetectIsolatedActs(story.StoryActs);
@@ -36,14 +43,29 @@ public class StoryValidator :
     {
         foreach (var choice in storyAct.Choices)
         {
+            _currentChoice = choice.Text;
             Validate(choice.Statements);
+            _currentChoice = "";
         }
     }
 
     private void Validate(IEnumerable<Statement> statements)
     {
+        // Every sequence of statements in a choice must contain one GotoStoryAct
+        _isExpectingGoto = true;
+        
         foreach (var stmt in statements)
             Validate(stmt);
+        
+        if (!_isExpectingGoto)
+            return;
+        
+        // Missing GotoStoryAct statement
+        _errors.Add(new StoryValidationError(
+            _currentStoryActId,
+            $"Missing GotoStoryAct in choice {_currentChoice}"));
+        
+        _isExpectingGoto = false;  // reset
     }
 
     private void Validate(Statement stmt)
@@ -93,12 +115,23 @@ public class StoryValidator :
 
     public void VisitGotoStoryAct(Statement.GotoStoryAct stmt)
     {
-        _visitedStoryActIds.Add(stmt.StoryActId);
+        // TODO: Validate that stmt.StoryActId as actually in the current story
+        
+        if (_isExpectingGoto)
+        {
+            _visitedStoryActIds.Add(stmt.StoryActId);
+            _isExpectingGoto = false;
+            return;
+        }
+        _errors.Add(new StoryValidationError(
+            _currentStoryActId,
+            $"Conflicting GotoStoryAct's in choice {_currentChoice}"));
     }
 
     public void VisitIfElse(Statement.IfElse stmt)
     {
-        throw new NotImplementedException();
+        Validate(stmt.IfBranch);
+        Validate(stmt.ElseBranch);
     }
 
     public void VisitLiteral(Expression.Literal expr)
