@@ -3,13 +3,16 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>StoryGame</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    @* <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet"> *@
+    <title>@ViewData["Title"] - StoryGameMVC</title>
+    <link rel="stylesheet" href="~/StoryGameMVC.styles.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/loader.css" asp-append-version="true" />
+    
     <link rel="icon" type="image/svg+xml" href="~/img/pixel-avatar.svg" />
     <link rel="alternate icon" href="~/favicon.ico" />
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
 </head>
 <body class="theme-retro">
     <header>
@@ -34,10 +37,24 @@
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+    <div class="container-fluid">
+        <div class="row">
+            @if (IsSectionDefined("Sidebar"))
+            {
+                <nav class="col-md-3 col-lg-2 sidebar">
+                    @RenderSection("Sidebar", required: false)
+                </nav>
+                <main class="col-md-9 col-lg-10 px-4">
+                    @RenderBody()
+                </main>
+            }
+            else
+            {
+                <main class="col-12 px-4">
+                    @RenderBody()
+                </main>
+            }
+        </div>
     </div>
 
     <footer class="border-top footer text-muted">

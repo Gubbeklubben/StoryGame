@@ -13,7 +13,9 @@
 
     <Target Name="BuildFrontend" BeforeTargets="Build">
         <Exec Command="npm install" />
-        <Exec Command="npx copyfiles -u 1 &quot;node_modules/jquery/dist/**&quot; &quot;node_modules/bootstrap/dist/**&quot; wwwroot/lib/" />
+        <Exec Command="npx copyfiles -u 1 &quot;node_modules/jquery/dist/**&quot; wwwroot/lib/" />
+        <Exec Command="npx copyfiles -u 1 &quot;node_modules/bootstrap/dist/**&quot; wwwroot/lib/" />
+        <Exec Command="npx copyfiles -u 1 &quot;node_modules/bootstrap-icons/font/**&quot; wwwroot/lib/" />
     </Target>
 
 </Project>

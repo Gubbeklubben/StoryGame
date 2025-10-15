@@ -710,3 +710,12 @@ body.theme-retro .site-logo {
 /* Utility classes */
 .lead.story-text + .choices { margin-top: 1rem; }
 
+/* Styles for rotating the arrow icon in the collapsible sections */
+.collapse-toggle .arrow {
+    display: inline-block;
+    transition: transform 0.2s ease;
+}
+
+.collapse-toggle:not(.collapsed) .arrow {
+    transform: rotate(90deg); /* expanded = down */
+}
