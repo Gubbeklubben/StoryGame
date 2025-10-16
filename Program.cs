@@ -34,6 +34,9 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+// Register global exception handler middleware
+app.UseMiddleware<GlobalExceptionHandlerMiddleware>();
+
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 

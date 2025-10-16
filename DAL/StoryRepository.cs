@@ -5,15 +5,43 @@ namespace StoryGameMVC.DAL;
 
 public class StoryRepository(StoryDbContext context) : IStoryRepository
 {
-
-    public Task AddStoryAsync(Story story)
+    public async Task AddStoryAsync(Story story)
     {
-        throw new NotImplementedException();
+        await context.Stories.AddAsync(story);
+        await context.SaveChangesAsync();
+    }
+    
+    public async Task UpdateStoryAsync(Story story)
+    {
+        context.Stories.Update(story);
+        await context.SaveChangesAsync();
     }
 
-    public Task DeleteStoryAsync(int id)
+    public async Task DeleteStoryAsync(int storyId)
     {
-        throw new NotImplementedException();
+        var story = await context.Stories.FindAsync(storyId);
+        if (story == null)
+            return;
+        
+        context.Stories.Remove(story);
+        await context.SaveChangesAsync();
+    }
+    
+    public async Task<Story?> FindStoryAsync(int storyId)
+    {
+        return await context.Stories.FindAsync(storyId);
+    }
+
+    public async Task<Story?> FindStoryAsyncIncludeActs(int storyId)
+    {
+        return await context.Stories
+            .Include(story => story.StoryActs)
+            .FirstOrDefaultAsync(story => story.StoryId == storyId);
+    }
+
+    public async Task<StoryAct?> FindStoryActAsync(int storyActId)
+    {
+        return await context.StoryActs.FindAsync(storyActId);
     }
 
     public async Task<IEnumerable<Story>> GetAllStoriesAsync()
@@ -21,17 +49,6 @@ public class StoryRepository(StoryDbContext context) : IStoryRepository
         return await context.Stories
             .Include(s => s.StoryActs)
             .ToListAsync();
-    }
-
-    public async Task<Story?> FindAsync(int storyId)
-    {
-        return await context.Stories.FindAsync(storyId);
-    }
-
-
-    public Task UpdateStoryAsync(Story story)
-    {
-        throw new NotImplementedException();
     }
 
     public async Task<StoryAct> GetRootStoryActAsync(Story story)

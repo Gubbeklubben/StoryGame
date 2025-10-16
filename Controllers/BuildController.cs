@@ -1,87 +1,84 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+using StoryGameMVC.DAL;
 using StoryGameMVC.Models;
 using StoryGameMVC.Services;
 
 namespace StoryGameMVC.Controllers;
 
-public class BuildController : Controller
+public class BuildController(
+    IStoryRepository repository,
+    IUploadService uploadService,
+    ILogger<BuildController> logger) : Controller
 {
-    private readonly StoryDbContext _context;
-    private readonly IUploadService _uploadService;
-
-    public BuildController(StoryDbContext context, IUploadService uploadService)
+    public async Task<IActionResult> Index()
     {
-        _context = context;
-        _uploadService = uploadService;
-    }
-
-    // Get-methode to list all stories - returns Index.cshtml
-    public IActionResult Index()
-    {
-        var stories = _context.Stories.ToList();
+        // TODO: Filter out unpublished
+        var stories = await repository.GetAllStoriesAsync();
         return View(stories);
     }
-
-    // Get-methode to create a new story - returns EditStory.cshtml
-    [HttpGet]
-    public IActionResult CreateStory()
-    {
-        var story = new Story("New Story");
-        return View("EditStory", story); // Uses the EditStory view for story creation
-    }
-
-    // Post: Save new story
+    
     [HttpPost]
-    public IActionResult CreateStory(Story story)
+    public async Task<IActionResult> CreateStory()
     {
-        if (ModelState.IsValid)
-        {
-            _context.Stories.Add(story);
-            _context.SaveChanges();
-            return RedirectToAction("Index"); // Jump back to index after creating
-        }
-        return View("EditStory", story);
+        var story = new Story();
+        await repository.AddStoryAsync(story);
+        return RedirectToAction(nameof(EditStory), new { storyId = story.StoryId });
     }
-
-    // GET: Fetch existing story for editing
+    
     [HttpGet]
-    public IActionResult EditStory(int id)
+    public async Task<IActionResult> EditStory(int storyId)
     {
-        var story = _context.Stories
-            .Include(s => s.StoryActs)
-            .FirstOrDefault(s => s.StoryId == id);
+        var story = await repository.FindStoryAsyncIncludeActs(storyId);
 
         if (story == null)
-            return NotFound();
+            return BadRequest();
 
-        return View(story);
+        var viewModel = new EditStoryViewModel(
+            story.StoryId,
+            story.Title,
+            story.Description,
+            story.StoryActs.ConvertAll(act => (act.StoryActId, act.Title)));
+        
+        return View(viewModel);
     }
-
-    // POST: Save edited story to db
+    
     [HttpPost]
-    public IActionResult EditStory(Story story)
+    public async Task<IActionResult> UpdateStory(Story story)
     {
-        if (ModelState.IsValid)
-        {
-            _context.Stories.Update(story);
-            _context.SaveChanges();
-            return RedirectToAction("Index");
-        }
-        return View(story);
+        await repository.UpdateStoryAsync(story);   
+        return RedirectToAction(nameof(EditStory), new { storyId = story.StoryId });
     }
-
-    // POST: Delete story from db
+    
     [HttpPost]
-    public IActionResult DeleteStory(int id)
+    public async Task<IActionResult> DeleteStory(int id)
     {
-        var story = _context.Stories.Find(id);
-        if (story == null)
-            return NotFound();
-
-        _context.Stories.Remove(story);
-        _context.SaveChanges();
+        // TODO: Ask confirmation I guess
+        await repository.DeleteStoryAsync(id);
         return RedirectToAction("Index");
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> EditStoryAct(int storyId, int storyActId)
+    {
+        var story = await repository.FindStoryAsyncIncludeActs(storyId);
+        
+        if (story == null)
+            return BadRequest();
+        
+        var activeAct = story.StoryActs
+            .FirstOrDefault(act => act.StoryActId == storyActId);
+        
+        if (activeAct == null)
+            return BadRequest();
+
+        var viewModel = new EditStoryViewModel(
+            story.StoryId,
+            story.Title,
+            story.Description,
+            story.StoryActs.ConvertAll(act => (act.StoryActId, act.Title)),
+            activeAct);
+        
+        return View(nameof(EditStory), viewModel);
     }
 
     // Upload image action
@@ -92,7 +89,7 @@ public class BuildController : Controller
     {
         try
         {
-            var fileUrl = await _uploadService.UploadImageAsync(file);
+            var fileUrl = await uploadService.UploadImageAsync(file);
             return Ok(new { filePath = fileUrl });
         }
         catch (ArgumentException ex)

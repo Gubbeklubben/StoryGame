@@ -5,7 +5,9 @@ namespace StoryGameMVC.DAL;
 public interface IStoryRepository
 {
     Task<IEnumerable<Story>> GetAllStoriesAsync();
-    Task<Story?> FindAsync(int storyId);
+    Task<Story?> FindStoryAsync(int storyId);
+    Task<Story?> FindStoryAsyncIncludeActs(int storyId);
+    Task<StoryAct?> FindStoryActAsync(int storyActId);
     Task AddStoryAsync(Story story);
     Task UpdateStoryAsync(Story story);
     Task DeleteStoryAsync(int id);

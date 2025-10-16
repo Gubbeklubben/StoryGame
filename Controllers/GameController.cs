@@ -25,7 +25,7 @@ public class GameController(
         if (storyId == 0)
             return RedirectToHome();
 
-        var story = await storyRepository.FindAsync(storyId);
+        var story = await storyRepository.FindStoryAsync(storyId);
         if (story == null)
             return NotFound();
 
