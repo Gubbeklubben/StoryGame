@@ -143,50 +143,6 @@ function initSite() {
 		loadBackground(homeContainer, ['/img/indexbg.webp']);
 	}
 
-	// Play-specific initializer (pagination, any dynamic DOM that only exists in Play)
-	function initPlayContent() {
-		// Simple client-side pagination for story list
-		const perPage = 4;
-		const items = Array.from(document.querySelectorAll('.story-list-item'));
-		const pager = document.getElementById('story-pagination');
-
-		if (!pager || !items.length) return;
-
-		// Clear existing pager (useful when reinserting via AJAX)
-		pager.innerHTML = '';
-
-		const pages = Math.max(1, Math.ceil(items.length / perPage));
-
-		function renderPage(page) {
-			items.forEach((it, idx) => {
-				const start = (page - 1) * perPage;
-				const end = start + perPage;
-				it.style.display = (idx >= start && idx < end) ? '' : 'none';
-			});
-			Array.from(pager.children).forEach(li => li.classList.remove('active'));
-			const active = pager.querySelector('[data-page="' + page + '"]');
-			if (active) active.classList.add('active');
-		}
-
-		for (let p = 1; p <= pages; p++) {
-			const li = document.createElement('li');
-			li.className = 'page-item' + (p === 1 ? ' active' : '');
-			li.dataset.page = p;
-			const a = document.createElement('a');
-			a.className = 'page-link';
-			a.href = '#';
-			a.textContent = p;
-			a.addEventListener('click', function (e) {
-				e.preventDefault();
-				renderPage(p);
-			});
-			li.appendChild(a);
-			pager.appendChild(li);
-		}
-
-		renderPage(1);
-	}
-
 	/* ---------- Smooth scroll and story-card active toggle ---------- */
 	// Smooth scroll helper using requestAnimationFrame for consistent duration
 	function smoothScrollToElement(el, durationMs) {
@@ -299,8 +255,6 @@ function initSite() {
 			const container = document.querySelector('.home-container') || document.querySelector('main') || document.body;
 			container.appendChild(fragmentRoot);
 		}
-		// Run play-specific initializers
-		try { initPlayContent(); } catch (e) { console.warn('initPlayContent failed', e); }
 		// Update story-card active state and other global bits
 		try { updateStoryCardActive(); } catch (e) {}
 		// Scroll to the newly inserted fragment

@@ -4,8 +4,6 @@
     ViewData["Title"] = "Home";
 }
 
-@{ var mode = (Context.Request.Query["mode"].FirstOrDefault() ?? string.Empty).ToLowerInvariant(); }
-
 <div class="container home-chooser">
     <div class="row g-4 justify-content-center mt-5">
         <div class="col-12 col-md-6">
@@ -18,7 +16,7 @@
         </div>
 
         <div class="col-12 col-md-6">
-            <a href="/?mode=play" class="card chooser-card text-decoration-none text-white d-block shadow-sm" style="background-image: url('/img/bg-play.webp');">
+            <a href="/Game/StoryList" class="card chooser-card text-decoration-none text-white d-block shadow-sm" style="background-image: url('/img/bg-play.webp');">
                 <div class="card-body d-flex flex-column justify-content-center align-items-center" style="background: rgba(0,0,0,0.35); height:100%;">
                     <h2 class="mb-2">Play</h2>
                     <p class="mb-0">Start a story and play</p>
@@ -26,13 +24,4 @@
             </a>
         </div>
     </div>
-
-    @* If mode=play include the existing play content *@
-    @if (mode == "play")
-    {
-        <div id="play-content-anchor" class="mt-4">
-            @await Html.PartialAsync("_PlayContent")
-        </div>
-    }
-
 </div>
