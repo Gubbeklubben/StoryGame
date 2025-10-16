@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using StoryGameMVC.DAL;
@@ -10,9 +11,9 @@ public class BuildController(IStoryRepository repository, IUploadService uploadS
 {
 
     // Get-methode to list all stories - returns Index.cshtml
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
-        var stories = repository.GetAllStoriesAsync();
+        var stories = await repository.GetAllStoriesAsync();
         return View(stories);
     }
 
@@ -26,28 +27,28 @@ public class BuildController(IStoryRepository repository, IUploadService uploadS
 
     // POST: Save story as new or update existing
     [HttpPost]
-    public IActionResult SaveStory(Story story)
+    public async Task<IActionResult> SaveStory(Story story)
     {
         if (ModelState.IsValid)
         {
             if (story.StoryId == 0)
             {
-                repository.AddStoryAsync(story); // New story
+                await repository.AddStoryAsync(story); // New story
             }
             else
             {
-                repository.UpdateStoryAsync(story); // Existing story
+                await repository.UpdateStoryAsync(story); // Existing story
             }
             return RedirectToAction("Index");
         }
-        return View(story);
+        return View("EditStory", story);
     }
 
     // GET: Fetch existing story for editing
     [HttpGet]
-    public IActionResult EditStory(int id)
+    public async Task<IActionResult> EditStory(int id)
     {
-        var story = repository.FindAsync(id);
+        var story = await repository.FindAsync(id);
 
         if (story == null)
             return NotFound();
@@ -57,9 +58,9 @@ public class BuildController(IStoryRepository repository, IUploadService uploadS
 
     // POST: Delete story from db
     [HttpPost]
-    public IActionResult DeleteStory(int id)
+    public async Task<IActionResult> DeleteStory(int id)
     {
-        repository.DeleteStoryAsync(id);
+        await repository.DeleteStoryAsync(id);
         return RedirectToAction("Index");
     }
 
