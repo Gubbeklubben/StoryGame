@@ -4,11 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "copyfiles -u 1 \"node_modules/jquery/dist/**\" \"node_modules/bootstrap/dist/**\" wwwroot/lib/",
-    "watch": "chokidar \"wwwroot/css/**\" \"wwwroot/js/**\" \"Views/**\" -c \"echo Frontend files changed at $(date)\"",
-    "dev": "concurrently \"npm run watch\" \"dotnet watch run\"",
-    "start": "dotnet run"
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
     "type": "git",
@@ -26,9 +22,5 @@
     "bootstrap-icons": "^1.13.1",
     "copyfiles": "^2.4.1",
     "jquery": "^3.7.1"
-  },
-  "devDependencies": {
-    "chokidar-cli": "^3.0.0",
-    "concurrently": "^8.2.2"
   }
 }
