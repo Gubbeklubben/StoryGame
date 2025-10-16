@@ -80,8 +80,7 @@ button:focus {
   box-shadow: 0 8px 30px rgba(7, 12, 24, 0.6), 0 0 40px rgba(var(--accent-rgb), 0.03) inset;
   display: flex;
   flex-direction: column;
-  /* Show the full image and preserve aspect ratio; scale with the container/window */
-  background-size: contain;
+  background-size: cover;
   background-repeat: no-repeat;
   background-position: center;
   min-height: 60vh;
@@ -99,10 +98,6 @@ button:focus {
 .story-card .card-body p {
   color: var(--ui-text) !important;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
-}
-
-.story-card.bg-loaded {
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5) inset;
 }
 
 .story-card .card-body {
@@ -271,6 +266,8 @@ button:focus {
   transition: background-image 400ms ease-in-out;
   min-height: calc(100vh - 120px);
   position: relative;
+  background-image: url('/img/indexbg.webp');
+  box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.3);
 }
 
 /* ----------------------
@@ -281,10 +278,6 @@ button:focus {
   .home-container {
     background-attachment: fixed;
   }
-}
-
-.home-container.bg-loaded {
-  box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.3);
 }
 
 .home-container::before {
