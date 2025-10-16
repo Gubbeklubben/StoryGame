@@ -2,7 +2,7 @@
 
 Small ASP.NET Core MVC demo app demonstrating a choose-your-own-adventure story engine backed by SQLite.
 
-![Screenshot](intro.png)
+![Screenshot](wwwroot/img/intro.webp)
 
 ## Quick overview
 
@@ -23,7 +23,7 @@ Small ASP.NET Core MVC demo app demonstrating a choose-your-own-adventure story 
 1. Clone this repository:
 
    ```bash
-   git clone https://github.com/yourusername/StoryGameMVC.git  <!-- WARNING: Placeholder URL needs updating -->
+   git clone https://github.com/Gubbeklubben/StoryGameMVC.git
    cd StoryGameMVC
    ```
 

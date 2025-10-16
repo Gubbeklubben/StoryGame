@@ -1,0 +1,154 @@
+/* Loader CSS extracted from site.css for modularization */
+:root {
+  --flame-color-primary: #ff5e00;
+  --flame-color-secondary: #ffc200;
+  --flame-color-center: var(--ui-text, #f6f7f8);
+  --ring-dark-center: rgba(7, 12, 24, 0.92);
+  --ring-gradient-start: #462523;
+  --ring-gradient-middle: #cb9b51;
+  --ring-gradient-highlight: #f6e27a;
+  --ring-gradient-peak: #f6f2c0;
+}
+
+#sg-loader-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 1200;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 300ms ease, visibility 300ms ease;
+  pointer-events: none;
+}
+
+#sg-loader-overlay.show {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sg-spinner {
+  width: 140px;
+  height: 140px;
+  display: inline-block;
+  border-radius: 50%;
+  position: relative;
+}
+
+.sg-spinner::before,
+.sg-spinner::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  left: 0; top: 0; right: 0; bottom: 0;
+}
+
+.sg-spinner::before {
+  background-image: linear-gradient(
+    to right,
+    var(--ring-gradient-start) 0,
+    var(--ring-gradient-middle) 22%,
+    var(--ring-gradient-highlight) 45%,
+    var(--ring-gradient-peak) 50%,
+    var(--ring-gradient-highlight) 55%,
+    var(--ring-gradient-middle) 78%,
+    var(--ring-gradient-start) 100%
+  );
+  animation: sg-spin 0.9s linear infinite;
+  z-index: 4;
+}
+
+.sg-spinner::after {
+  inset: 16px;
+  background: var(--ring-dark-center);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.35);
+  z-index: 5;
+}
+
+.flame-core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 80px;
+  height: 90px;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  animation: flicker 0.2s ease-in-out infinite alternate;
+}
+
+.flame-core::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 30px;
+  height: 40px;
+  background: var(--flame-color-center);
+  border-radius: 50% 50% 50% 50% / 80% 80% 20% 20%;
+  transform: translateX(-50%);
+  box-shadow: 0 0 10px 3px var(--flame-color-secondary), 0 0 20px 8px rgba(255, 255, 255, 0.7);
+  animation: scale-flame 1.5s ease-in-out infinite alternate;
+}
+
+.flame-core::after {
+  content: "";
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  width: 80px;
+  height: 100px;
+  border-radius: 50% 50% 50% 50% / 80% 80% 20% 20%;
+  background: radial-gradient(circle at 50% 70%,
+    rgba(255, 255, 255, 0.15) 0%,
+    var(--flame-color-secondary) 15%,
+    var(--flame-color-primary) 70%,
+    transparent 100%);
+  transform: translateX(-50%) translateY(0);
+  opacity: 0.8;
+  box-shadow: 0 0 30px 10px var(--flame-color-primary);
+  animation: scale-flame 1.8s ease-in-out infinite alternate, wiggle 0.8s ease-in-out infinite alternate;
+  animation-delay: -0.5s;
+}
+
+@keyframes sg-spin { to { transform: rotate(360deg); } }
+
+@keyframes flicker {
+  0% { transform: translate(-50%, -50%) rotate(-0.5deg); }
+  50% { transform: translate(-50%, -50%) rotate(0.5deg); }
+  100% { transform: translate(-50%, -50%) rotate(-0.5deg); }
+}
+
+@keyframes scale-flame {
+  0% { transform: translateX(-50%) scale(0.98); }
+  100% { transform: translateX(-50%) scale(1.02); }
+}
+
+@keyframes wiggle {
+  0% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-48%) translateY(1px); }
+  100% { transform: translateX(-52%) translateY(-1px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sg-spinner::before,
+  .flame-core,
+  .flame-core::before,
+  .flame-core::after {
+    animation: none !important;
+  }
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
+}

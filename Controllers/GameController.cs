@@ -12,6 +12,13 @@ public class GameController(
     IGameEngine gameEngine,
     ILogger<GameController> logger) : Controller
 {
+    [HttpGet]
+    public async Task<IActionResult> StoryList()
+    {
+        var stories = await storyRepository.GetAllStoriesAsync();
+        return View(stories);
+    }
+
     [HttpPost]
     public async Task<IActionResult> StartGame(int storyId)
     {
