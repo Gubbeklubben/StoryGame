@@ -1,4 +1,4 @@
-@model IEnumerable<StoryGameMVC.Models.Story>
+@model IEnumerable<Story>
 
 @{
     ViewData["Title"] = "Stories";
@@ -6,17 +6,14 @@
 
 <h2>Stories</h2>
 
-@if (Model != null && Model.Any())
+@if (Model.Any())
 {
     <ul>
         @foreach (var story in Model)
         {
             <li>
                 <strong>@story.Title</strong>
-                <a asp-action="EditStory" asp-route-id="@story.StoryId" class="btn btn-sm btn-secondary">Edit</a>
-                <form asp-action="DeleteStory" asp-route-id="@story.StoryId" method="post" style="display:inline;">
-                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
-                </form>
+                <a asp-action="EditStory" asp-route-storyId="@story.StoryId" class="btn btn-sm btn-secondary">Edit</a>
             </li>
         }
     </ul>

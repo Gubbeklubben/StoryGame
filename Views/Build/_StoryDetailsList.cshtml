@@ -1,4 +1,4 @@
-@model IEnumerable<StoryAct>
+@model StoryDetailsViewModel
 
 <div class="mt-3">
     <a class="collapse-toggle text-decoration-none fs-4 fw-bold"
@@ -12,14 +12,17 @@
         Story acts
     </a>
     <ul class="list-group collapse show" id="story-acts-list">
-    @foreach (var storyAct in Model)
+    @foreach (var entry in Model.StoryActs)
     {
         <li class="list-group-item p-0">
             @* TODO: Not sure yet how the route should look? 
                 EditStory should maybe take both a story ID and an act ID? *@
-            <a asp-controller="Build" asp-action="EditStoryAct" asp-route-id="@storyAct.StoryActId"
+            <a asp-controller="Build"
+               asp-action="EditStoryAct"
+               asp-route-storyId="@Model.StoryId"
+               asp-route-storyActId="@entry.Item1"
                 class="d-block px-3 py-2 text-decoration-none text-dark list-group-item-action">
-                @storyAct.Title
+                @entry.Item2
             </a>
         </li>
     }
