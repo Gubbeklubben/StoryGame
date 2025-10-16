@@ -1,6 +1,8 @@
 @model IEnumerable<Story>
 
-<div class="container home-container">
+@await Html.PartialAsync("~/Views/Home/Index.cshtml")
+
+<div class="container home-container" id="active-content-anchor">
     <h2 class="my-3 text-center">Available Stories</h2>
 
     <div class="row story-list" id="story-list">

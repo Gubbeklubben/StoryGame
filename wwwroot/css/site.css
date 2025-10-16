@@ -622,7 +622,7 @@ button:focus {
 }
 
 /* Ensure the play-content anchor scrolls into view below the navbar on all viewports */
-#play-content-anchor {
+#active-content-anchor {
   scroll-margin-top: calc(var(--nav-height, 64px) + 8px);
 }
 

@@ -13,9 +13,9 @@ function initSite() {
 			btn.classList.add('pulse');
 			btn.disabled = true;
 			// show loader when navigating/submitting
-			try { if (typeof showloader === 'function') showloader(); } catch (e) {}
+			try { if (typeof showLoader === 'function') showLoader(); } catch (e) {}
 			// small delay so the pulse is visible before navigation
-			setTimeout(function () { btn.classList.remove('pulse'); }, 700);
+			setTimeout(() => btn.classList.remove('pulse'), 700);
 		});
 	});
 
@@ -37,7 +37,18 @@ function initSite() {
 		}
 	});
 
-	/* ---------- Smooth scroll and story-card active toggle ---------- */
+	// Toggle fallback body class when a .story-card is present (for browsers without :has())
+	// This is meant to pin the story card on very small screens so the outer page doesn't scroll,
+	// keeping the story card fixed in the viewport and letting its internal .card-body scroll
+	function updateStoryCardActive() {
+		try {
+			const hasStoryCard = document.querySelector('.story-card') !== null;
+			if (hasStoryCard) document.body.classList.add('story-card-active');
+			else document.body.classList.remove('story-card-active');
+		} catch (e) { /* ignore */ }
+	}
+
+	/* ---------- Smooth scroll ---------- */
 	// Smooth scroll helper using requestAnimationFrame for consistent duration
 	function smoothScrollToElement(el, durationMs) {
 		if (!el) return;
@@ -72,17 +83,27 @@ function initSite() {
 		window.requestAnimationFrame(step);
 	}
 
-	// Toggle fallback body class when a .story-card is present (for browsers without :has())
-	function updateStoryCardActive() {
-		try {
-			const hasStoryCard = document.querySelector('.story-card') !== null;
-			if (hasStoryCard) document.body.classList.add('story-card-active');
-			else document.body.classList.remove('story-card-active');
-		} catch (e) { /* ignore */ }
+	// Scroll to Play content (smoother duration)
+	function scrollToActiveContent() {
+		const el = document.getElementById('active-content-anchor');
+		if (!el) return;
+		// small delay to let layout and images settle; kept short for responsiveness
+		setTimeout(() => smoothScrollToElement(el, 700), 50);
 	}
 
-	/* ---------- Loader utility ---------- */
+	// Run on initial load (we're already inside DOMContentLoaded handler)
+	updateStoryCardActive();
 
+	// If an active content anchor is present, scroll to it.
+	if (document.getElementById('active-content-anchor')) {
+		scrollToActiveContent();
+		// Retry after layout/images settle on slower devices
+		setTimeout(scrollToActiveContent, 250);
+		// Also attempt after full load (images/fonts)
+		window.addEventListener('load', () => setTimeout(scrollToActiveContent, 80));
+	}
+
+		/* ---------- Loader utility ---------- */
 	function _ensureLoader() {
 		// Create loader container only if missing. Visuals/animation are handled in CSS.
 		const existing = document.getElementById('sg-loader-overlay');
@@ -111,7 +132,7 @@ function initSite() {
 		return div;
 	}
 
-	function showloader() {
+	function showLoader() {
 		try {
 			const l = _ensureLoader();
 			// Make visible via CSS class and update ARIA
@@ -120,7 +141,7 @@ function initSite() {
 		} catch (e) { /* ignore */ }
 	}
 
-	function hideloader() {
+	function hideLoader() {
 		try {
 			const l = document.getElementById('sg-loader-overlay');
 			if (!l) return;
@@ -130,134 +151,7 @@ function initSite() {
 		} catch (e) { /* ignore */ }
 	}
 
-	// Scroll to Play content (smoother duration)
-	function scrollToPlayContent() {
-		const el = document.getElementById('play-content-anchor');
-		if (!el) return;
-		// small delay to let layout and images settle; kept short for responsiveness
-		setTimeout(function () { smoothScrollToElement(el, 700); }, 50);
-	}
-
-	// Helper: replace or insert play fragment into current page
-	function insertPlayFragment(fragmentRoot, sourceUrl) {
-		const anchor = document.getElementById('play-content-anchor');
-		if (anchor) {
-			// Replace existing play fragment
-			anchor.replaceWith(fragmentRoot);
-		} else {
-			// Insert after chooser container or at end of main
-			const container = document.querySelector('.home-container') || document.querySelector('main') || document.body;
-			container.appendChild(fragmentRoot);
-		}
-		// Update story-card active state and other global bits
-		try { updateStoryCardActive(); } catch (e) {}
-		// Scroll to the newly inserted fragment
-		try { scrollToPlayContent(); } catch (e) {}
-	}
-
-	// Intercept Play navigation and fetch fragment via AJAX when possible
-	function enablePlayAjaxNavigation() {
-		// Intercept links that load Play content: either explicit mode=play or the NewGame action
-		const playChooserLinks = Array.from(document.querySelectorAll('a[href*="mode=play"], a[href*="/Game/NewGame"]'));
-		if (!playChooserLinks.length) return;
-
-		playChooserLinks.forEach(function (lnk) {
-			lnk.addEventListener('click', function (ev) {
-				// Only intercept same-origin GET navigations without modifiers
-				if (ev.defaultPrevented) return;
-				if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return; // allow open in new tab
-				const url = lnk.href;
-				// Basic sanity: must be same-origin
-				const loc = window.location;
-				try {
-					const u = new URL(url, loc.href);
-					if (u.origin !== loc.origin) return; // cross-origin - don't intercept
-				} catch (e) { return; }
-
-				ev.preventDefault();
-				try { sessionStorage.setItem('storygame:scrollToPlay', '1'); } catch (e) {}
-				try { sessionStorage.setItem('storygame:scrollPosBeforeNav', String(window.scrollY || window.pageYOffset || 0)); } catch (e) {}
-				try { if (typeof showloader === 'function') showloader(); } catch (e) {}
-
-				// Fetch target page, parse the play fragment, and insert it
-				fetch(url, { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-					.then(function (res) {
-						if (!res.ok) throw new Error('Network response not ok');
-						return res.text();
-					})
-					.then(function (htmlText) {
-						const parser = new DOMParser();
-						const doc = parser.parseFromString(htmlText, 'text/html');
-						// Find the fragment by id in the fetched document
-						const frag = doc.getElementById('play-content-anchor');
-						if (!frag) {
-							// nothing to do; fall back to full navigation
-							window.location.href = url;
-							return;
-						}
-						// Clone the node into current document
-						const cloned = document.importNode(frag, true);
-						insertPlayFragment(cloned, url);
-						// Ensure the play fragment gets the intended background image
-						try {
-							// Prefer any .home-container inside the fragment, otherwise fall back to page container
-							const targetBgEl = cloned.querySelector('.home-container') || document.querySelector('.home-container');
-							if (targetBgEl && typeof loadBackground === 'function') {
-								// Load the index background specifically for Play
-								loadBackground(targetBgEl, ['/img/indexbg.webp']);
-							}
-						} catch (e) { console.warn('Failed to apply play background', e); }
-						// Update history so back/forward works
-						try { history.pushState({}, doc.title || '', url); } catch (e) {}
-						// Hide loader after a small delay to allow transitions
-						setTimeout(function () { try { hideloader(); } catch (e) {} }, 120);
-					})
-					.catch(function (err) {
-						console.warn('AJAX Play navigation failed, falling back to full navigation', err);
-						// If anything fails, just navigate normally
-						window.location.href = url;
-					});
-			});
-		});
-	}
-
-	// Run on initial load (we're already inside DOMContentLoaded handler)
-	updateStoryCardActive();
-	// If server rendered Play content is present, or if a prior navigation set a sessionStorage flag,
-	// scroll to it. This covers full-page navigations where our JS must re-run after a normal load.
-	let shouldScroll = false;
-	try { shouldScroll = sessionStorage.getItem('storygame:scrollToPlay') === '1'; } catch (e) { shouldScroll = false; }
-	if (document.getElementById('play-content-anchor') || shouldScroll) {
-		// If the caller saved a scroll position before navigation, restore it immediately
-		try {
-			const saved = sessionStorage.getItem('storygame:scrollPosBeforeNav');
-			if (saved !== null) {
-				const y = parseInt(saved, 10) || 0;
-				window.scrollTo(0, y);
-				// clear the saved pos
-				sessionStorage.removeItem('storygame:scrollPosBeforeNav');
-			}
-		} catch (e) { /* ignore */ }
-		// Clear the scroll flag so repeated loads don't keep scrolling
-		try { sessionStorage.removeItem('storygame:scrollToPlay'); } catch (e) {}
-		scrollToPlayContent();
-		// Retry after layout/images settle on slower devices
-		setTimeout(scrollToPlayContent, 250);
-		// Also attempt after full load (images/fonts)
-		window.addEventListener('load', function () { setTimeout(scrollToPlayContent, 80); });
-	}
-
-	// Initialize play-specific behaviors if play content exists now
-	try { initPlayContent(); } catch (e) { /* ignore if not present */ }
-
-	// Enable AJAX progressive navigation for Play chooser links
-	try { enablePlayAjaxNavigation(); } catch (e) { /* ignore */ }
-
-	// Also run on history navigation
-	window.addEventListener('popstate', function () { updateStoryCardActive(); });
-
 	/* ---------- Global click/submit loader hooks ---------- */
-
 	// Delegate clicks on links to show loader for internal navigations
 	document.addEventListener('click', function (e) {
 		try {
@@ -278,7 +172,7 @@ function initSite() {
 				if (u.origin !== window.location.origin) return;
 			} catch (err) { return; }
 			// Show loader (will be hidden on load or when AJAX completes)
-			try { showloader(); } catch (err) {}
+			try { showLoader(); } catch (err) {}
 		} catch (err) { /* ignore */ }
 	}, true);
 
@@ -288,29 +182,14 @@ function initSite() {
 			const frm = e.target;
 			if (!(frm && frm.tagName === 'FORM')) return;
 			if (frm.classList.contains('no-loader') || frm.dataset.noLoader !== undefined) return;
-			try { showloader(); } catch (err) {}
+			try { showLoader(); } catch (err) {}
 		} catch (err) { /* ignore */ }
 	}, true);
 
-	// Hook any Play chooser links (href contains mode=play). When clicked, set a sessionStorage
-	// flag so a full-page navigation can remember to scroll after load.
-	const playLinks = Array.from(document.querySelectorAll('a[href*="mode=play"]'));
-	playLinks.forEach(function (lnk) {
-		lnk.addEventListener('click', function () {
-			try { sessionStorage.setItem('storygame:scrollToPlay', '1'); } catch (e) {}
-			try { sessionStorage.setItem('storygame:scrollPosBeforeNav', String(window.scrollY || window.pageYOffset || 0)); } catch (e) {}
-			try { if (typeof showloader === 'function') showloader(); } catch (e) {}
-			// Also attempt an in-page delayed scroll for SPA-ish flows
-			setTimeout(scrollToPlayContent, 200);
-		});
-	});
-
 	// Ensure loader is hidden after full load
-	window.addEventListener('load', function () { try { hideloader(); } catch (e) {} });
-
-	// expose for debugging
-	window.__updateStoryCardActive = updateStoryCardActive;
-	window.__scrollToPlayContent = scrollToPlayContent;
+	window.addEventListener('load', () => {
+		try { hideLoader(); } catch (e) { /* ignore */ }
+	});
 }
 
 if (document.readyState === 'loading') {
