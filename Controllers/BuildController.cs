@@ -1,25 +1,18 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using StoryGameMVC.DAL;
 using StoryGameMVC.Models;
 using StoryGameMVC.Services;
 
 namespace StoryGameMVC.Controllers;
 
-public class BuildController : Controller
+public class BuildController(IStoryRepository repository, IUploadService uploadService) : Controller
 {
-    private readonly StoryDbContext _context;
-    private readonly IUploadService _uploadService;
-
-    public BuildController(StoryDbContext context, IUploadService uploadService)
-    {
-        _context = context;
-        _uploadService = uploadService;
-    }
 
     // Get-methode to list all stories - returns Index.cshtml
     public IActionResult Index()
     {
-        var stories = _context.Stories.ToList();
+        var stories = repository.GetAllStoriesAsync();
         return View(stories);
     }
 
@@ -31,43 +24,34 @@ public class BuildController : Controller
         return View("EditStory", story); // Uses the EditStory view for story creation
     }
 
-    // Post: Save new story
+    // POST: Save story as new or update existing
     [HttpPost]
-    public IActionResult CreateStory(Story story)
+    public IActionResult SaveStory(Story story)
     {
         if (ModelState.IsValid)
         {
-            _context.Stories.Add(story);
-            _context.SaveChanges();
-            return RedirectToAction("Index"); // Jump back to index after creating
+            if (story.StoryId == 0)
+            {
+                repository.AddStoryAsync(story); // New story
+            }
+            else
+            {
+                repository.UpdateStoryAsync(story); // Existing story
+            }
+            return RedirectToAction("Index");
         }
-        return View("EditStory", story);
+        return View(story);
     }
 
     // GET: Fetch existing story for editing
     [HttpGet]
     public IActionResult EditStory(int id)
     {
-        var story = _context.Stories
-            .Include(s => s.StoryActs)
-            .FirstOrDefault(s => s.StoryId == id);
+        var story = repository.FindAsync(id);
 
         if (story == null)
             return NotFound();
 
-        return View(story);
-    }
-
-    // POST: Save edited story to db
-    [HttpPost]
-    public IActionResult EditStory(Story story)
-    {
-        if (ModelState.IsValid)
-        {
-            _context.Stories.Update(story);
-            _context.SaveChanges();
-            return RedirectToAction("Index");
-        }
         return View(story);
     }
 
@@ -75,12 +59,7 @@ public class BuildController : Controller
     [HttpPost]
     public IActionResult DeleteStory(int id)
     {
-        var story = _context.Stories.Find(id);
-        if (story == null)
-            return NotFound();
-
-        _context.Stories.Remove(story);
-        _context.SaveChanges();
+        repository.DeleteStoryAsync(id);
         return RedirectToAction("Index");
     }
 
@@ -92,7 +71,7 @@ public class BuildController : Controller
     {
         try
         {
-            var fileUrl = await _uploadService.UploadImageAsync(file);
+            var fileUrl = await uploadService.UploadImageAsync(file);
             return Ok(new { filePath = fileUrl });
         }
         catch (ArgumentException ex)
