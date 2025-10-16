@@ -1,5 +1,6 @@
 namespace StoryGameMVC.Models;
 
-public record StoryDetailsViewModel(
+public record StoryDetailsViewModel (
     int StoryId,
-    IEnumerable<(int, string)> StoryActs);
+    IEnumerable<(int StoryActId, string Title)> StoryActs
+);

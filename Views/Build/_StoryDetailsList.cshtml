@@ -20,9 +20,9 @@
             <a asp-controller="Build"
                asp-action="EditStoryAct"
                asp-route-storyId="@Model.StoryId"
-               asp-route-storyActId="@entry.Item1"
+               asp-route-storyActId="@entry.StoryActId"
                 class="d-block px-3 py-2 text-decoration-none text-dark list-group-item-action">
-                @entry.Item2
+                @entry.Title
             </a>
         </li>
     }
