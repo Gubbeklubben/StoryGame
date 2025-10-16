@@ -23,6 +23,14 @@ public class StoryDbContext : DbContext
             .HasMany(story => story.StoryActs)
             .WithOne()
             .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<Story>()
+            .Property(story => story.Title)
+            .IsRequired(false);
+        
+        modelBuilder.Entity<Story>()
+            .Property(story => story.Description)
+            .IsRequired(false);
         
         var jsonOptions = new JsonSerializerOptions
         {
