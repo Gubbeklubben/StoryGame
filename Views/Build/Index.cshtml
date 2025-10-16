@@ -26,4 +26,6 @@ else
     <p>No stories available.</p>
 }
 
-<a asp-action="CreateStory" class="btn btn-primary">Add New Story</a>
+<form asp-action="CreateStory" method="post">
+    <button type="submit" class="btn btn-primary">Create Story</button>
+</form>
