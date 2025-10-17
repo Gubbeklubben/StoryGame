@@ -9,7 +9,7 @@
         model="@new StoryDetailsListViewModel(Model.StoryId, Model.StoryActs, Model.StoryActId)" />
 }
 
-<h2>Story Acts</h2>
+<h1 class="h3">Edit Story Act</h1>
 
 <form asp-action="UpdateStoryAct" method="post">
     <input type="hidden" asp-for="StoryActId" value="@Model.StoryActId" />
@@ -23,10 +23,5 @@
         <textarea asp-for="Description" class="form-control"></textarea>
         <span asp-validation-for="Description" class="text-danger"></span>
     </div>
-    <button type="submit" class="btn btn-primary">Update</button>
-</form>
-
-<form asp-action="AddStoryAct" method="post">
-    <input type="hidden" asp-for="StoryId" value="@Model.StoryId" />
-    <button type="submit" class="btn btn-primary">New Act</button>
+    <button type="submit" class="btn btn-primary my-2">Save Changes</button>
 </form>
