@@ -44,6 +44,13 @@ public class StoryRepository(StoryDbContext context) : IStoryRepository
         return await context.StoryActs.FindAsync(storyActId);
     }
 
+    public async Task<StoryAct?> FindStoryActWithStoryAsync(int storyActId)
+    {
+        return await context.StoryActs
+            .Include(act => act.Story)
+            .FirstOrDefaultAsync(act => act.StoryActId == storyActId);
+    }
+
     public async Task<IEnumerable<Story>> GetAllStoriesAsync()
     {
         return await context.Stories
@@ -60,4 +67,9 @@ public class StoryRepository(StoryDbContext context) : IStoryRepository
             .FirstOrDefaultAsync() ?? throw new InvalidOperationException("Story has no root act");
     }
 
+    public async Task UpdateStoryActAsync(StoryAct storyAct)
+    {
+        context.StoryActs.Update(storyAct);
+        await context.SaveChangesAsync();
+    }
 }

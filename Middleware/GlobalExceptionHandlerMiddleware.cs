@@ -1,7 +1,4 @@
-using Microsoft.AspNetCore.Http;
-using System;
 using System.Text.Json;
-using System.Threading.Tasks;
 
 public class GlobalExceptionHandlerMiddleware
 {
