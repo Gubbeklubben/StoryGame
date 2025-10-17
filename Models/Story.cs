@@ -1,11 +1,9 @@
 namespace StoryGameMVC.Models;
 
-public class Story(
-    string? title = null,
-    string? description = null)
+public class Story
 {
     public int StoryId { get; private set; }  // private setter for EF Core
-    public string? Title { get; set; } = title;
-    public string? Description { get; set; } = description;
+    public string Title { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
     public ICollection<StoryAct> StoryActs { get; private set; } = [];
 }

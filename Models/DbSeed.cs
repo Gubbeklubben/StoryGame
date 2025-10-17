@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using StoryGameMVC.DAL;
 
 namespace StoryGameMVC.Models;
@@ -46,8 +45,9 @@ public class DbSeed
         };
 
         // Create the story
-        var story = new Story("The Brave Hero")
+        var story = new Story()
         {
+            Title = "The Brave Hero",
             Description = "A story about bravery, choices, and consequences.",
         };
         story.StoryActs.Add(rootAct);

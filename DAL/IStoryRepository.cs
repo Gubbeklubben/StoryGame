@@ -8,9 +8,11 @@ public interface IStoryRepository
     Task<Story?> FindStoryAsync(int storyId);
     Task<Story?> FindStoryAsyncIncludeActs(int storyId);
     Task<StoryAct?> FindStoryActAsync(int storyActId);
+    Task<StoryAct?> FindStoryActWithStoryAsync(int storyActId);
     Task AddStoryAsync(Story story);
     Task UpdateStoryAsync(Story story);
     Task DeleteStoryAsync(int id);
     Task<StoryAct> GetRootStoryActAsync(Story story);
+    Task UpdateStoryActAsync(StoryAct storyAct);
     
 }

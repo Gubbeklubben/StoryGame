@@ -1,16 +1,17 @@
 @model EditStoryViewModel
 
 @{
-    ViewData["Title"] = "Add Story";
+    ViewData["Title"] = "Edit Story";
 }
 
 @section Sidebar {
-    <partial name="_StoryDetailsList" model="@(new StoryDetailsViewModel(Model.StoryId, Model.StoryActs))" />
+    <partial name="_StoryDetailsList" model="@new StoryDetailsListViewModel(Model.StoryId, Model.StoryActs)" />
 }
 
-<h1>Add Story</h1>
+<h1>Edit Story</h1>
 
 <form asp-action="UpdateStory" method="post">
+    <input type="hidden" asp-for="StoryId" value="@Model.StoryId" />
     <div class="form-group">
         <label asp-for="Title"></label>
         <input asp-for="Title" class="form-control" />
@@ -24,29 +25,10 @@
     <button type="submit" class="btn btn-primary">Save Story</button>
 </form>
 
-<h2>Story Acts</h2>
-
-@if (Model.StoryActState == StoryActState.Create)
-{
-    <partial name="_AddStoryAct" model="@new AddStoryActDto(Model.StoryId)"/>
-}
-
-@if (Model.StoryActState == StoryActState.Update)
-{
-    <partial name="_UpdateStoryAct"
-             model="@new UpdateStoryActDto(
-                 Model.SelectedStoryAct!.StoryActId,
-                 Model.SelectedStoryAct!.Title,
-                 Model.SelectedStoryAct!.Description ?? string.Empty)"/>
-}
-
-@if (Model.StoryActState != StoryActState.Create)
-{
-    <a asp-action="EditStory"
-       asp-route-storyId="@Model.StoryId"
-       asp-route-storyActState="Create"
-       class="btn btn-secondary">New Act</a>
-}
+<form asp-action="AddStoryAct" method="post">
+    <input type="hidden" asp-for="StoryId" value="@Model.StoryId" />
+    <button type="submit" class="btn btn-primary">New Act</button>
+</form>
 
 <form asp-action="PublishStory" method="post">
     <input type="hidden" asp-for="StoryId" value="@Model.StoryId" />

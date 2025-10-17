@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using StoryGameMVC.DAL;
 using StoryGameMVC.Models;
-using StoryGameMVC.Models.DTO;
 using StoryGameMVC.Services;
 using StoryGameMVC.ViewModels;
 
@@ -21,28 +20,19 @@ public class BuildController(
     }
     
     [HttpGet]
-    public async Task<IActionResult> EditStory(
-        int storyId,
-        StoryActState storyActState = StoryActState.NoneSelected,
-        int? selectedStoryActId = null)
+    public async Task<IActionResult> EditStory(int storyId)
     {
         var story = await repository.FindStoryAsyncIncludeActs(storyId);
 
         if (story == null)
             return BadRequest();
 
-        StoryAct? selectedStoryAct = null;
-        
-        if (storyActState == StoryActState.Update)
-        {
-            if  (selectedStoryActId == null)
-                return BadRequest();
-            
-            selectedStoryAct = story.StoryActs.FirstOrDefault(act =>
-                act.StoryActId == selectedStoryActId);
-            
-        }
-        var viewModel = CreatViewModel(story, storyActState, selectedStoryAct);
+        var viewModel = new EditStoryViewModel(
+            story.StoryId,
+            story.Title,
+            story.Description,
+            story.StoryActs.Select(sa => (sa.StoryActId, sa.Title))
+        );
         return View(viewModel);
     }
     
@@ -55,9 +45,16 @@ public class BuildController(
     }
     
     [HttpPost]
-    public async Task<IActionResult> UpdateStory(Story story)
+    public async Task<IActionResult> UpdateStory(int storyId, string title, string description)
     {
-        await repository.UpdateStoryAsync(story);   
+        var story = await repository.FindStoryAsync(storyId);
+        if (story == null)
+            return BadRequest();
+        
+        story.Title = title;
+        story.Description = description;
+
+        await repository.UpdateStoryAsync(story);
         return RedirectToAction(nameof(EditStory), new { storyId = story.StoryId });
     }
     
@@ -70,22 +67,62 @@ public class BuildController(
     }
 
     [HttpPost]
-    public async Task<IActionResult> AddStoryAct(AddStoryActDto dto)
+    public async Task<IActionResult> AddStoryAct(int storyId)
     {
-        var story = await repository.FindStoryAsync(dto.StoryId);
-        
+        var story = await repository.FindStoryAsync(storyId);
+
         if (story == null)
             return BadRequest();
-        
-        var storyAct = new StoryAct(dto.Title, dto.Description);
+
+        var storyAct = new StoryAct("New Act", string.Empty);
         story.StoryActs.Add(storyAct);
         await repository.UpdateStoryAsync(story);
-        
-        return RedirectToAction(nameof(EditStory), new
+
+        return RedirectToAction(nameof(EditStoryAct), new
         {
             storyId = story.StoryId,
-            storyActState = StoryActState.Update,
-            selectedStoryActId = storyAct.StoryActId
+            storyActId = storyAct.StoryActId
+        });
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> EditStoryAct(int storyId, int storyActId)
+    {
+        var story = await repository.FindStoryAsyncIncludeActs(storyId);
+
+        if (story == null)
+            return BadRequest();
+
+        var storyAct = await repository.FindStoryActAsync(storyActId);
+
+        if (storyAct == null)
+            return BadRequest();
+
+        var viewModel = new EditStoryActViewModel(
+            story.StoryId,
+            storyAct.StoryActId,
+            storyAct.Title,
+            storyAct.Description,
+            story.StoryActs.Select(sa => (sa.StoryActId, sa.Title))
+        );
+        return View(viewModel);
+    }
+    
+    [HttpPost]
+    public async Task<IActionResult> UpdateStoryAct(int storyActId, string title, string description)
+    {
+        var storyAct = await repository.FindStoryActWithStoryAsync(storyActId);
+        if (storyAct == null)
+            return BadRequest();
+        
+        storyAct.Title = title;
+        storyAct.Description = description;
+
+        await repository.UpdateStoryActAsync(storyAct);
+        return RedirectToAction(nameof(EditStoryAct), new
+        {
+            storyId = storyAct.StoryId,
+            storyActId = storyAct.StoryActId
         });
     }
 
@@ -104,19 +141,5 @@ public class BuildController(
         {
             return BadRequest(ex.Message);
         }
-    }
-
-    private static EditStoryViewModel CreatViewModel(
-        Story story,
-        StoryActState storyActState = StoryActState.NoneSelected,
-        StoryAct? selectedStoryAct = null)
-    {
-        return new EditStoryViewModel(
-            story.StoryId,
-            story.Title ?? string.Empty,
-            story.Description ?? string.Empty,
-            story.StoryActs.Select(act => (act.StoryActId, act.Title)).ToList(),
-            storyActState,
-            selectedStoryAct);
     }
 }

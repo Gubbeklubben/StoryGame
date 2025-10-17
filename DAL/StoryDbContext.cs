@@ -50,7 +50,8 @@ public class StoryDbContext : DbContext
     {
         modelBuilder.Entity<Story>()
             .HasMany(story => story.StoryActs)
-            .WithOne()
+            .WithOne(act => act.Story)
+            .HasForeignKey(act => act.StoryId)
             .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<Story>()

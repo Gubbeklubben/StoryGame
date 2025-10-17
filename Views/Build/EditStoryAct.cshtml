@@ -1,4 +1,14 @@
-@model UpdateStoryActDto
+@model EditStoryActViewModel
+
+@{
+    ViewData["Title"] = "Edit Story Act";
+}
+
+@section Sidebar {
+    <partial name="_StoryDetailsList" model="@new StoryDetailsListViewModel(Model.StoryId, Model.StoryActs)" />
+}
+
+<h2>Story Acts</h2>
 
 <form asp-action="UpdateStoryAct" method="post">
     <input type="hidden" asp-for="StoryActId" value="@Model.StoryActId" />
@@ -13,4 +23,9 @@
         <span asp-validation-for="Description" class="text-danger"></span>
     </div>
     <button type="submit" class="btn btn-primary">Update</button>
+</form>
+
+<form asp-action="AddStoryAct" method="post">
+    <input type="hidden" asp-for="StoryId" value="@Model.StoryId" />
+    <button type="submit" class="btn btn-primary">New Act</button>
 </form>
