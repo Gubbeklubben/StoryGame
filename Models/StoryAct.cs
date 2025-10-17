@@ -1,6 +1,3 @@
-using System.Collections.ObjectModel;
-using System.ComponentModel.DataAnnotations;
-
 namespace StoryGameMVC.Models;
 
 public class StoryAct(

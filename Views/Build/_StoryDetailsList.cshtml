@@ -1,4 +1,4 @@
-@model StoryGameMVC.ViewModels.StoryDetailsViewModel
+@model StoryDetailsViewModel
 
 <div class="mt-3">
     <a class="collapse-toggle text-decoration-none fs-4 fw-bold"
@@ -18,9 +18,10 @@
             @* TODO: Not sure yet how the route should look? 
                 EditStory should maybe take both a story ID and an act ID? *@
             <a asp-controller="Build"
-               asp-action="EditStoryAct"
+               asp-action="EditStory"
                asp-route-storyId="@Model.StoryId"
-               asp-route-storyActId="@entry.StoryActId"
+               asp-route-storyActState="Update"
+               asp-route-selectedStoryActId="@entry.StoryActId"
                 class="d-block px-3 py-2 text-decoration-none text-dark list-group-item-action">
                 @entry.Title
             </a>

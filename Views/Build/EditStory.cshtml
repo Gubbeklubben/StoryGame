@@ -8,7 +8,7 @@
     <partial name="_StoryDetailsList" model="@(new StoryDetailsViewModel(Model.StoryId, Model.StoryActs))" />
 }
 
-<h2>Add Story</h2>
+<h1>Add Story</h1>
 
 <form asp-action="UpdateStory" method="post">
     <div class="form-group">
@@ -24,17 +24,29 @@
     <button type="submit" class="btn btn-primary">Save Story</button>
 </form>
 
-<h4>Story Acts</h4>
-<div>
-    @if (Model.ActiveStoryAct != null)
-    {
-        <partial name="_EditStoryAct" model="Model.ActiveStoryAct" />
-    }
-</div>
-<form asp-action="AddStoryAct" method="post">
-    <input type="hidden" asp-for="StoryId" value="@Model.StoryId" />
-    <button type="submit" class="btn btn-secondary">Add Act</button>
-</form>
+<h2>Story Acts</h2>
+
+@if (Model.StoryActState == StoryActState.Create)
+{
+    <partial name="_AddStoryAct" model="@new AddStoryActDto(Model.StoryId)"/>
+}
+
+@if (Model.StoryActState == StoryActState.Update)
+{
+    <partial name="_UpdateStoryAct"
+             model="@new UpdateStoryActDto(
+                 Model.SelectedStoryAct!.StoryActId,
+                 Model.SelectedStoryAct!.Title,
+                 Model.SelectedStoryAct!.Description ?? string.Empty)"/>
+}
+
+@if (Model.StoryActState != StoryActState.Create)
+{
+    <a asp-action="EditStory"
+       asp-route-storyId="@Model.StoryId"
+       asp-route-storyActState="Create"
+       class="btn btn-secondary">New Act</a>
+}
 
 <form asp-action="PublishStory" method="post">
     <input type="hidden" asp-for="StoryId" value="@Model.StoryId" />

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using StoryGameMVC.DAL;
 using StoryGameMVC.Models;
+using StoryGameMVC.Models.DTO;
 using StoryGameMVC.Services;
 using StoryGameMVC.ViewModels;
 
@@ -11,11 +12,38 @@ public class BuildController(
     IUploadService uploadService,
     ILogger<BuildController> logger) : Controller
 {
+    [HttpGet]
     public async Task<IActionResult> Index()
     {
         // TODO: Filter out unpublished
         var stories = await repository.GetAllStoriesAsync();
         return View(stories);
+    }
+    
+    [HttpGet]
+    public async Task<IActionResult> EditStory(
+        int storyId,
+        StoryActState storyActState = StoryActState.NoneSelected,
+        int? selectedStoryActId = null)
+    {
+        var story = await repository.FindStoryAsyncIncludeActs(storyId);
+
+        if (story == null)
+            return BadRequest();
+
+        StoryAct? selectedStoryAct = null;
+        
+        if (storyActState == StoryActState.Update)
+        {
+            if  (selectedStoryActId == null)
+                return BadRequest();
+            
+            selectedStoryAct = story.StoryActs.FirstOrDefault(act =>
+                act.StoryActId == selectedStoryActId);
+            
+        }
+        var viewModel = CreatViewModel(story, storyActState, selectedStoryAct);
+        return View(viewModel);
     }
     
     [HttpPost]
@@ -24,23 +52,6 @@ public class BuildController(
         var story = new Story();
         await repository.AddStoryAsync(story);
         return RedirectToAction(nameof(EditStory), new { storyId = story.StoryId });
-    }
-    
-    [HttpGet]
-    public async Task<IActionResult> EditStory(int storyId)
-    {
-        var story = await repository.FindStoryAsyncIncludeActs(storyId);
-
-        if (story == null)
-            return BadRequest();
-
-        var viewModel = new EditStoryViewModel(
-            story.StoryId,
-            story.Title ?? string.Empty,
-            story.Description ?? string.Empty,
-            story.StoryActs.Select(act => (act.StoryActId, act.Title)).ToList());
-        
-        return View(viewModel);
     }
     
     [HttpPost]
@@ -58,28 +69,24 @@ public class BuildController(
         return RedirectToAction("Index");
     }
 
-    [HttpGet]
-    public async Task<IActionResult> EditStoryAct(int storyId, int storyActId)
+    [HttpPost]
+    public async Task<IActionResult> AddStoryAct(AddStoryActDto dto)
     {
-        var story = await repository.FindStoryAsyncIncludeActs(storyId);
+        var story = await repository.FindStoryAsync(dto.StoryId);
         
         if (story == null)
             return BadRequest();
         
-        var activeAct = story.StoryActs
-            .FirstOrDefault(act => act.StoryActId == storyActId);
+        var storyAct = new StoryAct(dto.Title, dto.Description);
+        story.StoryActs.Add(storyAct);
+        await repository.UpdateStoryAsync(story);
         
-        if (activeAct == null)
-            return BadRequest();
-
-        var viewModel = new EditStoryViewModel(
-            story.StoryId,
-            story.Title ?? string.Empty,
-            story.Description ?? string.Empty,
-            story.StoryActs.Select(act => (act.StoryActId, act.Title)).ToList(),
-            activeAct);
-        
-        return View(nameof(EditStory), viewModel);
+        return RedirectToAction(nameof(EditStory), new
+        {
+            storyId = story.StoryId,
+            storyActState = StoryActState.Update,
+            selectedStoryActId = storyAct.StoryActId
+        });
     }
 
     // Upload image action
@@ -97,5 +104,19 @@ public class BuildController(
         {
             return BadRequest(ex.Message);
         }
+    }
+
+    private static EditStoryViewModel CreatViewModel(
+        Story story,
+        StoryActState storyActState = StoryActState.NoneSelected,
+        StoryAct? selectedStoryAct = null)
+    {
+        return new EditStoryViewModel(
+            story.StoryId,
+            story.Title ?? string.Empty,
+            story.Description ?? string.Empty,
+            story.StoryActs.Select(act => (act.StoryActId, act.Title)).ToList(),
+            storyActState,
+            selectedStoryAct);
     }
 }
