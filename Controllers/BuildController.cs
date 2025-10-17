@@ -19,6 +19,19 @@ public class BuildController(
         return View(stories);
     }
     
+    [HttpPost]
+    public async Task<IActionResult> CreateStory()
+    {
+        var story = new Story()
+        {
+            Title = "New Story",
+            Description = string.Empty
+        };
+
+        await repository.AddStoryAsync(story);
+        return RedirectToAction(nameof(EditStory), new { storyId = story.StoryId });
+    }
+    
     [HttpGet]
     public async Task<IActionResult> EditStory(int storyId)
     {
@@ -34,14 +47,6 @@ public class BuildController(
             story.StoryActs.Select(sa => (sa.StoryActId, sa.Title))
         );
         return View(viewModel);
-    }
-    
-    [HttpPost]
-    public async Task<IActionResult> CreateStory()
-    {
-        var story = new Story();
-        await repository.AddStoryAsync(story);
-        return RedirectToAction(nameof(EditStory), new { storyId = story.StoryId });
     }
     
     [HttpPost]
@@ -62,6 +67,7 @@ public class BuildController(
     public async Task<IActionResult> DeleteStory(int id)
     {
         // TODO: Ask confirmation I guess
+        // Could use a Bootstrap modal in the frontend to confirm deletion
         await repository.DeleteStoryAsync(id);
         return RedirectToAction("Index");
     }
@@ -74,7 +80,10 @@ public class BuildController(
         if (story == null)
             return BadRequest();
 
-        var storyAct = new StoryAct("New Act", string.Empty);
+        var storyAct = new StoryAct
+        {
+            Title = "New Act"
+        };
         story.StoryActs.Add(storyAct);
         await repository.UpdateStoryAsync(story);
 
