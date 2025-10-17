@@ -5,7 +5,8 @@
 }
 
 @section Sidebar {
-    <partial name="_StoryDetailsList" model="@new StoryDetailsListViewModel(Model.StoryId, Model.StoryActs)" />
+    <partial name="_StoryDetailsList"
+        model="@new StoryDetailsListViewModel(Model.StoryId, Model.StoryActs, Model.StoryActId)" />
 }
 
 <h2>Story Acts</h2>

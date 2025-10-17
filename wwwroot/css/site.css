@@ -448,3 +448,15 @@ body.theme-retro [class*="pixel-"] {
     image-rendering: pixelated;
     image-rendering: crisp-edges;
 }
+
+/* Styles for rotating the arrow icon in the collapsible sections */
+.collapse-toggle .collapse-arrow {
+    transition: transform 0.2s;
+    display: inline-block;
+}
+.collapse-toggle[aria-expanded="false"] .collapse-arrow {
+    transform: rotate(-90deg);
+}
+.collapse-toggle[aria-expanded="true"] .collapse-arrow {
+    transform: rotate(0deg);
+}
