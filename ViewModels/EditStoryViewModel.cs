@@ -1,4 +1,6 @@
-namespace StoryGameMVC.Models;
+using StoryGameMVC.Models;
+
+namespace StoryGameMVC.ViewModels;
 
 public class EditStoryViewModel(
     int storyId,

@@ -1,4 +1,4 @@
-namespace StoryGameMVC.Models;
+namespace StoryGameMVC.ViewModels;
 
 public record StoryDetailsViewModel (
     int StoryId,

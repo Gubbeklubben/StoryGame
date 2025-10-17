@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using StoryGameMVC.DAL;
 using StoryGameMVC.Models;
 using StoryGameMVC.Services;
+using StoryGameMVC.ViewModels;
 
 namespace StoryGameMVC.Controllers;
 
