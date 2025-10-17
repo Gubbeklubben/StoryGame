@@ -160,6 +160,12 @@ function initSite() {
 	window.addEventListener('load', () => {
 		try { hideLoader(); } catch (e) { /* ignore */ }
 	});
+
+	// Also hide loader when page is loaded from bfcache
+	// (This happens when using the back button in the browser)
+	window.addEventListener('pageshow', () => {
+		try { hideLoader(); } catch (e) { /* ignore */ }
+	});
 }
 
 if (document.readyState === 'loading') {
