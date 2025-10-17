@@ -1,19 +1,18 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using StoryGameMVC.DAL;
 using StoryGameMVC.Models;
 
 namespace StoryGameMVC.Controllers;
 
 public class HomeController(
-    StoryDbContext context,
+    IStoryRepository repository,
     ILogger<HomeController> logger) : Controller
 {
-    private readonly ILogger<HomeController> _logger = logger;
-
     public async Task<IActionResult> Index()
     {
-        return View(await context.Stories.ToArrayAsync());
+        return View(await repository.GetAllStoriesAsync());
     }
     
 
@@ -22,6 +21,5 @@ public class HomeController(
     {
         return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
-    
     
 }

@@ -36,9 +36,9 @@ public class BuildController(
 
         var viewModel = new EditStoryViewModel(
             story.StoryId,
-            story.Title,
-            story.Description,
-            story.StoryActs.ConvertAll(act => (act.StoryActId, act.Title)));
+            story.Title ?? string.Empty,
+            story.Description ?? string.Empty,
+            story.StoryActs.Select(act => (act.StoryActId, act.Title)).ToList());
         
         return View(viewModel);
     }
@@ -74,9 +74,9 @@ public class BuildController(
 
         var viewModel = new EditStoryViewModel(
             story.StoryId,
-            story.Title,
-            story.Description,
-            story.StoryActs.ConvertAll(act => (act.StoryActId, act.Title)),
+            story.Title ?? string.Empty,
+            story.Description ?? string.Empty,
+            story.StoryActs.Select(act => (act.StoryActId, act.Title)).ToList(),
             activeAct);
         
         return View(nameof(EditStory), viewModel);
