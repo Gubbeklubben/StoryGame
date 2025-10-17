@@ -60,14 +60,7 @@ public class StoryDbContext : DbContext
         
         modelBuilder.Entity<Story>()
             .Property(story => story.Description)
-            .IsRequired(false);
-        
-        modelBuilder.Entity<Story>()
-            .HasMany(story => story.StoryActs)
-            .WithOne();
-        
-        modelBuilder.Entity<Story>()
-            .Property(story => story.Description)
+            .IsRequired(false)
             .HasMaxLength(2000);
     }
 
@@ -89,6 +82,7 @@ public class StoryDbContext : DbContext
 
         modelBuilder.Entity<StoryAct>()
             .Property(storyAct => storyAct.Description)
+            .IsRequired(false)
             .HasMaxLength(2000);
     }
 }
