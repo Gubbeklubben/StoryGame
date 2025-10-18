@@ -178,7 +178,7 @@ public class DbSeed
             StoryActs = { prologue, braveResolve, cunningResolve, returnToVillage, preparedAtMarket, purchasedRope, crossroads, forestPath, mountainRoute, oldCabin, chestReward, journalInsight, hiddenCave, caveMarkings, tooDark, ruinsEntrance, decipheredSymbols, failedDecipher, innerSanctum, foundRelic, relicRestored, lostForever, heavyPrice, fellFromMountain, poisoned, bandits, drowned, cursedChest, crushedInCave, entombed }
         };
 
-        
+
         context.Stories.Add(story);
         context.SaveChanges(); // Save to generate IDs for all acts and the story.
 
@@ -227,7 +227,7 @@ public class DbSeed
         var gotoCrushedInCave = new Statement.GotoStoryAct(crushedInCave.StoryActId);
         var gotoEntombed = new Statement.GotoStoryAct(entombed.StoryActId);
 
-    // Conditional logic: check preparation/exploration for the final trial; fallback to other endings.
+        // Conditional logic: check preparation/exploration for the final trial; fallback to other endings.
         var finalChallenge = new Statement.IfElse(
             new Expression.Variable("isPrepared"),
             [ new Statement.IfElse(
@@ -245,8 +245,8 @@ public class DbSeed
         // --- CHOICES: Connect acts and logic together ---
 
         // Prologue Choices
-    prologue.Choices.Add(new Choice("Accept and start journey") { Statements = { gotoBraveResolve } });
-    prologue.Choices.Add(new Choice("Accept and gather supplies") { Statements = { gotoCunningResolve } });
+        prologue.Choices.Add(new Choice("Accept and start journey") { Statements = { gotoBraveResolve } });
+        prologue.Choices.Add(new Choice("Accept and gather supplies") { Statements = { gotoCunningResolve } });
 
         // Interstitials for prologue resolves
         braveResolve.Choices.Add(new Choice("Continue") { Statements = { setBrave, gotoCrossroads } });
@@ -269,13 +269,18 @@ public class DbSeed
         // 1) Whispering Woods (left)
         crossroads.Choices.Add(new Choice("Whispering Woods") { Statements = { gotoForestPath } });
         // 2) Giant's Pass (right) - requires cunning or proper preparation, otherwise bandits ambush
-        crossroads.Choices.Add(new Choice("Giant's Pass") { Statements = {
+        crossroads.Choices.Add(new Choice("Giant's Pass")
+        {
+            Statements = {
             new Statement.IfElse(
                 new Expression.Variable("isCunning"),
                 [gotoMountainRoute],
                 [ new Statement.IfElse(new Expression.Variable("isPrepared"), [gotoMountainRoute], [gotoBandits]) ]
             )
-        } });
+        }
+        });
+        // TODO: Remove the following line, this is just so there's an act with every possible statement type, for testing.
+        crossroads.Choices.Add(new Choice("Example Variable Assignment") { Statements = { new Statement.AssignVariable("exampleVar", true) } });
         // 3) Return to the village (bottom)
         crossroads.Choices.Add(new Choice("Return to the village") { Statements = { gotoReturnToVillage } });
 
@@ -286,7 +291,7 @@ public class DbSeed
         forestPath.Choices.Add(new Choice("Retreat to Crossroads") { Statements = { gotoCrossroads } });
         // Only Crossroads provides direct return to the village (no fast travel from other nodes)
 
-    // Old Cabin choices: chest is safe only if you've read the journal.
+        // Old Cabin choices: chest is safe only if you've read the journal.
         oldCabin.Choices.Add(new Choice("Open the chest")
         {
             Statements =
@@ -315,7 +320,7 @@ public class DbSeed
         // Retreat (contextual, always last)
         mountainRoute.Choices.Add(new Choice("Retreat to Crossroads") { Statements = { gotoCrossroads } });
 
-    // Hidden Cave choices (water is poisonous; search needs a torch)
+        // Hidden Cave choices (water is poisonous; search needs a torch)
         hiddenCave.Choices.Add(new Choice("Drink the water") { Statements = { gotoPoisoned } });
         // Search the walls: if you have a torch you can find markings (non-fatal)
         // This will lead to a small interstitial if successful.
@@ -338,23 +343,26 @@ public class DbSeed
         // Interstitial: Chest reward — grant torch and mark chest searched, then return to the cabin so the player follows the natural route
         chestReward.Choices.Add(new Choice("Continue") { Statements = { setHasTorch, setSearchedChest, gotoOldCabin } });
 
-    // Interstitial: Found relic -> show ending then return to village
-    foundRelic.Choices.Add(new Choice("Continue") { Statements = { gotoRelicRestored } });
+        // Interstitial: Found relic -> show ending then return to village
+        foundRelic.Choices.Add(new Choice("Continue") { Statements = { gotoRelicRestored } });
 
-    // After the relic restored ending, no continuation — this is a terminal victory act.
+        // After the relic restored ending, no continuation — this is a terminal victory act.
 
         // Interstitial: Cave Markings
         caveMarkings.Choices.Add(new Choice("Continue") { Statements = { setFoundMarkings, gotoRuinsEntrance } });
 
         // Ruins Entrance Choices
         // Deciphering succeeds if you've found the cave markings OR read the journal (knowsSecret)
-        ruinsEntrance.Choices.Add(new Choice("Decipher symbols") { Statements = {
+        ruinsEntrance.Choices.Add(new Choice("Decipher symbols")
+        {
+            Statements = {
             new Statement.IfElse(
                 new Expression.Variable("foundMarkings"),
                 [gotoDecipheredSymbols],
                 [ new Statement.IfElse(new Expression.Variable("knowsSecret"), [gotoDecipheredSymbols], [gotoFailedDecipher]) ]
             )
-        } });
+        }
+        });
 
         // Alternative route: explore a lower tunnel from the ruins into the dark (allows entering Hidden Cave without climbing)
         ruinsEntrance.Choices.Add(new Choice("Explore a lower tunnel") { Statements = { gotoHiddenCave } });
@@ -367,13 +375,13 @@ public class DbSeed
         // Retreat (contextual, always last)
         ruinsEntrance.Choices.Add(new Choice("Retreat to Mountain") { Statements = { gotoMountainRoute } });
 
-    // Inner Sanctum choices (final trial + retreat)
-    innerSanctum.Choices.Add(new Choice("The final trial") { Statements = { finalChallenge } });
-    innerSanctum.Choices.Add(new Choice("Retreat to Ruins Entrance") { Statements = { gotoRuinsEntrance } });
+        // Inner Sanctum choices (final trial + retreat)
+        innerSanctum.Choices.Add(new Choice("The final trial") { Statements = { finalChallenge } });
+        innerSanctum.Choices.Add(new Choice("Retreat to Ruins Entrance") { Statements = { gotoRuinsEntrance } });
 
-    // Short-term: prefix choices with labels (a), b), ...) so DB ordering
-    // matches intended UI ordering. Replace with an Order field later.
-        void PrefixChoicesWithLabels(Story storyToFix)
+        // Short-term: prefix choices with labels (a), b), ...) so DB ordering
+        // matches intended UI ordering. Replace with an Order field later.
+        static void PrefixChoicesWithLabels(Story storyToFix)
         {
             foreach (var act in storyToFix.StoryActs)
             {

@@ -1,0 +1,30 @@
+@using StoryGameMVC.ViewModels.Statement
+@model IfElseViewModel
+
+@* Force new row in Bootstrap grid *@
+<div class="w-100 d-none"></div>
+
+@* Use grid to set up a column of labels If/Then/Else, and another column containing actual form components.
+    The grid ensures the components are horizontally aligned. *@
+<div class="col-auto d-grid" style="grid-template-columns: auto 1fr; row-gap: 0.5rem;">
+    <div class="pe-1 pt-1">If</div>
+    <div>
+        <input asp-for="ConditionVariable" class="form-control w-auto" />
+    </div>
+
+    <div class="pe-1 pt-1">Then</div>
+    <div>
+        @for (int i = 0; i < Model.IfBranch.Count(); i++)
+        {
+            <partial name="Statement/_Statement" model="Model.IfBranch[i]" />
+        }
+    </div>
+
+    <div class="pe-1 pt-1">Else</div>
+    <div>
+        @for (int i = 0; i < Model.ElseBranch.Count(); i++)
+        {
+            <partial name="Statement/_Statement" model="Model.ElseBranch[i]" />
+        }
+    </div>
+</div>

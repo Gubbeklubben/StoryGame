@@ -1,3 +1,4 @@
+@using StoryGameMVC.ViewModels.Statement
 @model EditStoryActViewModel
 
 @{
@@ -24,4 +25,25 @@
         <span asp-validation-for="Description" class="text-danger"></span>
     </div>
     <button type="submit" class="btn btn-primary my-2">Save Changes</button>
+
+    <div>
+        @for (int i = 0; i < Model.Choices.Count(); i++)
+        {
+            <div class="form-group">
+                <label asp-for="Choices[i].Text">Choice @(i+1)</label>
+                <input asp-for="Choices[i].Text" class="form-control" />
+                <span asp-validation-for="Choices[i].Text" class="text-danger"></span>
+            </div>
+
+            @*  Margin start: Indent list of effects
+                Margin Y: Add some vertical space *@
+            <div class="ms-4 my-2">
+                <label>Effects</label>
+                @for (int j = 0; j < Model.Choices[i].Statements.Count(); j++)
+                {
+                    <partial name="Statement/_Statement" model="Model.Choices[i].Statements[j]" />
+                }
+            </div>
+        }
+    </div>
 </form>
