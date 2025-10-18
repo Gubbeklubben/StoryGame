@@ -1,5 +1,4 @@
 using StoryGameMVC.Models;
-using Microsoft.EntityFrameworkCore;
 
 namespace StoryGameMVC.DAL;
 

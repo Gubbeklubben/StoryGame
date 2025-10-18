@@ -1,8 +1,8 @@
 using System.Text.Json;
-using System.Text.Json.Serialization.Metadata;
 using Microsoft.EntityFrameworkCore;
+using StoryGameMVC.Models;
 
-namespace StoryGameMVC.Models;
+namespace StoryGameMVC.DAL;
 
 public class StoryDbContext : DbContext
 {
@@ -14,14 +14,44 @@ public class StoryDbContext : DbContext
     public DbSet<Story> Stories { get; set; }
     public DbSet<StoryAct> StoryActs { get; set; }
     public DbSet<GameState>  GameStates { get; set; }
+    
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        WriteIndented = false,
+        IncludeFields = true
+    };
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        ConfigureStory(modelBuilder);
+        ConfigureStoryAct(modelBuilder);
+        
+        modelBuilder.Entity<GameState>()
+            .Property(gs => gs.Environment)
+            .HasColumnType("text")
+            .HasConversion(
+                v => JsonSerializer.Serialize(v, JsonOptions),
+                v => JsonSerializer.Deserialize<Dictionary<string, bool>>(v, JsonOptions)
+                     ?? new Dictionary<string, bool>()
+            );
+    }
 
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        base.ConfigureConventions(configurationBuilder);
+        // Default string maxlength
+        configurationBuilder
+            .Properties<string>()
+            .HaveMaxLength(255);
+    }
+
+    private static void ConfigureStory(ModelBuilder modelBuilder)
+    {
         modelBuilder.Entity<Story>()
             .HasMany(story => story.StoryActs)
-            .WithOne()
+            .WithOne(act => act.Story)
+            .HasForeignKey(act => act.StoryId)
             .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<Story>()
@@ -32,16 +62,17 @@ public class StoryDbContext : DbContext
             .Property(story => story.Description)
             .IsRequired(false);
         
-        var jsonOptions = new JsonSerializerOptions
-        {
-            WriteIndented = false,
-            IncludeFields = true
-        };
-
         modelBuilder.Entity<Story>()
             .HasMany(story => story.StoryActs)
             .WithOne();
+        
+        modelBuilder.Entity<Story>()
+            .Property(story => story.Description)
+            .HasMaxLength(2000);
+    }
 
+    private static void ConfigureStoryAct(ModelBuilder modelBuilder)
+    {
         modelBuilder.Entity<StoryAct>()
             .OwnsMany(storyAct => storyAct.Choices, choice =>
             {
@@ -50,36 +81,14 @@ public class StoryDbContext : DbContext
                 choice.Property(c => c.Statements)
                     .HasColumnType("text")
                     .HasConversion(
-                        v => JsonSerializer.Serialize(v, jsonOptions),
-                        v => JsonSerializer.Deserialize<ICollection<Statement>>(v, jsonOptions)
+                        v => JsonSerializer.Serialize(v, JsonOptions),
+                        v => JsonSerializer.Deserialize<ICollection<Statement>>(v, JsonOptions)
                              ?? Array.Empty<Statement>()
                     );
             });
-        
-        modelBuilder.Entity<GameState>()
-            .Property(gs => gs.Environment)
-            .HasColumnType("text")
-            .HasConversion(
-                v => JsonSerializer.Serialize(v, jsonOptions),
-                v => JsonSerializer.Deserialize<Dictionary<string, bool>>(v, jsonOptions)
-                     ?? new Dictionary<string, bool>()
-                );
-
-        modelBuilder.Entity<Story>()
-            .Property(story => story.Description)
-            .HasMaxLength(2000);
 
         modelBuilder.Entity<StoryAct>()
             .Property(storyAct => storyAct.Description)
             .HasMaxLength(2000);
-    }
-
-    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
-    {
-        base.ConfigureConventions(configurationBuilder);
-
-        configurationBuilder
-            .Properties<string>()
-            .HaveMaxLength(255);
     }
 }
