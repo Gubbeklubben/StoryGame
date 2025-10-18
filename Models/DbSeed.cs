@@ -141,37 +141,14 @@ public class DbSeed
         };
 
         // Create the story and add all the acts to it.
-        var story = new Story("The Eye of the Serpent")
+        var story = new Story
         {
+            Title = "The Eye of the Serpent",
             Description = "A young hero is called to find the legendary Eye of the Serpent gem and save the village. A classic adventure of choice and consequence.",
             StoryActs = { prologue, braveResolve, cunningResolve, returnToVillage, preparedAtMarket, purchasedRope, crossroads, forestPath, mountainRoute, oldCabin, chestReward, journalInsight, hiddenCave, caveMarkings, tooDark, ruinsEntrance, decipheredSymbols, failedDecipher, innerSanctum, foundRelic, relicRestored, lostForever, heavyPrice, fellFromMountain, poisoned, bandits, drowned, cursedChest, crushedInCave, entombed }
         };
 
-<<<<<<< HEAD
-=======
-        var act4 = new StoryAct("Hero Ending!")
-        {
-            Description =
-                "You bravery is impressive, but counts for nothing in the end."
-        };
-
-        var act5 = new StoryAct("Loser Ending!")
-        {
-            Description = "You fucking coward!"
-        };
-
-        // Create the story
-        var story = new Story()
-        {
-            Title = "The Brave Hero",
-            Description = "A story about bravery, choices, and consequences.",
-        };
-        story.StoryActs.Add(rootAct);
-        story.StoryActs.Add(act2);
-        story.StoryActs.Add(act3);
-        story.StoryActs.Add(act4);
-        story.StoryActs.Add(act5);
->>>>>>> origin/main
+        
         context.Stories.Add(story);
         context.SaveChanges(); // Save to generate IDs for all acts and the story.
 
