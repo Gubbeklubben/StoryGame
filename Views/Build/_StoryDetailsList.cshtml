@@ -1,59 +1,45 @@
 @model StoryDetailsListViewModel
 
-
-<div class="mt-3">
-    <a class="text-decoration-none fs-4 fw-bold"
+<div class="mb-2">
+    <a class="text-decoration-none fs-5"
         asp-controller="Build"
         asp-action="EditStory"
         asp-route-storyId="@Model.StoryId"
     >
-        Story settings
+        <i class="bi bi-gear me-2" style="vertical-align: text-bottom;"></i>Story Settings
     </a>
 </div>
-<div class="mt-3">
-    <a class="collapse-toggle text-decoration-none fs-4 fw-bold"
+<div class="mb-2">
+    <a class="collapse-toggle text-decoration-none fs-5"
         data-bs-toggle="collapse"
         href="#story-acts-list"
         role="button"
         aria-expanded="true"
         aria-controls="story-acts-list"
     >
-        <i class="bi bi-chevron-right me-2 arrow"></i>
-        Story acts
+        <span class="collapse-arrow me-2">&#9660;</span>Story Acts
     </a>
-    <ul class="list-group collapse show" id="story-acts-list">
-    @foreach (var entry in Model.StoryActs)
-    {
-        <li class="list-group-item p-0">
-            @* TODO: Not sure yet how the route should look? 
-                EditStory should maybe take both a story ID and an act ID? *@
-            <a asp-controller="Build"
-               asp-action="EditStoryAct"
-               asp-route-storyId="@Model.StoryId"
-               asp-route-storyActId="@entry.StoryActId"
-                class="d-block px-3 py-2 text-decoration-none text-dark list-group-item-action">
-                @entry.Title
-            </a>
-        </li>
-    }
-    </ul>
+    <div id="story-acts-list" class="collapse show">
+        <ul class="mt-2 list-group">
+            @foreach (var entry in Model.StoryActs)
+            {
+                <li class="list-group-item p-0 @(entry.StoryActId == Model.ActiveStoryActId ? "active" : "")">
+                    <a asp-controller="Build"
+                        asp-action="EditStoryAct"
+                        asp-route-storyId="@Model.StoryId"
+                        asp-route-storyActId="@entry.StoryActId"
+                        class="d-block px-3 py-2 text-decoration-none text-dark list-group-item-action"
+                    >
+                        @entry.Title
+                    </a>
+                </li>
+            }
+        </ul>
+        <form asp-action="AddStoryAct" method="post">
+            <input type="hidden" asp-for="StoryId" value="@Model.StoryId" />
+            <button type="submit" class="my-2 btn btn-primary">
+                + New Act
+            </button>
+        </form>
+    </div>
 </div>
-@* TODO: Implement variables list
-<div class="mt-3">
-    <a class="collapse-toggle text-decoration-none fs-4 fw-bold"
-        data-bs-toggle="collapse"
-        href="#variables-list"
-        role="button"
-        aria-expanded="false"
-        aria-controls="variables-list"
-    >
-        <i class="bi bi-chevron-right me-2 arrow"></i>
-        Variables
-    </a>
-    <ul class="list-group collapse show" id="variables-list">
-        <li class="list-group-item">
-            TODO: Where do we get this from?
-        </li>
-    </ul>
-</div>
-*@

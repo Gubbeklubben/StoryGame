@@ -5,10 +5,11 @@
 }
 
 @section Sidebar {
-    <partial name="_StoryDetailsList" model="@new StoryDetailsListViewModel(Model.StoryId, Model.StoryActs)" />
+    <partial name="_StoryDetailsList"
+        model="@new StoryDetailsListViewModel(Model.StoryId, Model.StoryActs)" />
 }
 
-<h1>Edit Story</h1>
+<h1 class="h3">Edit Story</h1>
 
 <form asp-action="UpdateStory" method="post">
     <input type="hidden" asp-for="StoryId" value="@Model.StoryId" />
@@ -22,15 +23,12 @@
         <textarea asp-for="Description" class="form-control"></textarea>
         <span asp-validation-for="Description" class="text-danger"></span>
     </div>
-    <button type="submit" class="btn btn-primary">Save Story</button>
+    <button type="submit" class="btn btn-primary my-2">Save Changes</button>
 </form>
 
-<form asp-action="AddStoryAct" method="post">
-    <input type="hidden" asp-for="StoryId" value="@Model.StoryId" />
-    <button type="submit" class="btn btn-primary">New Act</button>
-</form>
-
+@* TODO
 <form asp-action="PublishStory" method="post">
     <input type="hidden" asp-for="StoryId" value="@Model.StoryId" />
     <button type="submit" class="btn btn-primary">TODO: Publish Story</button>
 </form>
+*@

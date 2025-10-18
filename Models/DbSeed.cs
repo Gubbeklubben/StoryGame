@@ -18,125 +18,155 @@ public class DbSeed
         // --- STORY: The Eye of the Serpent ---
 
         // Create all StoryAct instances first to get their IDs later.
-        var prologue = new StoryAct("Prologue: A Call to Adventure")
+        var prologue = new StoryAct
         {
+            Title = "Prologue: A Call to Adventure",
             Description = "An elder in your village shows you a withered map, speaking of the Eye of the Serpent, a gem that can break the creeping curse destroying your lands. The journey is perilous. Do you accept?",
             IsRoot = true
         };
-        var braveResolve = new StoryAct("Resolved: Courage")
+        var braveResolve = new StoryAct
         {
+            Title = "Resolved: Courage",
             Description = "You steel yourself. The elder's words settle into your bones — you feel a clarity of purpose and a quiet courage."
         };
-        var cunningResolve = new StoryAct("Resolved: Cunning")
+        var cunningResolve = new StoryAct
         {
+            Title = "Resolved: Cunning",
             Description = "You take a moment to plan. Small practical preparations and careful thought sharpen your edge for the road ahead."
         };
-        var returnToVillage = new StoryAct("Return: The Village")
+        var returnToVillage = new StoryAct
         {
+            Title = "Return: The Village",
             Description = "You find yourself back in the village square. Smoke from hearths rises and villagers go about their business. There may be supplies to gather before you set out again."
         };
-        var preparedAtMarket = new StoryAct("Prepared: Market")
+        var preparedAtMarket = new StoryAct
         {
+            Title = "Prepared: Market",
             Description = "The market smells of spices and wet wool. You gather sturdy provisions and listen to a cobbler's gossip — small comforts that steady you for the road ahead."
         };
-        var purchasedRope = new StoryAct("Purchased: Rope")
+        var purchasedRope = new StoryAct
         {
+            Title = "Purchased: Rope",
             Description = "The trader wraps a stout coil of rope in oilcloth, offering a curt smile. The rope feels dependable — one less thing to fear on high ledges."
         };
-        var crossroads = new StoryAct("Crossroads")
+        var crossroads = new StoryAct
         {
+            Title = "Crossroads",
             Description = "You leave the village behind. The path splits. To the left lie the dark Whispering Woods. To the right, the treacherous Giant's Pass."
         };
-        var forestPath = new StoryAct("Forest Path")
+        var forestPath = new StoryAct
         {
+            Title = "Forest Path",
             Description = "The woods are unnervingly quiet. Moss hangs like old beards from ancient trees. Ahead, through the gloom, you spot a dilapidated cabin."
         };
-        var mountainRoute = new StoryAct("Mountain Route")
+        var mountainRoute = new StoryAct
         {
+            Title = "Mountain Route",
             Description = "The air thins as you ascend the rocky pass. A sheer cliff face blocks your path. The climb looks dangerous."
         };
-        var oldCabin = new StoryAct("Old Cabin")
+        var oldCabin = new StoryAct
         {
+            Title = "Old Cabin",
             Description = "Inside the abandoned cabin, dust motes dance in a single moonbeam. There is a rotting wooden chest in the corner and a tattered journal on a rickety table. You feel a faint unease around the chest, a faint wind seems to carry the whisper of old warnings."
         };
-        var chestReward = new StoryAct("Found: Torch")
+        var chestReward = new StoryAct
         {
+            Title = "Found: Torch",
             Description = "You pry open the chest and find a battered torch wrapped in oilcloth. When you strike a spark the dark recoils; glyphs and scratches reveal themselves on the stone."
         };
-        var journalInsight = new StoryAct("Journal: Insight")
+        var journalInsight = new StoryAct
         {
+            Title = "Journal: Insight",
             Description = "Between brittle pages you find a warning circled in ink: a phrase about carved markings and how they reveal the order of the runes. The journal hints at a ritual pattern."
         };
-        var hiddenCave = new StoryAct("Hidden Cave")
+        var hiddenCave = new StoryAct
         {
+            Title = "Hidden Cave",
             Description = "The cave is dark and damp. You hear the steady dripping of water and a faint, otherworldly hum from deep within. The darkness is absolute."
         };
-        var caveMarkings = new StoryAct("Found: Markings")
+        var caveMarkings = new StoryAct
         {
+            Title = "Found: Markings",
             Description = "By torchlight you trace a sequence of carved glyphs. The pattern echoes the journal's marginalia; you can now see how the runes might be read."
         };
-        var tooDark = new StoryAct("Too dark to read")
+        var tooDark = new StoryAct
         {
+            Title = "Too Dark to Read",
             Description = "It is too dark to make out any markings. A torch would help — the stone swallows your gaze and the shapes dissolve into shadow."
         };
-        var ruinsEntrance = new StoryAct("The Sunken Ruins")
+        var ruinsEntrance = new StoryAct
         {
+            Title = "The Sunken Ruins",
             Description = "You've arrived at some ancient ruins, half-swallowed by a murky swamp. A massive stone door, covered in faded, swirling symbols, blocks the entrance. The wind carries a faint, mournful whisper."
         };
-        var decipheredSymbols = new StoryAct("Deciphered: Runes")
+        var decipheredSymbols = new StoryAct
         {
+            Title = "Deciphered: Runes",
             Description = "The markings fall into place and you map them onto the weathered runes. The stone quivers and a hidden latch grinds open, admitting you deeper."
         };
-        var failedDecipher = new StoryAct("Deciphering: Incomplete")
+        var failedDecipher = new StoryAct
         {
+            Title = "Deciphering: Incomplete",
             Description = "You study the runes but the meaning slips away, the patterns remain a mystery. Perhaps another location holds the missing key."
         };
-        var innerSanctum = new StoryAct("Inner Sanctum")
+        var innerSanctum = new StoryAct
         {
+            Title = "Inner Sanctum",
             Description = "Inside the main chamber, a pedestal holds the Eye of the Serpent. The gem, glowing with a soft shimmer. As you approach, the air grows cold and you hear the grinding of stone from all around you."
         };
-        var foundRelic = new StoryAct("Acquired: Eye of the Serpent")
+        var foundRelic = new StoryAct
         {
+            Title = "Acquired: Eye of the Serpent",
             Description = "Your hands close around the Eye of the Serpent. Warmth floods you and the chamber hums as the gem accepts your touch. You have it at last."
         };
-        var relicRestored = new StoryAct("Ending: Relic Restored")
+        var relicRestored = new StoryAct
         {
+            Title = "Ending: Relic Restored",
             Description = "You return a hero, the Eye of the Serpent pulsing with life. The curse recedes, and your village celebrates your name for generations to come."
         };
-        var lostForever = new StoryAct("Ending: Lost Forever")
+        var lostForever = new StoryAct
         {
+            Title = "Ending: Lost Forever",
             Description = "The ruins claim you as their own. Your name is forgotten, and the creeping curse consumes your village. The Eye of the Serpent remains hidden, waiting for a true hero."
         };
-        var heavyPrice = new StoryAct("Ending: A Heavy Price")
+        var heavyPrice = new StoryAct
         {
+            Title = "Ending: A Heavy Price",
             Description = "You manage to retrieve the Eye of the Serpent, but the ruins exact a terrible toll. You save the village, but return a shadow of your former self, forever haunted by the darkness you faced."
         };
-        var fellFromMountain = new StoryAct("Ending: Fell From Mountain")
+        var fellFromMountain = new StoryAct
         {
+            Title = "Ending: Fell From Mountain",
             Description = "You attempt to climb without proper equipment, lose your footing, and fall into the abyss. Your journey ends here."
         };
-        var poisoned = new StoryAct("Ending: Poisoned")
+        var poisoned = new StoryAct
         {
+            Title = "Ending: Poisoned",
             Description = "You drink the cave water and feel a burning chill as poison spreads through your body. Your vision blurs and your journey ends in writhing agony."
         };
-        var bandits = new StoryAct("Ending: Killed by Bandits")
+        var bandits = new StoryAct
         {
+            Title = "Ending: Killed by Bandits",
             Description = "Highwaymen spring from the shadows and quickly overwhelm you. Your journey ends before it truly began."
         };
-        var drowned = new StoryAct("Ending: Drowned in Swamp")
+        var drowned = new StoryAct
         {
+            Title = "Ending: Drowned in Swamp",
             Description = "The swamp pulls you under as you wade through. You cannot escape the cold grasp of the murky water."
         };
-        var cursedChest = new StoryAct("Ending: Cursed by Chest")
+        var cursedChest = new StoryAct
         {
+            Title = "Ending: Cursed by Chest",
             Description = "The object inside the chest is cursed. Dark energy engulfs you and you perish as the curse consumes your name and soul."
         };
-        var crushedInCave = new StoryAct("Ending: Crushed in Cave")
+        var crushedInCave = new StoryAct
         {
+            Title = "Ending: Crushed in Cave",
             Description = "The cave groans and the roof collapses. You are buried beneath the rubble, your journey ending in darkness."
         };
-        var entombed = new StoryAct("Ending: Entombed in Cave")
+        var entombed = new StoryAct
         {
+            Title = "Ending: Entombed in Cave",
             Description = "A hidden mechanism seals the chamber and you are trapped forever within."
         };
 

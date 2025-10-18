@@ -83,6 +83,6 @@ public class GameController(
 
     private RedirectToActionResult RedirectToHome()
     {
-        return  RedirectToAction(nameof(Index), controllerName: "Home");
+        return RedirectToAction(nameof(Index), controllerName: "Home");
     }
 }
