@@ -9,7 +9,7 @@ function initSite() {
 			}
 			btn.classList.add('pulse');
 			btn.disabled = true;
-			try { if (typeof showLoader === 'function') showLoader(); } catch (e) {}
+			try { if (typeof showLoader === 'function') showLoader(); } catch (e) { }
 			setTimeout(() => btn.classList.remove('pulse'), 700);
 		});
 	});
@@ -144,7 +144,7 @@ function initSite() {
 				const u = new URL(el.href, window.location.href);
 				if (u.origin !== window.location.origin) return;
 			} catch (err) { return; }
-			try { showLoader(); } catch (err) {}
+			try { showLoader(); } catch (err) { }
 		} catch (err) { /* ignore */ }
 	}, true);
 
@@ -153,7 +153,7 @@ function initSite() {
 			const frm = e.target;
 			if (!(frm && frm.tagName === 'FORM')) return;
 			if (frm.classList.contains('no-loader') || frm.dataset.noLoader !== undefined) return;
-			try { showLoader(); } catch (err) {}
+			try { showLoader(); } catch (err) { }
 		} catch (err) { /* ignore */ }
 	}, true);
 
@@ -169,7 +169,7 @@ function initSite() {
 }
 
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initSite);
+	document.addEventListener('DOMContentLoaded', initSite);
 } else {
-    initSite();
+	initSite();
 }

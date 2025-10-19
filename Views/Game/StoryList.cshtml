@@ -2,8 +2,8 @@
 
 @await Html.PartialAsync("~/Views/Home/Index.cshtml")
 
-<div class="container home-container" id="active-content-anchor">
-    <h2 class="my-3 text-center">Available Stories</h2>
+<div class="container home-container rounded-3" id="active-content-anchor">
+    <h2 class="py-4 text-center text-outline">Available Stories</h2>
 
     <div class="row story-list" id="story-list">
         @foreach (var story in Model)
@@ -16,7 +16,7 @@
                         <div class="mt-auto d-flex gap-2 justify-content-center">
                             <form asp-controller="Game" asp-action="StartGame" method="post">
                                 <input type="hidden" name="storyId" value="@story.StoryId" />
-                                <button type="submit" class="btn btn-sm btn-primary">Play</button>
+                                <button type="submit" class="btn btn-sm btn-warning">Play</button>
                             </form>
                         </div>
                     </div>

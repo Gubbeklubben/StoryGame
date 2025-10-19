@@ -4,10 +4,10 @@
     ViewData["Title"] = "Home";
 }
 
-<div class="container home-chooser">
-    <div class="row g-4 justify-content-center mt-5">
+<div class="container home-chooser mb-4">
+    <div class="row g-4 justify-content-center mt-4">
         <div class="col-12 col-md-6">
-            <a href="/Build" class="card chooser-card d-block" style="background-image: url('/img/bg-build.webp');">
+            <a asp-controller="Build" asp-action="Index" class="card chooser-card chooser-card-build d-block">
                 <div class="card-body d-flex flex-column justify-content-center align-items-center p-3">
                     <h2 class="mb-2" id="build-button">Build</h2>
                     <p class="mb-0" id="build-description">Create and edit stories</p>
@@ -16,7 +16,7 @@
         </div>
 
         <div class="col-12 col-md-6">
-            <a href="/Game/StoryList" class="card chooser-card d-block" style="background-image: url('/img/bg-play.webp');">
+            <a asp-controller="Game" asp-action="StoryList" class="card chooser-card chooser-card-play d-block">
                 <div class="card-body d-flex flex-column justify-content-center align-items-center p-3">
                     <h2 class="mb-2" id="play-button">Play</h2>
                     <p class="mb-0" id="play-description">Start a story and play</p>
