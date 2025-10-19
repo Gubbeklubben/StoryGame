@@ -1,12 +1,7 @@
-using StoryGameMVC.ViewModels.Statement;
-
 namespace StoryGameMVC.ViewModels;
 
-public class ChoiceViewModel (
-    string text,
-    List<StatementViewModelBase> statements
-)
+public record ChoiceViewModel
 {
-    public string Text = text;
-    public List<StatementViewModelBase> Statements = statements;
+    public required string Text { get; init; }
+    public required List<StatementViewModel> Statements { get; init; }
 }

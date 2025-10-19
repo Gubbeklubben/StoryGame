@@ -3,7 +3,6 @@ using StoryGameMVC.DAL;
 using StoryGameMVC.Models;
 using StoryGameMVC.Services;
 using StoryGameMVC.ViewModels;
-using StoryGameMVC.ViewModels.Statement;
 
 namespace StoryGameMVC.Controllers;
 
@@ -108,63 +107,74 @@ public class BuildController(
         if (storyAct == null)
             return BadRequest();
 
-        var viewModel = new EditStoryActViewModel(
-            story.StoryId,
-            storyAct.StoryActId,
-            storyAct.Title,
-            storyAct.Description,
-            story.StoryActs.Select(sa => (sa.StoryActId, sa.Title)),
-            [.. storyAct.Choices.Select(c => new ChoiceViewModel(
-                c.Text,
-                [.. c.Statements.Select(s => ConvertStatementToViewModel(s, story))]
-            ))]
-        );
+        var viewModel = new EditStoryActViewModel
+        {
+            StoryId = story.StoryId,
+            StoryActId = storyAct.StoryActId,
+            Title = storyAct.Title,
+            Description = storyAct.Description,
+            StoryActs = story.StoryActs.Select(sa => (sa.StoryActId, sa.Title)),
+            Choices = [.. storyAct.Choices.Select(c => new ChoiceViewModel {
+                Text = c.Text,
+                Statements = [.. c.Statements.Select(s => ConvertStatementToViewModel(s, story))]
+            })]
+        };
         return View(viewModel);
     }
 
-    // Helper method to build the appropriate StatementViewModelBase implementation from a Statement
-    private static StatementViewModelBase ConvertStatementToViewModel(Statement statement, Story story)
+    // Helper method to convert a Statement to a StatementViewModel
+    private static StatementViewModel ConvertStatementToViewModel(Statement statement, Story story)
     {
         return statement switch
         {
-            Statement.AssignVariable assignVar => new AssignVariableViewModel(
-                assignVar.Name,
-                assignVar.Value switch
+            Statement.AssignVariable assignVariable => new StatementViewModel
+            {
+                Type = "AssignVariable",
+                VariableName = assignVariable.Name,
+                VariableValue = assignVariable.Value switch
                 {
-                    Expression.Literal literal => literal.Value.ToString(),
+                    Expression.Literal literal => literal.Value,
                     _ => throw new NotImplementedException("Only literals are supported for the right-hand side of assignments.")
                 }
-            ),
+            },
 
-            Statement.GotoStoryAct gotoAct => new GotoStoryActViewModel(
-                gotoAct.StoryActId,
-                story.StoryActs.Select(sa => (sa.StoryActId, sa.Title))
-            ),
+            Statement.GotoStoryAct gotoAct => new StatementViewModel
+            {
+                Type = "GotoStoryAct",
+                TargetStoryActId = gotoAct.StoryActId,
+                StoryActs = story.StoryActs.Select(sa => (sa.StoryActId, sa.Title))
+            },
 
-            Statement.IfElse ifElse => new IfElseViewModel
-            (
-                ifElse.Condition switch
+            Statement.IfElse ifElse => new StatementViewModel
+            {
+                Type = "IfElse",
+                ConditionVariable = ifElse.Condition switch
                 {
                     Expression.Variable varExpr => varExpr.Name,
                     _ => throw new NotImplementedException("Only variables are supported for if/else conditions.")
                 },
-                [.. ifElse.IfBranch.Select(s => ConvertStatementToViewModel(s, story))],
-                [.. ifElse.ElseBranch.Select(s => ConvertStatementToViewModel(s, story))]
-            ),
+                IfBranch = [.. ifElse.IfBranch.Select(s => ConvertStatementToViewModel(s, story))],
+                ElseBranch = [.. ifElse.ElseBranch.Select(s => ConvertStatementToViewModel(s, story))]
+            },
 
-            _ => throw new NotImplementedException($"Statement type {statement.GetType().Name} not implemented in view model."),
+            _ => throw new NotImplementedException($"Statement type {statement.GetType().Name} not implemented in model conversion."),
         };
     }
 
     [HttpPost]
-    public async Task<IActionResult> UpdateStoryAct(int storyActId, string title, string description)
+    public async Task<IActionResult> UpdateStoryAct(EditStoryActViewModel model)
     {
+        var storyActId = model.StoryActId;
+
         var storyAct = await repository.FindStoryActWithStoryAsync(storyActId);
         if (storyAct == null)
             return BadRequest();
 
-        storyAct.Title = title;
-        storyAct.Description = description;
+        storyAct.Title = model.Title;
+        storyAct.Description = model.Description;
+        storyAct.Choices = [.. model.Choices.Select(cvm => new Choice(cvm.Text) {
+            Statements = [.. cvm.Statements.Select(ConvertViewModelToStatement)]
+        })];
 
         await repository.UpdateStoryActAsync(storyAct);
         return RedirectToAction(nameof(EditStoryAct), new
@@ -172,6 +182,30 @@ public class BuildController(
             storyId = storyAct.StoryId,
             storyActId = storyAct.StoryActId
         });
+    }
+
+    // Helper method to build the correct Statement type from a given StatementViewModel
+    private static Statement ConvertViewModelToStatement(StatementViewModel svm)
+    {
+        return svm.Type switch
+        {
+            "AssignVariable" => new Statement.AssignVariable(
+                svm.VariableName,
+                svm.VariableValue
+            ),
+
+            "GotoStoryAct" => new Statement.GotoStoryAct(
+                svm.TargetStoryActId
+            ),
+
+            "IfElse" => new Statement.IfElse(
+                new Expression.Variable(svm.ConditionVariable),
+                [.. svm.IfBranch.Select(ConvertViewModelToStatement)],
+                [.. svm.ElseBranch.Select(ConvertViewModelToStatement)]
+            ),
+
+            _ => throw new NotImplementedException($"Statement view model type {svm.Type} not implemented in model conversion."),
+        };
     }
 
     // Upload image action

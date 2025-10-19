@@ -1,10 +1,13 @@
-@using StoryGameMVC.ViewModels.Statement
-@model AssignVariableViewModel
+@using StoryGameMVC.ViewModels
+@model StatementViewModel
 
 <div class="col-auto">
     <input asp-for="VariableName" class="form-control" />
 </div>
 <div class="col-auto pt-2">=</div>
 <div class="col-auto">
-    <input asp-for="VariableValue" class="form-control" />
+    <select asp-for="VariableValue" class="form-select w-auto">
+        <option value="true">True</option>
+        <option value="false">False</option>
+    </select>
 </div>

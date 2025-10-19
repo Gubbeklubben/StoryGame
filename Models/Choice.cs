@@ -6,5 +6,5 @@ public class Choice(string text)
 {
     [Required]
     public string Text { get; set; } = text;
-    public ICollection<Statement> Statements { get; private set; } = [];
+    public ICollection<Statement> Statements { get; set; } = [];
 }

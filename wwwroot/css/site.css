@@ -450,6 +450,7 @@ body.theme-retro [class*="pixel-"] {
 }
 
 /* Styles for rotating the arrow icon in the collapsible sections */
+/* TODO: Is it possible/cleaner to do this with ::before? */
 .collapse-toggle .collapse-arrow {
     transition: transform 0.2s;
     display: inline-block;
