@@ -14,8 +14,10 @@
     <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
 </head>
 <body class="theme-retro">
+    <!-- Skip link for keyboard users -->
+    <a href="#active-content-anchor" class="skip-link" style="position:absolute;left:-999px;top:auto;padding:8px;background:#fff;color:#000;z-index:100;">Skip to content</a>
     <header>
-        <nav class="navbar navbar-expand-md navbar-dark header-retro shadow-sm">
+        <nav class="navbar navbar-expand-md navbar-dark header-retro shadow-sm" role="navigation">
             <div class="container-fluid">
                 <a class="navbar-brand d-flex align-items-center" asp-area="" asp-controller="Home" asp-action="Index">
                     <img src="~/img/pixel-avatar.svg" alt="logo" width="32" height="32" class="me-2 rounded" />
@@ -29,7 +31,8 @@
                 <div class="collapse navbar-collapse" id="mainNavbar">
                     <ul class="navbar-nav me-auto mb-2 mb-md-0">
                         <li class="nav-item">
-                            <a class="nav-link text-light" asp-area="" asp-controller="Home" asp-action="Index">&#9654; Home</a>
+                            @{ var isHome = string.Equals((ViewContext.RouteData.Values["controller"] ?? "").ToString(), "Home", StringComparison.OrdinalIgnoreCase) && string.Equals((ViewContext.RouteData.Values["action"] ?? "").ToString(), "Index", StringComparison.OrdinalIgnoreCase); }
+                            <a class="nav-link text-light" asp-area="" asp-controller="Home" asp-action="Index" aria-current="@(isHome ? "page" : null)">&#9654; Home</a>
                         </li>
                     </ul>
                 </div>

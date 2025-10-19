@@ -99,14 +99,14 @@ button:focus {
    Main Components
    ========================================================================== */
 
-/* Story Card (the main game view) */
+/* Story Card (current act) */
 .story-card {
     display: flex;
     flex-direction: column;
     border-radius: var(--border-radius-main);
     overflow: hidden;
     background: linear-gradient(180deg, hsla(var(--hsl-shadow), 0.9), hsla(var(--hsl-shadow), 0.95));
-    border: 1px solid hsla(var(--hsl-accent-purple), 0.08);
+    border: 2px dotted hsla(var(--hsl-accent-purple), 0.08);
     box-shadow: var(--box-shadow-card);
     background-size: cover;
     background-position: center;
@@ -224,17 +224,19 @@ button:focus {
 }
 
 .chooser-card {
-    min-height: 180px;
-    aspect-ratio: 16/9;
+    min-height: 200px;
+    aspect-ratio: 16/10;
     background-size: cover !important;
     background-position: center !important;
     image-rendering: pixelated;
     image-rendering: crisp-edges;
+    border: 3px dotted hsla(var(--hsl-accent-purple), 0.08);
+    border-radius: 12px;
 }
 
 .chooser-card .card-body {
     height: 100%;
-    background: linear-gradient(180deg, hsla(var(--hsl-black), 0.2), hsla(var(--hsl-black), 0.4));
+    /* background: linear-gradient(180deg, hsla(var(--hsl-black), 0.2), hsla(var(--hsl-black), 0.4)); */
 }
 
 .chooser-card-build {
@@ -283,9 +285,12 @@ button:focus {
 }
 
 @keyframes pulse {
-    0%, 100% {
+
+    0%,
+    100% {
         box-shadow: 0 0 0 0 hsla(var(--hsl-pulse-blue), 0.4);
     }
+
     70% {
         box-shadow: 0 0 0 12px hsla(var(--hsl-pulse-blue), 0);
     }
@@ -297,10 +302,13 @@ button:focus {
 }
 
 @keyframes story-ending-pulse {
-    0%, 100% {
+
+    0%,
+    100% {
         opacity: 0.7;
         text-shadow: var(--text-outline-shadow), var(--text-glow-subtle);
     }
+
     50% {
         opacity: 1;
         text-shadow: var(--text-outline-shadow), var(--text-glow-strong);
@@ -309,6 +317,7 @@ button:focus {
 
 /* Hover/Focus states for pointer devices */
 @media (hover: hover) {
+
     .choice-btn:hover,
     .choice-btn:focus {
         transform: translateY(-3px);
@@ -355,13 +364,17 @@ button:focus {
 
 /* Full-screen story card experience on small screens (< 480px) */
 @media (max-width: 480px) {
-    body { margin-bottom: 0; }
+    body {
+        margin-bottom: 0;
+    }
+
     .story-card {
         height: calc(100vh - var(--nav-height));
         max-height: calc(100vh - var(--nav-height));
         min-height: auto;
         aspect-ratio: auto;
     }
+
     .story-card .card-body {
         max-height: calc(100vh - var(--nav-height) - 110px);
         overflow-y: auto;
@@ -373,7 +386,7 @@ button:focus {
         height: 100vh;
         overflow: hidden;
     }
-    
+
     body.story-card-active .story-card,
     body:has(.story-card) .story-card {
         position: fixed;
@@ -401,7 +414,7 @@ button:focus {
 }
 
 body.theme-retro {
-    background: linear-gradient(180deg, #071126 0%, #150d08 50%, #071126 100%);
+    background: linear-gradient(180deg, #153374 0%, #150d08 50%, #071126 100%);
     color: var(--ui-text);
     font-family: 'Press Start 2P', 'Courier New', monospace;
     text-shadow: 0 1px 0 hsla(var(--hsl-black), 0.45);
@@ -412,7 +425,7 @@ body.theme-retro::before {
     position: fixed;
     inset: 0;
     background-image: linear-gradient(hsla(0, 0%, 100%, 0.02) 1px, transparent 1px),
-                      linear-gradient(90deg, hsla(0, 0%, 100%, 0.02) 1px, transparent 1px);
+        linear-gradient(90deg, hsla(0, 0%, 100%, 0.02) 1px, transparent 1px);
     background-size: 8px 8px;
     pointer-events: none;
     mix-blend-mode: overlay;
@@ -420,8 +433,8 @@ body.theme-retro::before {
 }
 
 .header-retro {
-    background: linear-gradient(90deg, #4b2e11, #4a2c17, #6b4423);
-    border-bottom: 1px solid hsl(68, 8%, 42%);
+    background: linear-gradient(180deg, #153374 0%, #150d08 50%, #071126 100%);
+    border-bottom: 2px dotted var(--link-color);
 }
 
 body.theme-retro .choice-btn .choice-text::before {
@@ -431,7 +444,7 @@ body.theme-retro .choice-btn .choice-text::before {
     height: 18px;
     margin-right: 8px;
     vertical-align: middle;
-    background: url('/img/pixel-map.svg') center/contain no-repeat;
+    background: url('/img/pixel-map.svg') center/contain no-repeat !important;
 }
 
 body.theme-retro .choice-btn :is(.choice-text, .choice-key) {
@@ -455,9 +468,11 @@ body.theme-retro [class*="pixel-"] {
     transition: transform 0.2s;
     display: inline-block;
 }
+
 .collapse-toggle[aria-expanded="false"] .collapse-arrow {
     transform: rotate(-90deg);
 }
+
 .collapse-toggle[aria-expanded="true"] .collapse-arrow {
     transform: rotate(0deg);
 }
