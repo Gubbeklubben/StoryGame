@@ -1,12 +1,12 @@
 @using StoryGameMVC.ViewModels
 @model StatementViewModel
 
-@* Force new row in Bootstrap grid *@
-</div><div class="row">
+@* End current row in Bootstrap grid to force remaining components to the next row *@
+<div class="col"></div>
 
 @* Use grid to set up a column of labels If/Then/Else, and another column containing actual form components.
     The grid ensures the components are horizontally aligned. Note that StatementList comes wrapped in its own div. *@
-<div class="col-auto d-grid gap-2" style="grid-template-columns: auto 1fr">
+<div class="col-auto d-grid gap-2 mt-2" style="grid-template-columns: auto 1fr">
     <div class="pe-1 pt-2">If</div>
     <div>
         <input asp-for="ConditionVariable" class="form-control w-auto" />
