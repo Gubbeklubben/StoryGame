@@ -1,6 +1,6 @@
 @model Story
 
-<div class="card h-100" role="article" aria-labelledby="story-@Model.StoryId-title">
+<div class="card h-100" role="article" aria-labelledby="story-@Model.StoryId-title" data-story-id="@Model.StoryId">
     <div class="card-body d-flex flex-column text-center">
         <h5 id="story-@Model.StoryId-title">@Model.Title</h5>
         <p id="story-@Model.StoryId-desc" class="text-muted small">@Model.Description</p>

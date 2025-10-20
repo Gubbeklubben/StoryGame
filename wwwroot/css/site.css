@@ -30,10 +30,15 @@
     --text-glow-card: 0 0 10px hsla(var(--hsl-highlight), 0.6);
     --text-glow-subtle: 0 0 8px hsla(var(--hsl-highlight), 0.3);
     --text-glow-strong: 0 0 20px hsla(var(--hsl-highlight), 0.8), 0 0 30px hsla(var(--hsl-highlight), 0.4);
-    --border-radius-main: 14px;
-    --border-radius-small: 6px;
+    --border-radius-main: 8px;
+    --border-radius-small: 3px;
     --box-shadow-hover: 0 10px 30px hsla(var(--hsl-accent-purple), 0.12), 0 0 18px hsla(var(--hsl-accent-cyan), 0.12);
     --box-shadow-card: 0 8px 30px hsla(var(--hsl-shadow), 0.6), 0 0 40px hsla(var(--hsl-accent-purple), 0.03) inset;
+
+    --card-border-style: outset;
+    --card-border-color: hsla(var(--hsl-accent-purple), 0.06);
+    --story-card-border-width: 1px;
+    --chooser-card-border-width: 2px;
 }
 
 html {
@@ -106,7 +111,7 @@ button:focus {
     border-radius: var(--border-radius-main);
     overflow: hidden;
     background: linear-gradient(180deg, hsla(var(--hsl-shadow), 0.9), hsla(var(--hsl-shadow), 0.95));
-    border: 2px dotted hsla(var(--hsl-accent-purple), 0.08);
+    border: var(--story-card-border-width) var(--card-border-style) var(--card-border-color);
     box-shadow: var(--box-shadow-card);
     background-size: cover;
     background-position: center;
@@ -209,6 +214,22 @@ button:focus {
     color: #ff00d0;
 }
 
+/* Invert colors on warning buttons when hovered to give a clear interaction cue */
+.btn-warning {
+    background-color: var(--highlight);
+    color: #111;
+    border-color: rgba(0, 0, 0, 0.12);
+    transition: background-color 180ms ease, color 180ms ease, transform 120ms ease, box-shadow 180ms ease;
+}
+
+.btn-warning:hover,
+.btn-warning:focus {
+    background-color: #111;
+    color: var(--highlight);
+    box-shadow: var(--box-shadow-hover);
+    transform: translateY(-2px);
+}
+
 /* Unified Interactive Cards (Home Chooser, Story List) */
 :is(.chooser-card, .story-list .card) {
     background: hsla(0, 0%, 100%, 0.06);
@@ -230,24 +251,27 @@ button:focus {
     background-position: center !important;
     image-rendering: pixelated;
     image-rendering: crisp-edges;
-    border: 3px dotted hsla(var(--hsl-accent-purple), 0.08);
+    border: var(--chooser-card-border-width) var(--card-border-style) var(--card-border-color);
     border-radius: 12px;
+}
+
+.story-list-card .card {
+    border-radius: var(--border-radius-main);
+    overflow: hidden;
+    height: 100%;
+    box-sizing: border-box;
 }
 
 .chooser-card .card-body {
     height: 100%;
-    /* background: linear-gradient(180deg, hsla(var(--hsl-black), 0.2), hsla(var(--hsl-black), 0.4)); */
 }
 
 .chooser-card-build {
     background-image: url('/img/bg-build.webp') !important;
-    /* background-attachment: local; */
 }
 
 .chooser-card-play {
     background-image: url('/img/bg-play.webp') !important;
-    /* background-attachment: local; */
-
 }
 
 /* Home Page Container */
@@ -256,6 +280,8 @@ button:focus {
     background: url('/img/indexbg.webp') center/cover;
     min-height: calc(100vh - 120px);
     box-shadow: inset 0 0 50px hsla(var(--hsl-shadow), 0.45);
+    border: var(--story-card-border-width) var(--card-border-style) var(--card-border-color);
+    padding: 1rem;
 }
 
 .home-container::before {
@@ -405,63 +431,7 @@ button:focus {
 /* ==========================================================================
    Retro Theme
    ========================================================================== */
-@font-face {
-    font-family: 'Press Start 2P';
-    src: url('../fonts/PressStart2P-Regular.ttf') format('truetype');
-    font-weight: normal;
-    font-style: normal;
-    font-display: swap;
-}
-
-body.theme-retro {
-    background: linear-gradient(180deg, #153374 0%, #150d08 50%, #071126 100%);
-    color: var(--ui-text);
-    font-family: 'Press Start 2P', 'Courier New', monospace;
-    text-shadow: 0 1px 0 hsla(var(--hsl-black), 0.45);
-}
-
-body.theme-retro::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image: linear-gradient(hsla(0, 0%, 100%, 0.02) 1px, transparent 1px),
-        linear-gradient(90deg, hsla(0, 0%, 100%, 0.02) 1px, transparent 1px);
-    background-size: 8px 8px;
-    pointer-events: none;
-    mix-blend-mode: overlay;
-    opacity: 0.7;
-}
-
-.header-retro {
-    background: linear-gradient(180deg, #153374 0%, #150d08 50%, #071126 100%);
-    border-bottom: 2px dotted var(--link-color);
-}
-
-body.theme-retro .choice-btn .choice-text::before {
-    content: '';
-    display: inline-block;
-    width: 18px;
-    height: 18px;
-    margin-right: 8px;
-    vertical-align: middle;
-    background: url('/img/pixel-map.svg') center/contain no-repeat !important;
-}
-
-body.theme-retro .choice-btn :is(.choice-text, .choice-key) {
-    color: var(--muted) !important;
-    text-shadow: 0 1px 0 hsla(var(--hsl-black), 0.6);
-}
-
-body.theme-retro .choice-btn:hover :is(.choice-text, .choice-key),
-body.theme-retro .choice-btn:focus :is(.choice-text, .choice-key) {
-    text-shadow: 0 0 6px hsla(var(--hsl-highlight), 0.9), 0 0 14px hsla(var(--hsl-highlight), 0.28);
-}
-
-body.theme-retro img,
-body.theme-retro [class*="pixel-"] {
-    image-rendering: pixelated;
-    image-rendering: crisp-edges;
-}
+/* Retro theme has been extracted to site.retro.css */
 
 /* Styles for rotating the arrow icon in the collapsible sections */
 .collapse-toggle .collapse-arrow {

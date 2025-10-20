@@ -33,7 +33,8 @@ function initSite() {
 	// Fallback for browsers without :has() support
 	function updateStoryCardActive() {
 		try {
-			const hasStoryCard = document.querySelector('.story-card') !== null;
+			const selector = '.current-act-card, .story-card';
+			const hasStoryCard = document.querySelector(selector) !== null;
 			if (hasStoryCard) document.body.classList.add('story-card-active');
 			else document.body.classList.remove('story-card-active');
 		} catch (e) { /* ignore */ }

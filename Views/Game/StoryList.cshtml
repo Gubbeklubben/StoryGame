@@ -3,15 +3,16 @@
 <div class="container">
     @await Html.PartialAsync("~/Views/Shared/_ChooserCards.cshtml")
 
-    <div class="home-container rounded-3" id="active-content-anchor">
+    <div class="home-container rounded-3 story-list" id="active-content-anchor" role="list">
         <h2 class="py-4 text-center text-outline">Available Stories</h2>
 
-        <div class="row story-list" id="story-list">
+        <div class="row justify-content-center g-3 mt-1 mb-3">
         @foreach (var story in Model)
         {
-            <div class="col-md-6" data-title="@story.Title">
+            <div class="col-md-6 story-list-card" role="listitem" data-title="@story.Title">
                 @await Html.PartialAsync("~/Views/Shared/_StoryCard.cshtml", story)
             </div>
         }
+        </div>
     </div>
 </div>

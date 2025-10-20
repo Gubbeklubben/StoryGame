@@ -1,0 +1,107 @@
+/* Retro theme overrides extracted from site.css */
+@font-face {
+    font-family: 'Press Start 2P';
+    src: url('../fonts/PressStart2P-Regular.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+body.theme-retro {
+    /* Retro theme tokens */
+    --retro-background-color: linear-gradient(180deg, #153374 0%, #150d08 50%, #071126 100%);
+    --retro-border-width: 1px;
+    --retro-border-style: inset;
+    --retro-border-color: #ffd700;
+    --retro-glow-large: 0 0 0 4px rgba(255,215,0,0.08);
+    --retro-glow-small: 0 0 0 2px rgba(255,215,0,0.04);
+    --retro-shadow: 0 4px 10px rgba(255,215,0,0.06);
+
+    /* feed base variables so no JS fallback is necessary */
+    --card-border-style: dotted;
+    --card-border-color: var(--retro-border-color);
+    --story-card-border-width: 5px;
+    --chooser-card-border-width: 8px;
+
+    background: var(--retro-background-color);
+    color: var(--ui-text);
+    font-family: 'Press Start 2P', 'Courier New', monospace;
+    text-shadow: 0 1px 0 hsla(var(--hsl-black), 0.45);
+}
+
+.header-retro {
+    background: var(--retro-background-color);
+    border-bottom: var(--retro-border-width) dotted var(--retro-border-color);
+}
+
+/* Retro-scoped borders and glows */
+body.theme-retro :is(.current-act-card, .story-card),
+body.theme-retro .chooser-card,
+body.theme-retro .home-container,
+body.theme-retro .story-list-card .card {
+    border: var(--retro-border-width) var(--retro-border-style) var(--retro-border-color);
+    box-shadow: var(--retro-glow-large), var(--retro-shadow);
+}
+
+body.theme-retro::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: linear-gradient(hsla(0, 0%, 100%, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, hsla(0, 0%, 100%, 0.02) 1px, transparent 1px);
+    background-size: 8px 8px;
+    pointer-events: none;
+    mix-blend-mode: overlay;
+    opacity: 0.7;
+}
+
+
+body.theme-retro .choice-btn .choice-text::before {
+    content: '';
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    margin-right: 8px;
+    vertical-align: middle;
+    background: url('/img/pixel-map.svg') center/contain no-repeat !important;
+}
+
+body.theme-retro .choice-btn :is(.choice-text, .choice-key) {
+    color: var(--muted) !important;
+    text-shadow: 0 1px 0 hsla(var(--hsl-black), 0.6);
+}
+
+body.theme-retro .choice-btn:hover :is(.choice-text, .choice-key),
+body.theme-retro .choice-btn:focus :is(.choice-text, .choice-key) {
+    text-shadow: 0 0 6px hsla(var(--hsl-highlight), 0.9), 0 0 14px hsla(var(--hsl-highlight), 0.28);
+}
+
+body.theme-retro img,
+body.theme-retro [class*="pixel-"] {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+}
+
+/* Retro: invert warning buttons on hover similarly */
+body.theme-retro .btn-warning {
+    background-color: var(--retro-border-color);
+    color: #111;
+    border-color: rgba(0,0,0,0.12);
+}
+
+body.theme-retro .btn-warning:hover,
+body.theme-retro .btn-warning:focus {
+    background-color: #111;
+    color: var(--retro-border-color);
+    box-shadow: var(--retro-glow-small);
+}
+
+/* Retro overrides for story list cards */
+body.theme-retro .story-list-card .card {
+    background: linear-gradient(180deg, rgba(0,0,0,0.18), rgba(0,0,0,0.08));
+}
+
+body.theme-retro .story-list-card .card :is(h2, h5, p) {
+    color: var(--ui-text) !important;
+    text-shadow: var(--text-outline-shadow);
+}   
