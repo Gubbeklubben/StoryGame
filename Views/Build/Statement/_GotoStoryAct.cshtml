@@ -1,0 +1,14 @@
+@using StoryGameMVC.ViewModels
+@model StatementViewModel
+
+<div class="col-auto">
+    <select asp-for="TargetStoryActId" class="form-select w-auto">
+        <option value="">&nbsp;</option>
+        @foreach (var act in Model.StoryActs!)
+        {
+            <option value="@act.StoryActId" selected="@(act.StoryActId == Model.TargetStoryActId)">
+                @act.Title
+            </option>
+        }
+    </select>
+</div>

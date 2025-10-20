@@ -1,0 +1,8 @@
+@using StoryGameMVC.ViewModels
+@model List<StatementViewModel>
+
+<div class="d-grid gap-2">
+    @for (int i = 0; i < Model.Count(); ++i) {
+        @Html.EditorFor(m => m[i])
+    }
+</div>

@@ -1,16 +1,11 @@
 namespace StoryGameMVC.ViewModels;
 
-public class EditStoryActViewModel(
-    int storyId,
-    int storyActId,
-    string title,
-    string description,
-    IEnumerable<(int StoryActId, string Title)> storyActs
-)
+public record EditStoryActViewModel
 {
-    public readonly int StoryId = storyId;
-    public readonly int StoryActId = storyActId;
-    public readonly string Title = title;
-    public readonly string Description = description;
-    public readonly IEnumerable<(int StoryActId, string Title)> StoryActs = storyActs;
+    public required int StoryId { get; init; }
+    public required int StoryActId { get; init; }
+    public required string Title { get; init; }
+    public required string Description { get; init; }
+    public required IEnumerable<(int StoryActId, string Title)> StoryActs { get; init; }
+    public required List<ChoiceViewModel> Choices { get; init; }
 }
