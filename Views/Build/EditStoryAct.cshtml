@@ -28,17 +28,18 @@
             <span asp-validation-for="Description" class="text-danger"></span>
         </div>
 
-        @for (int i = 0; i < Model.Choices.Count(); i++)
+        @for (var i = 0; i < Model.Choices.Count; i++)
         {
             <div>
-                <label asp-for="Choices[i].Text">Choice @(i+1)</label>
-                <input asp-for="Choices[i].Text" class="form-control" />
+                <input type="hidden" asp-for="Choices[i].ChoiceId"/>
+                <label asp-for="Choices[i].Text">Choice @(i + 1)</label>
+                <input asp-for="Choices[i].Text" class="form-control"/>
                 <span asp-validation-for="Choices[i].Text" class="text-danger"></span>
             </div>
 
             <div class="ms-5"> @* For horizontal indentation of effects list *@
                 Effects
-                @** Note: A partial view cannot be used here, as it is unaware of its parent and does not prefix
+                @* Note: A partial view cannot be used here, as it is unaware of its parent and does not prefix
                     its form fields (with Choices[i].Statements in this case), which renders the resulting form data unusable.
                     This is hard to work around for a recursive form, but using EditorFor all the way down solves the problem. *@
                 @Html.EditorFor(m => m.Choices[i].Statements, templateName: "StatementList")

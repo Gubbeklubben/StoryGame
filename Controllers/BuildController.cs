@@ -115,6 +115,7 @@ public class BuildController(
             Description = storyAct.Description,
             StoryActs = story.StoryActs.Select(sa => (sa.StoryActId, sa.Title)),
             Choices = [.. storyAct.Choices.Select(c => new ChoiceViewModel {
+                ChoiceId = c.ChoiceId,
                 Text = c.Text,
                 Statements = [.. c.Statements.Select(s => ConvertStatementToViewModel(s, story))]
             })]
@@ -172,7 +173,8 @@ public class BuildController(
 
         storyAct.Title = model.Title;
         storyAct.Description = model.Description;
-        storyAct.Choices = [.. model.Choices.Select(cvm => new Choice(cvm.Text) {
+        storyAct.Choices = [.. model.Choices.Select(cvm => new Choice {
+            Text = cvm.Text,
             Statements = [.. cvm.Statements.Select(ConvertViewModelToStatement)]
         })];
 

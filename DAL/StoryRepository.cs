@@ -41,13 +41,16 @@ public class StoryRepository(StoryDbContext context) : IStoryRepository
 
     public async Task<StoryAct?> FindStoryActAsync(int storyActId)
     {
-        return await context.StoryActs.FindAsync(storyActId);
+        return await context.StoryActs
+            .Include(act => act.Choices)
+            .FirstOrDefaultAsync(act => act.StoryActId == storyActId);
     }
 
     public async Task<StoryAct?> FindStoryActWithStoryAsync(int storyActId)
     {
         return await context.StoryActs
             .Include(act => act.Story)
+            .Include(act => act.Choices)
             .FirstOrDefaultAsync(act => act.StoryActId == storyActId);
     }
 

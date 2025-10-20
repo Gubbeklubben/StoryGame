@@ -67,22 +67,21 @@ public class StoryDbContext : DbContext
     private static void ConfigureStoryAct(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<StoryAct>()
-            .OwnsMany(storyAct => storyAct.Choices, choice =>
-            {
-                choice.WithOwner();
-                choice.HasKey("Text", "StoryActId");
-                choice.Property(c => c.Statements)
-                    .HasColumnType("text")
-                    .HasConversion(
-                        v => JsonSerializer.Serialize(v, JsonOptions),
-                        v => JsonSerializer.Deserialize<ICollection<Statement>>(v, JsonOptions)
-                             ?? Array.Empty<Statement>()
-                    );
-            });
-
+            .HasMany(storyAct => storyAct.Choices)
+            .WithOne()
+            .OnDelete(DeleteBehavior.Cascade);
+        
         modelBuilder.Entity<StoryAct>()
             .Property(storyAct => storyAct.Description)
             .IsRequired(false)
             .HasMaxLength(2000);
+        
+        modelBuilder.Entity<Choice>()
+            .Property(c => c.Statements)
+            .HasColumnType("text")
+            .HasConversion(
+                v => JsonSerializer.Serialize(v, JsonOptions),
+                v => JsonSerializer.Deserialize<ICollection<Statement>>(v, JsonOptions)
+                     ?? Array.Empty<Statement>());
     }
 }
