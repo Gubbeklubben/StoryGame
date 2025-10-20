@@ -119,6 +119,7 @@ public class BuildController(
                 Statements = [.. c.Statements.Select(s => ConvertStatementToViewModel(s, story))]
             })]
         };
+        ViewData["StoryId"] = storyId;
         return View(viewModel);
     }
 

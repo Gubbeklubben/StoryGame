@@ -1,14 +1,30 @@
 @using StoryGameMVC.ViewModels
 @model StatementViewModel
 
-<div class="col-auto">
+<div class="col-auto d-flex align-items-center gap-2">
+
     <select asp-for="TargetStoryActId" class="form-select w-auto">
         <option value="">&nbsp;</option>
         @foreach (var act in Model.StoryActs!)
         {
-            <option value="@act.StoryActId" selected="@(act.StoryActId == Model.TargetStoryActId)">
-                @act.Title
-            </option>
+            @if (act.StoryActId == Model.TargetStoryActId)
+            {
+                <option value="@act.StoryActId" selected>@act.Title</option>
+            }
+            else
+            {
+                <option value="@act.StoryActId">@act.Title</option>
+            }
         }
     </select>
+
+    <a asp-controller="Build"
+       asp-action="EditStoryAct"
+       asp-route-storyId="@ViewData["StoryId"]"
+       asp-route-storyActId="@Model.TargetStoryActId"
+       class="btn btn-sm btn-outline-secondary @(Model.TargetStoryActId == 0 ? "disabled" : "")"
+       title="go to chosen act">
+        @Html.Raw("&#8594;")
+    </a>
+
 </div>
