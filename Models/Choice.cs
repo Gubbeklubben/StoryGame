@@ -1,10 +1,8 @@
-using System.ComponentModel.DataAnnotations;
-
 namespace StoryGameMVC.Models;
 
-public class Choice(string text)
+public class Choice
 {
-    [Required]
-    public string Text { get; set; } = text;
-    public ICollection<Statement> Statements { get; private set; } = [];
+    public int ChoiceId { get; private set; }  // private setter for EF Core
+    public string Text { get; set; } = string.Empty;
+    public ICollection<Statement> Statements { get; set; } = [];
 }
