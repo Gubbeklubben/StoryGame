@@ -1,174 +1,293 @@
-﻿// Gamified interactive behaviors for StoryGame
-function initSite() {
-	document.querySelectorAll('.choice-form').forEach(function (form) {
-		const btn = form.querySelector('button[type="submit"]');
-		form.addEventListener('submit', function (e) {
+﻿/**
+ * Gamified interactive behaviors for StoryGame
+ */
+
+// Constants
+const SELECTORS = {
+	CHOICE_FORM: '.choice-form',
+	CHOICE_BTN: '.choice-btn',
+	SUBMIT_BTN: 'button[type="submit"]',
+	STORY_CARD: '.current-act-card, .story-card',
+	ACTIVE_CONTENT: 'active-content-anchor',
+	LOADER: 'sg-loader-overlay'
+};
+
+const TIMINGS = {
+	PULSE_DURATION: 700,
+	SCROLL_DURATION: 700,
+	SCROLL_MIN_DURATION: 150,
+	SCROLL_DELAY: 50,
+	SCROLL_RETRY: 250,
+	SCROLL_LOAD: 80
+};
+
+const CLASSES = {
+	PULSE: 'pulse',
+	SHOW: 'show',
+	NO_LOADER: 'no-loader',
+	STORY_CARD_ACTIVE: 'story-card-active'
+};
+
+/**
+ * Safely execute a function with error suppression
+ */
+const safeExecute = (fn) => {
+	try {
+		return fn();
+	} catch (e) {
+		// Silent fail for non-critical operations
+	}
+};
+
+/**
+ * Check if element should skip loader
+ */
+const hasNoLoader = (el) => 
+	el?.classList.contains(CLASSES.NO_LOADER) || el?.dataset.noLoader !== undefined;
+
+/**
+ * Check if element is in an input context
+ */
+const isInputContext = (el) => {
+	const tag = el?.tagName;
+	return tag === 'INPUT' || tag === 'TEXTAREA' || el?.isContentEditable;
+};
+
+/**
+ * Initialize choice form behaviors
+ */
+function initChoiceForms() {
+	document.querySelectorAll(SELECTORS.CHOICE_FORM).forEach((form) => {
+		const btn = form.querySelector(SELECTORS.SUBMIT_BTN);
+		if (!btn) return;
+
+		form.addEventListener('submit', (e) => {
 			if (btn.disabled) {
 				e.preventDefault();
 				return;
 			}
-			btn.classList.add('pulse');
+			btn.classList.add(CLASSES.PULSE);
 			btn.disabled = true;
-			try { if (typeof showLoader === 'function') showLoader(); } catch (e) { }
-			setTimeout(() => btn.classList.remove('pulse'), 700);
+			safeExecute(showLoader);
+			setTimeout(() => btn.classList.remove(CLASSES.PULSE), TIMINGS.PULSE_DURATION);
 		});
 	});
+}
 
-	// Keyboard shortcuts: 1-9 select choices
-	window.addEventListener('keydown', function (e) {
-		const active = document.activeElement;
-		const tag = active && active.tagName;
-		if (tag === 'INPUT' || tag === 'TEXTAREA' || (active && active.isContentEditable)) return;
+/**
+ * Initialize keyboard shortcuts (1-9 for choice selection)
+ */
+function initKeyboardShortcuts() {
+	window.addEventListener('keydown', (e) => {
+		if (isInputContext(document.activeElement)) return;
 
-		const key = e.key;
-		if (/^[1-9]$/.test(key)) {
-			const idx = parseInt(key, 10) - 1;
-			const choices = Array.from(document.querySelectorAll('.choice-btn'));
-			if (idx >= 0 && idx < choices.length) {
+		if (/^[1-9]$/.test(e.key)) {
+			const idx = parseInt(e.key, 10) - 1;
+			const choices = document.querySelectorAll(SELECTORS.CHOICE_BTN);
+			if (idx < choices.length) {
 				choices[idx].click();
 			}
 		}
 	});
+}
 
-	// Fallback for browsers without :has() support
-	function updateStoryCardActive() {
-		try {
-			const selector = '.current-act-card, .story-card';
-			const hasStoryCard = document.querySelector(selector) !== null;
-			if (hasStoryCard) document.body.classList.add('story-card-active');
-			else document.body.classList.remove('story-card-active');
-		} catch (e) { /* ignore */ }
-	}
-
-	function smoothScrollToElement(el, durationMs) {
-		if (!el) return;
-		const start = window.scrollY || window.pageYOffset;
-		const rect = el.getBoundingClientRect();
-		let target = rect.top + start;
-
-		const computed = window.getComputedStyle(el);
-		let marginTop = 0;
-		try { marginTop = parseInt(computed.scrollMarginTop || 0, 10) || 0; } catch (e) { marginTop = 0; }
-		target -= marginTop;
-
-		const distance = target - start;
-		const duration = Math.max(150, durationMs || 700);
-		let startTime = null;
-
-		function easeInOutCubic(t) {
-			return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-		}
-
-		function step(ts) {
-			if (startTime === null) startTime = ts;
-			const elapsed = ts - startTime;
-			const progress = Math.min(1, elapsed / duration);
-			const eased = easeInOutCubic(progress);
-			window.scrollTo(0, Math.round(start + distance * eased));
-			if (elapsed < duration) window.requestAnimationFrame(step);
-		}
-
-		window.requestAnimationFrame(step);
-	}
-
-	function scrollToActiveContent() {
-		const el = document.getElementById('active-content-anchor');
-		if (!el) return;
-		setTimeout(() => smoothScrollToElement(el, 700), 50);
-	}
-
-	updateStoryCardActive();
-
-	if (document.getElementById('active-content-anchor')) {
-		scrollToActiveContent();
-		setTimeout(scrollToActiveContent, 250);
-		window.addEventListener('load', () => setTimeout(scrollToActiveContent, 80));
-	}
-
-	function _ensureLoader() {
-		const existing = document.getElementById('sg-loader-overlay');
-		if (existing) return existing;
-		const div = document.createElement('div');
-		div.id = 'sg-loader-overlay';
-		div.setAttribute('role', 'status');
-		div.setAttribute('aria-live', 'polite');
-		div.setAttribute('aria-busy', 'false');
-
-		const spinner = document.createElement('div');
-		spinner.className = 'sg-spinner';
-		spinner.setAttribute('aria-hidden', 'true');
-
-		const flameCore = document.createElement('div');
-		flameCore.className = 'flame-core';
-		spinner.appendChild(flameCore);
-
-		const sr = document.createElement('span');
-		sr.className = 'sr-only';
-		sr.textContent = 'Loading';
-
-		div.appendChild(spinner);
-		div.appendChild(sr);
-
-		document.body.appendChild(div);
-		return div;
-	}
-
-	function showLoader() {
-		try {
-			const l = _ensureLoader();
-			l.classList.add('show');
-			l.setAttribute('aria-busy', 'true');
-		} catch (e) { /* ignore */ }
-	}
-
-	function hideLoader() {
-		try {
-			const l = document.getElementById('sg-loader-overlay');
-			if (!l) return;
-			l.classList.remove('show');
-			l.setAttribute('aria-busy', 'false');
-		} catch (e) { /* ignore */ }
-	}
-
-	// Show loader on internal navigation clicks
-	document.addEventListener('click', function (e) {
-		try {
-			let el = e.target;
-			while (el && el.tagName !== 'A') el = el.parentElement;
-			if (!el || el.tagName !== 'A') return;
-			if (el.classList.contains('no-loader') || el.dataset.noLoader !== undefined) return;
-			const href = el.getAttribute('href');
-			if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
-			if (el.target && el.target !== '' && el.target !== '_self') return;
-			if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-			try {
-				const u = new URL(el.href, window.location.href);
-				if (u.origin !== window.location.origin) return;
-			} catch (err) { return; }
-			try { showLoader(); } catch (err) { }
-		} catch (err) { /* ignore */ }
-	}, true);
-
-	document.addEventListener('submit', function (e) {
-		try {
-			const frm = e.target;
-			if (!(frm && frm.tagName === 'FORM')) return;
-			if (frm.classList.contains('no-loader') || frm.dataset.noLoader !== undefined) return;
-			try { showLoader(); } catch (err) { }
-		} catch (err) { /* ignore */ }
-	}, true);
-
-	window.addEventListener('load', () => {
-		try { hideLoader(); } catch (e) { /* ignore */ }
-	});
-
-	// Also hide loader when page is loaded from bfcache
-	// (This happens when using the back button in the browser)
-	window.addEventListener('pageshow', () => {
-		try { hideLoader(); } catch (e) { /* ignore */ }
+/**
+ * Update story card active class (fallback for browsers without :has())
+ */
+function updateStoryCardActive() {
+	safeExecute(() => {
+		const hasStoryCard = document.querySelector(SELECTORS.STORY_CARD) !== null;
+		document.body.classList.toggle(CLASSES.STORY_CARD_ACTIVE, hasStoryCard);
 	});
 }
 
+/**
+ * Smooth scroll to element with easing
+ */
+function smoothScrollToElement(el, durationMs = TIMINGS.SCROLL_DURATION) {
+	if (!el) return;
+
+	const start = window.scrollY || window.pageYOffset;
+	const rect = el.getBoundingClientRect();
+	let target = rect.top + start;
+
+	// Account for scroll-margin-top
+	const computed = window.getComputedStyle(el);
+	const marginTop = safeExecute(() => parseInt(computed.scrollMarginTop, 10)) || 0;
+	target -= marginTop;
+
+	const distance = target - start;
+	const duration = Math.max(TIMINGS.SCROLL_MIN_DURATION, durationMs);
+	let startTime = null;
+
+	const easeInOutCubic = (t) => 
+		t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+	const step = (ts) => {
+		if (startTime === null) startTime = ts;
+		const elapsed = ts - startTime;
+		const progress = Math.min(1, elapsed / duration);
+		const eased = easeInOutCubic(progress);
+		window.scrollTo(0, Math.round(start + distance * eased));
+		if (elapsed < duration) window.requestAnimationFrame(step);
+	};
+
+	window.requestAnimationFrame(step);
+}
+
+/**
+ * Scroll to active content anchor
+ */
+function scrollToActiveContent() {
+	const el = document.getElementById(SELECTORS.ACTIVE_CONTENT);
+	if (!el) return;
+	setTimeout(() => smoothScrollToElement(el), TIMINGS.SCROLL_DELAY);
+}
+
+/**
+ * Initialize scroll behavior
+ */
+function initScrollBehavior() {
+	if (!document.getElementById(SELECTORS.ACTIVE_CONTENT)) return;
+
+	scrollToActiveContent();
+	setTimeout(scrollToActiveContent, TIMINGS.SCROLL_RETRY);
+	window.addEventListener('load', () => 
+		setTimeout(scrollToActiveContent, TIMINGS.SCROLL_LOAD)
+	);
+}
+
+/**
+ * Ensure loader element exists in DOM
+ */
+function ensureLoader() {
+	const existing = document.getElementById(SELECTORS.LOADER);
+	if (existing) return existing;
+
+	const div = document.createElement('div');
+	div.id = SELECTORS.LOADER;
+	div.setAttribute('role', 'status');
+	div.setAttribute('aria-live', 'polite');
+	div.setAttribute('aria-busy', 'false');
+
+	const spinner = document.createElement('div');
+	spinner.className = 'sg-spinner';
+	spinner.setAttribute('aria-hidden', 'true');
+
+	const flameCore = document.createElement('div');
+	flameCore.className = 'flame-core';
+	spinner.appendChild(flameCore);
+
+	const sr = document.createElement('span');
+	sr.className = 'sr-only';
+	sr.textContent = 'Loading';
+
+	div.appendChild(spinner);
+	div.appendChild(sr);
+	document.body.appendChild(div);
+
+	return div;
+}
+
+/**
+ * Show loading overlay
+ */
+function showLoader() {
+	safeExecute(() => {
+		const loader = ensureLoader();
+		loader.classList.add(CLASSES.SHOW);
+		loader.setAttribute('aria-busy', 'true');
+	});
+}
+
+/**
+ * Hide loading overlay
+ */
+function hideLoader() {
+	safeExecute(() => {
+		const loader = document.getElementById(SELECTORS.LOADER);
+		if (!loader) return;
+		loader.classList.remove(CLASSES.SHOW);
+		loader.setAttribute('aria-busy', 'false');
+	});
+}
+
+/**
+ * Check if link is internal and should trigger loader
+ */
+function isInternalLink(anchor) {
+	const href = anchor.getAttribute('href');
+	if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) {
+		return false;
+	}
+	if (anchor.target && anchor.target !== '' && anchor.target !== '_self') {
+		return false;
+	}
+	
+	return safeExecute(() => {
+		const url = new URL(anchor.href, window.location.href);
+		return url.origin === window.location.origin;
+	}) ?? false;
+}
+
+/**
+ * Find closest anchor element from event target
+ */
+function findAnchorElement(target) {
+	let el = target;
+	while (el && el.tagName !== 'A') {
+		el = el.parentElement;
+	}
+	return el?.tagName === 'A' ? el : null;
+}
+
+/**
+ * Initialize loader for navigation events
+ */
+function initLoaderBehavior() {
+	// Show loader on internal link clicks
+	document.addEventListener('click', (e) => {
+		safeExecute(() => {
+			if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+			
+			const anchor = findAnchorElement(e.target);
+			if (!anchor || hasNoLoader(anchor)) return;
+			
+			if (isInternalLink(anchor)) {
+				showLoader();
+			}
+		});
+	}, true);
+
+	// Show loader on form submissions
+	document.addEventListener('submit', (e) => {
+		safeExecute(() => {
+			const form = e.target;
+			if (form?.tagName === 'FORM' && !hasNoLoader(form)) {
+				showLoader();
+			}
+		});
+	}, true);
+
+	// Hide loader on page load
+	window.addEventListener('load', hideLoader);
+
+	// Hide loader on back/forward navigation (bfcache)
+	window.addEventListener('pageshow', hideLoader);
+}
+
+/**
+ * Initialize all site behaviors
+ */
+function initSite() {
+	initChoiceForms();
+	initKeyboardShortcuts();
+	updateStoryCardActive();
+	initScrollBehavior();
+	initLoaderBehavior();
+}
+
+// Initialize when DOM is ready
 if (document.readyState === 'loading') {
 	document.addEventListener('DOMContentLoaded', initSite);
 } else {
