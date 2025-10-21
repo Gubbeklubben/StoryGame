@@ -10,6 +10,7 @@ public record StatementViewModel
 
     // GotoStoryAct properties.
     public int TargetStoryActId { get; set; }
+    public int StoryId { get; set; }
     public IEnumerable<(int StoryActId, string Title)> StoryActs { get; set; } = [];
 
     // IfElse properties.

@@ -20,7 +20,7 @@
 
     <a asp-controller="Build"
        asp-action="EditStoryAct"
-       asp-route-storyId="@ViewData["StoryId"]"
+       asp-route-storyId="@Model.StoryId"
        asp-route-storyActId="@Model.TargetStoryActId"
        class="btn btn-sm btn-outline-secondary @(Model.TargetStoryActId == 0 ? "disabled" : "")"
        title="go to chosen act">
