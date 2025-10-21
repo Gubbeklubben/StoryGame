@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - StoryGameMVC</title>
+    <title>StoryGame</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -17,11 +17,11 @@
     <!-- Skip link for keyboard users -->
     <a href="#active-content-anchor" class="skip-link" style="position:absolute;left:-999px;top:auto;padding:8px;background:#fff;color:#000;z-index:100;">Skip to content</a>
     <header>
-        <nav class="navbar navbar-expand-md navbar-dark header-retro shadow-sm" role="navigation">
+        <nav class="navbar navbar-expand-md navbar-dark header-retro " role="navigation">
             <div class="container-fluid">
                 <a class="navbar-brand d-flex align-items-center" asp-area="" asp-controller="Home" asp-action="Index">
                     <img src="~/img/pixel-avatar.svg" alt="logo" width="32" height="32" class="me-2 rounded" />
-                    <span class="fw-bold">StoryGame</span>
+                    <span class="navbar-brand-text">StoryGame</span>
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar"
                         aria-expanded="false" aria-label="Toggle navigation">
@@ -30,9 +30,34 @@
 
                 <div class="collapse navbar-collapse" id="mainNavbar">
                     <ul class="navbar-nav me-auto mb-2 mb-md-0">
+                        @{ 
+                            var controller = (ViewContext.RouteData.Values["controller"] ?? "").ToString();
+                            var action = (ViewContext.RouteData.Values["action"] ?? "").ToString();
+
+                            // Helper: IsActive(controller, action?)
+                            // If action is null or empty, match controller only (controller-wide active).
+                            Func<string?, string?, bool> IsActive = (c, a) =>
+                            {
+                                if (string.IsNullOrEmpty(c)) return false;
+                                var sameController = string.Equals(controller, c, StringComparison.OrdinalIgnoreCase);
+                                if (string.IsNullOrEmpty(a)) return sameController;
+                                return sameController && string.Equals(action, a, StringComparison.OrdinalIgnoreCase);
+                            };
+                        }
+
                         <li class="nav-item">
-                            @{ var isHome = string.Equals((ViewContext.RouteData.Values["controller"] ?? "").ToString(), "Home", StringComparison.OrdinalIgnoreCase) && string.Equals((ViewContext.RouteData.Values["action"] ?? "").ToString(), "Index", StringComparison.OrdinalIgnoreCase); }
-                            <a class="nav-link text-light" asp-area="" asp-controller="Home" asp-action="Index" aria-current="@(isHome ? "page" : null)">&#9654; Home</a>
+                            @{ var homeActive = IsActive("Home", "Index"); }
+                            <a class="nav-link @(homeActive ? "active" : "")" asp-area="" asp-controller="Home" asp-action="Index" aria-current="@(homeActive ? "page" : null)"><i class="bi bi-house-door-fill me-1" aria-hidden="true"></i>Home</a>
+                        </li>
+
+                        <li class="nav-item">
+                            @{ var buildActive = IsActive("Build", null); }
+                            <a class="nav-link @(buildActive ? "active" : "")" asp-area="" asp-controller="Build" asp-action="Index" aria-current="@(buildActive ? "page" : null)"><i class="bi bi-hand-index-fill me-1" aria-hidden="true"></i>Build</a>
+                        </li>
+
+                        <li class="nav-item">
+                            @{ var playActive = IsActive("Game", null); }
+                            <a class="nav-link @(playActive ? "active" : "")" asp-area="" asp-controller="Game" asp-action="StoryList" aria-current="@(playActive ? "page" : null)"><i class="bi bi-play-circle-fill me-1" aria-hidden="true"></i>Play</a>
                         </li>
                     </ul>
                 </div>
