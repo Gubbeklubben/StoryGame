@@ -1,4 +1,6 @@
-/* Retro theme overrides extracted from site.css */
+/* --- Retro Theme --- */
+
+/* --- Fonts --- */
 @font-face {
     font-family: 'Press Start 2P';
     src: url('../fonts/PressStart2P-Regular.ttf') format('truetype');
@@ -7,101 +9,147 @@
     font-display: swap;
 }
 
+/* --- Theme Variables --- */
 body.theme-retro {
-    /* Retro theme tokens */
-    --retro-background-color: linear-gradient(180deg, #153374 0%, #150d08 50%, #071126 100%);
+    /* Retro-specific variables */
+    --retro-background: linear-gradient(180deg, #153374 0%, #150d08 50%, #071126 100%);
     --retro-border-width: 1px;
     --retro-border-style: inset;
-    --retro-border-color: #ffd700;
-    --retro-glow-large: 0 0 0 4px rgba(255,215,0,0.08);
-    --retro-glow-small: 0 0 0 2px rgba(255,215,0,0.04);
-    --retro-shadow: 0 4px 10px rgba(255,215,0,0.06);
+    --retro-border-color: rgb(var(--c-highlight));
+    --retro-glow-large: 0 0 0 4px rgba(var(--c-highlight), 0.08);
+    --retro-glow-small: 0 0 0 2px rgba(var(--c-highlight), 0.04);
+    --retro-shadow: 0 4px 10px rgba(var(--c-highlight), 0.06);
+    --retro-dark: #111;
 
-    /* feed base variables so no JS fallback is necessary */
+    /* Override base theme variables */
     --card-border-style: dotted;
     --card-border-color: var(--retro-border-color);
-    --story-card-border-width: 5px;
-    --chooser-card-border-width: 8px;
+    --card-border-width: var(--retro-border-width);
+    --card-border-width-thick: 8px;
 
-    background: var(--retro-background-color);
+    /* Base styles */
+    background: var(--retro-background);
     color: var(--ui-text);
     font-family: 'Press Start 2P', 'Courier New', monospace;
-    text-shadow: 0 1px 0 hsla(var(--hsl-black), 0.45);
+    text-shadow: 0 1px 0 rgba(var(--c-black), 0.52);
 }
 
-.header-retro {
-    background: var(--retro-background-color);
+/* --- Header --- */
+.theme-retro .header-retro {
+    background: var(--retro-background);
     border-bottom: var(--retro-border-width) dotted var(--retro-border-color);
 }
 
-/* Retro-scoped borders and glows */
-body.theme-retro :is(.current-act-card, .story-card),
-body.theme-retro .chooser-card,
-body.theme-retro .home-container,
-body.theme-retro .story-list-card .card {
+/* --- Cards --- */
+.theme-retro .current-act-card,
+.theme-retro .story-card,
+.theme-retro .chooser-card,
+.theme-retro .home-container,
+.theme-retro .story-list-card .card {
     border: var(--retro-border-width) var(--retro-border-style) var(--retro-border-color);
     box-shadow: var(--retro-glow-large), var(--retro-shadow);
 }
 
-body.theme-retro::before {
+.theme-retro .story-list-card .card {
+    background: linear-gradient(180deg, rgba(0,0,0,0.18), rgba(0,0,0,0.08));
+}
+
+.theme-retro .story-list-card .card h2,
+.theme-retro .story-list-card .card h5,
+.theme-retro .story-list-card .card p {
+    color: var(--ui-text);
+    text-shadow: var(--text-outline-shadow);
+}
+
+/* --- Scanlines Effect --- */
+.theme-retro::before {
     content: '';
     position: fixed;
     inset: 0;
-    background-image: linear-gradient(hsla(0, 0%, 100%, 0.02) 1px, transparent 1px),
-        linear-gradient(90deg, hsla(0, 0%, 100%, 0.02) 1px, transparent 1px);
+    background-image: 
+        linear-gradient(rgba(var(--c-white), 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(var(--c-white), 0.05) 1px, transparent 1px);
     background-size: 8px 8px;
     pointer-events: none;
     mix-blend-mode: overlay;
     opacity: 0.7;
 }
 
-
-body.theme-retro .choice-btn .choice-text::before {
+/* --- Choices --- */
+.theme-retro .choice-btn .choice-text::before {
     content: '';
     display: inline-block;
     width: 18px;
     height: 18px;
     margin-right: 8px;
     vertical-align: middle;
-    background: url('/img/pixel-map.svg') center/contain no-repeat !important;
+    background: url('/img/pixel-map.svg') center/contain no-repeat;
 }
 
-body.theme-retro .choice-btn :is(.choice-text, .choice-key) {
-    color: var(--muted) !important;
-    text-shadow: 0 1px 0 hsla(var(--hsl-black), 0.6);
+.theme-retro .choice-btn .choice-text,
+.theme-retro .choice-btn .choice-key {
+    color: var(--muted);
+    text-shadow: 0 1px 0 rgba(var(--c-black), 0.52);
 }
 
-body.theme-retro .choice-btn:hover :is(.choice-text, .choice-key),
-body.theme-retro .choice-btn:focus :is(.choice-text, .choice-key) {
-    text-shadow: 0 0 6px hsla(var(--hsl-highlight), 0.9), 0 0 14px hsla(var(--hsl-highlight), 0.28);
+.theme-retro .choice-btn:hover .choice-text,
+.theme-retro .choice-btn:hover .choice-key,
+.theme-retro .choice-btn:focus .choice-text,
+.theme-retro .choice-btn:focus .choice-key {
+    text-shadow: 0 0 6px rgba(var(--c-highlight), 0.59), 0 0 14px rgba(var(--c-highlight), 0.59);
 }
 
-body.theme-retro img,
-body.theme-retro [class*="pixel-"] {
+/* --- Images --- */
+.theme-retro img,
+.theme-retro [class*="pixel-"] {
     image-rendering: pixelated;
     image-rendering: crisp-edges;
 }
 
-/* Retro: invert warning buttons on hover similarly */
-body.theme-retro .btn-warning {
+/* --- Buttons --- */
+.theme-retro .btn-warning {
     background-color: var(--retro-border-color);
-    color: #111;
-    border-color: rgba(0,0,0,0.12);
+    color: var(--retro-dark);
+    border-color: rgba(var(--c-black), 0.12);
 }
 
-body.theme-retro .btn-warning:hover,
-body.theme-retro .btn-warning:focus {
-    background-color: #111;
+.theme-retro .btn-warning:hover,
+.theme-retro .btn-warning:focus {
+    background-color: var(--retro-dark);
     color: var(--retro-border-color);
     box-shadow: var(--retro-glow-small);
 }
 
-/* Retro overrides for story list cards */
-body.theme-retro .story-list-card .card {
-    background: linear-gradient(180deg, rgba(0,0,0,0.18), rgba(0,0,0,0.08));
+/* --- Play Mode Overrides --- */
+.theme-retro .play-mode {
+    --play-header-title-color: #bc9918;
+    --play-header-act-color: #c8ff00;
 }
 
-body.theme-retro .story-list-card .card :is(h2, h5, p) {
-    color: var(--ui-text) !important;
-    text-shadow: var(--text-outline-shadow);
-}   
+.theme-retro .play-mode .story-card {
+    border-style: var(--card-border-style);
+    border-color: var(--card-border-color);
+}
+
+.theme-retro .play-mode .story-card .card,
+.theme-retro .play-mode .story-card .card-body,
+.theme-retro .play-mode .story-card .card-header {
+    border: none;
+    outline: none;
+    box-shadow: none;
+}
+
+.theme-retro .play-mode .story-card .card-body {
+    background: transparent;
+}
+
+.theme-retro .play-mode .story-card .story-text {
+    color: var(--ui-text);
+    font-size: 1rem;
+    line-height: 1.5;
+    text-shadow: 0 1px 0 rgba(var(--c-black), 0.52), 0 0 6px rgba(var(--c-highlight), 0.59);
+}
+
+.theme-retro .play-mode .story-desc > *::before {
+    display: none;
+}
