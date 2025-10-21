@@ -20,77 +20,68 @@
     string randomPath = Url.Content($"~/img/random/{random}.webp");
 }
 
-<div class="row justify-content-center mt-4">
-    <div class="col-12 col-md-10 col-lg-8">
-        <div
-            @* class="card current-act-card shadow-lg" *@
-            class="card story-card shadow-lg"
+<div class="play-mode">
+    <div class="row justify-content-center mt-4">
+        <div class="col-12 col-md-10 col-lg-8">
+            <div class="card story-card"
+                style="background-image: url('@slugPath'), url('@idPath'), url('@titlePath'), url('@randomPath');">
 
-            style="background-image: url('@slugPath'), url('@idPath'), url('@titlePath'), url('@randomPath');"
-        >
-            <div class="card-header d-flex align-items-center gap-3">
-                <img src="~/img/pixel-avatar.svg" alt="avatar" class="story-avatar" />
-                <div>
-                    <h4 class="mb-0" id="story-title">@Model.Title</h4>
-                    <small class="text-muted" id="story-act">Act @Model.StoryActId</small>
-                </div>
-            </div>
-
-            <div class="card-body position-relative">
-                <div class="story-desc position-relative mb-3">
-                    <p class="lead story-text mb-0" id="story-description">@Model.Description</p>
+                <div class="card-header d-flex align-items-center">
+                    <div>
+                        <h4 class="" id="story-title">@Model.Title</h4>
+                        <small class="" id="story-act">Act @Model.StoryActId</small>
+                    </div>
                 </div>
 
-                <div class="choices mt-4 row g-2">
-                    @if (Model.Choices.Any())
-                    {
-                        @foreach (var choice in Model.Choices.Select((c, i) => new { c, i }))
-                        {
-                            <div class="col-12 col-md-6">
-                                <form asp-controller="Game" asp-action="SubmitChoice" method="post" class="choice-form">
-                                    <input type="hidden" name="text" value="@choice.c.Text" />
-                                    <button
-                                        type="submit"
-                                        class="btn choice-btn w-100 d-flex align-items-center justify-content-between"
-                                        data-choice-index="@choice.i"
-                                    >
-                                        <span class="choice-text">@choice.c.Text</span>
-                                        <span class="choice-key text-muted">[@(choice.i + 1)]</span>
-                                    </button>
-                                </form>
-                            </div>
-                        }
-                    }
-                    else
-                    {
-                        <div class="col-12 mb-3">
-                            <div class="text-center">
-                                <h5 class="text-muted mb-3 story-ending">Your adventure has ended</h5>
-                            </div>
+                <div class="card-body position-relative d-flex flex-column">
+                    <div class="play-bottom mt-auto d-flex flex-column w-100">
+                        <div class="story-desc position-relative story-desc--play mb-2">
+                            <p class="lead story-text" id="story-description">@Model.Description</p>
                         </div>
-                        <div class="col-12 col-md-6">
-                            <a
-                                asp-controller="Game"
-                                asp-action="StoryList"
-                                class="btn choice-btn w-100 d-flex align-items-center justify-content-between"
-                            >
-                                <span class="choice-text">New Game</span>
-                                <span class="choice-key text-muted">[1]</span>
-                            </a>
+
+                        <div class="choices row g-2 mb-2">
+                            @if (Model.Choices.Any())
+                            {
+                                @foreach (var choice in Model.Choices.Select((c, i) => new { c, i }))
+                                {
+                                    <div class="col-12 col-md-6">
+                                        <form asp-controller="Game" asp-action="SubmitChoice" method="post" class="choice-form">
+                                            <input type="hidden" name="text" value="@choice.c.Text" />
+                                            <button type="submit"
+                                                class="btn choice-btn w-100 d-flex align-items-center justify-content-between"
+                                                data-choice-index="@choice.i">
+                                                <span class="choice-text">@choice.c.Text</span>
+                                                <span class="choice-key">[@(choice.i + 1)]</span>
+                                            </button>
+                                        </form>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <div class="col-12 mb-3">
+                                    <div class="text-center">
+                                        <h5 class=" mb-3 story-ending">Your adventure has ended</h5>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <a asp-controller="Game" asp-action="StoryList"
+                                        class="btn choice-btn w-100 d-flex align-items-center justify-content-between">
+                                        <span class="choice-text">New Game</span>
+                                        <span class="choice-key">[1]</span>
+                                    </a>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <a asp-controller="Home" asp-action="Index"
+                                        class="btn choice-btn w-100 d-flex align-items-center justify-content-between">
+                                        <span class="choice-text">Home</span>
+                                        <span class="choice-key">[2]</span>
+                                    </a>
+                                </div>
+                            }
                         </div>
-                        <div class="col-12 col-md-6">
-                            <a
-                                asp-controller="Home"
-                                asp-action="Index"
-                                class="btn choice-btn w-100 d-flex align-items-center justify-content-between"
-                            >
-                                <span class="choice-text">Home</span>
-                                <span class="choice-key text-muted">[2]</span>
-                            </a>
-                        </div>
-                    }
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
