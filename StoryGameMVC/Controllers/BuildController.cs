@@ -143,6 +143,7 @@ public class BuildController(
             {
                 Type = "GotoStoryAct",
                 TargetStoryActId = gotoAct.StoryActId,
+                StoryId = story.StoryId,
                 StoryActs = story.StoryActs.Select(sa => (sa.StoryActId, sa.Title))
             },
 
