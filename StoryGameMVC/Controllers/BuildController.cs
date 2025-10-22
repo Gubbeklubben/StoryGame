@@ -51,14 +51,20 @@ public class BuildController(
     }
 
     [HttpPost]
-    public async Task<IActionResult> UpdateStory(int storyId, string title, string description)
+    public async Task<IActionResult> UpdateStory(EditStoryViewModel model)
     {
-        var story = await repository.FindStoryAsync(storyId);
+        var story = await repository.FindStoryAsyncIncludeActs(model.StoryId);
         if (story == null)
             return BadRequest();
 
-        story.Title = title;
-        story.Description = description;
+        if (!ModelState.IsValid)
+        {
+            model.StoryActs = story.StoryActs.Select(sa => (sa.StoryActId, sa.Title));
+            return View(nameof(EditStory), model);
+        }
+
+        story.Title = model.Title;
+        story.Description = model.Description;
 
         await repository.UpdateStoryAsync(story);
         return RedirectToAction(nameof(EditStory), new { storyId = story.StoryId });
@@ -116,18 +122,20 @@ public class BuildController(
             StoryActId = storyAct.StoryActId,
             Title = storyAct.Title,
             Description = storyAct.Description,
-            StoryActs = story.StoryActs.Select(sa => (sa.StoryActId, sa.Title)),
             Choices = [.. storyAct.Choices.Select(c => new ChoiceViewModel {
                 ChoiceId = c.ChoiceId,
                 Text = c.Text,
-                Statements = [.. c.Statements.Select(s => ConvertStatementToViewModel(s, story))]
+                Statements = [.. c.Statements.Select(ConvertStatementToViewModel)]
             })]
         };
+
+        viewModel = HydrateEditStoryActViewModel(viewModel, story);
+
         return View(viewModel);
     }
 
     // Helper method to convert a Statement to a StatementViewModel
-    private static StatementViewModel ConvertStatementToViewModel(Statement statement, Story story)
+    private static StatementViewModel ConvertStatementToViewModel(Statement statement)
     {
         return statement switch
         {
@@ -146,8 +154,6 @@ public class BuildController(
             {
                 Type = "GotoStoryAct",
                 TargetStoryActId = gotoAct.StoryActId,
-                StoryId = story.StoryId,
-                StoryActs = story.StoryActs.Select(sa => (sa.StoryActId, sa.Title))
             },
 
             Statement.IfElse ifElse => new StatementViewModel
@@ -158,11 +164,46 @@ public class BuildController(
                     Expression.Variable varExpr => varExpr.Name,
                     _ => throw new NotImplementedException("Only variables are supported for if/else conditions.")
                 },
-                IfBranch = [.. ifElse.IfBranch.Select(s => ConvertStatementToViewModel(s, story))],
-                ElseBranch = [.. ifElse.ElseBranch.Select(s => ConvertStatementToViewModel(s, story))]
+                IfBranch = [.. ifElse.IfBranch.Select(ConvertStatementToViewModel)],
+                ElseBranch = [.. ifElse.ElseBranch.Select(ConvertStatementToViewModel)]
             },
 
             _ => throw new NotImplementedException($"Statement type {statement.GetType().Name} not implemented in model conversion."),
+        };
+    }
+
+    private static EditStoryActViewModel HydrateEditStoryActViewModel(EditStoryActViewModel evm, Story story)
+    {
+        return evm with
+        {
+            StoryActs = story.StoryActs.Select(sa => (sa.StoryActId, sa.Title)),
+            Choices = [.. evm.Choices
+                .Select(cvm => cvm with
+                {
+                    Statements = [.. cvm.Statements.Select(svm => HydrateStatementViewModel(svm, story))]
+                })]
+        };
+    }
+
+    private static StatementViewModel HydrateStatementViewModel(StatementViewModel svm, Story story)
+    {
+        return svm.Type switch
+        {
+            "AssignVariable" => svm,
+
+            "IfElse" => svm with
+            {
+                IfBranch = [.. svm.IfBranch.Select(s => HydrateStatementViewModel(s, story))],
+                ElseBranch = [.. svm.ElseBranch.Select(s => HydrateStatementViewModel(s, story))]
+            },
+
+            "GotoStoryAct" => svm with
+            {
+                StoryId = story.StoryId,
+                StoryActs = story.StoryActs.Select(sa => (sa.StoryActId, sa.Title))
+            },
+
+            _ => throw new NotImplementedException($"Statement view model type {svm.Type} not implemented in hydration."),
         };
     }
 
@@ -179,6 +220,12 @@ public class BuildController(
 
         if (storyAct.StoryId != story.StoryId)
             return BadRequest(); // Story act does not belong to the specified story
+
+        if (!ModelState.IsValid)
+        {
+            model = HydrateEditStoryActViewModel(model, story);
+            return View(nameof(EditStoryAct), model);
+        }
 
         storyAct.Title = model.Title;
         storyAct.Description = model.Description;
