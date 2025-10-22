@@ -13,6 +13,7 @@
 <h1 class="h3">Edit Story Act</h1>
 
 <form asp-action="UpdateStoryAct" method="post" id="update-story-act-form">
+    <input type="hidden" asp-for="StoryId" value="@Model.StoryId" />
     <input type="hidden" asp-for="StoryActId" value="@Model.StoryActId" />
 
     <div class="d-grid gap-2">
