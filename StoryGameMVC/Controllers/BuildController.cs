@@ -100,14 +100,15 @@ public class BuildController(
     public async Task<IActionResult> EditStoryAct(int storyId, int storyActId)
     {
         var story = await repository.FindStoryAsyncIncludeActs(storyId);
-
         if (story == null)
             return BadRequest();
 
         var storyAct = await repository.FindStoryActAsync(storyActId);
-
         if (storyAct == null)
             return BadRequest();
+
+        if (storyAct.StoryId != story.StoryId)
+            return BadRequest(); // Story act does not belong to the specified story
 
         var viewModel = new EditStoryActViewModel
         {
@@ -168,11 +169,16 @@ public class BuildController(
     [HttpPost]
     public async Task<IActionResult> UpdateStoryAct(EditStoryActViewModel model)
     {
-        var storyActId = model.StoryActId;
+        var story = await repository.FindStoryAsyncIncludeActs(model.StoryId);
+        if (story == null)
+            return BadRequest();
 
-        var storyAct = await repository.FindStoryActWithStoryAsync(storyActId);
+        var storyAct = await repository.FindStoryActAsync(model.StoryActId);
         if (storyAct == null)
             return BadRequest();
+
+        if (storyAct.StoryId != story.StoryId)
+            return BadRequest(); // Story act does not belong to the specified story
 
         storyAct.Title = model.Title;
         storyAct.Description = model.Description;
