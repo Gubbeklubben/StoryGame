@@ -36,16 +36,17 @@ public class BuildController(
     public async Task<IActionResult> EditStory(int storyId)
     {
         var story = await repository.FindStoryAsyncIncludeActs(storyId);
-
         if (story == null)
             return BadRequest();
 
-        var viewModel = new EditStoryViewModel(
-            story.StoryId,
-            story.Title,
-            story.Description,
-            story.StoryActs.Select(sa => (sa.StoryActId, sa.Title))
-        );
+        var viewModel = new EditStoryViewModel
+        {
+            StoryId = story.StoryId,
+            Title = story.Title,
+            Description = story.Description,
+            StoryActs = story.StoryActs.Select(sa => (sa.StoryActId, sa.Title))
+        };
+
         return View(viewModel);
     }
 
