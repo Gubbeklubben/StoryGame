@@ -1,27 +1,18 @@
 @model IEnumerable<Story>
 
-@await Html.PartialAsync("~/Views/Home/Index.cshtml")
+<div class="container">
+    @await Html.PartialAsync("~/Views/Shared/_ChooserCards.cshtml")
 
-<div class="container home-container" id="active-content-anchor">
-    <h2 class="my-3 text-center">Available Stories</h2>
+    <div class="home-container rounded-3 story-list" id="active-content-anchor" role="list">
+        <h2 class="py-4 text-center text-outline">Available Stories</h2>
 
-    <div class="row story-list" id="story-list">
+        <div class="row justify-content-center g-3 mt-1 mb-3">
         @foreach (var story in Model)
         {
-            <div class="col-12 col-md-6 mb-3 story-list-item" data-title="@story.Title">
-                <div class="card h-100">
-                    <div class="card-body d-flex flex-column text-center">
-                        <h5 class="card-title mb-1">@story.Title</h5>
-                        <p class="card-text text-muted small mb-2">@story.Description</p>
-                        <div class="mt-auto d-flex gap-2 justify-content-center">
-                            <form asp-controller="Game" asp-action="StartGame" method="post">
-                                <input type="hidden" name="storyId" value="@story.StoryId" />
-                                <button type="submit" class="btn btn-sm btn-primary">Play</button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
+            <div class="col-md-6 story-list-card" role="listitem" data-title="@story.Title">
+                @await Html.PartialAsync("~/Views/Shared/_StoryCard.cshtml", story)
             </div>
         }
+        </div>
     </div>
 </div>
