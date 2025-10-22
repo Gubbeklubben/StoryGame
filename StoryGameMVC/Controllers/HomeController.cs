@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using StoryGameMVC.DAL;
-using StoryGameMVC.Models;
+using StoryGameMVC.ViewModels;
 
 namespace StoryGameMVC.Controllers;
 
@@ -12,8 +12,7 @@ public class HomeController(
     public async Task<IActionResult> Index()
     {
         return View(await repository.GetAllStoriesAsync());
-    }
-    
+    }    
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()

@@ -1,4 +1,4 @@
-namespace StoryGameMVC.Models;
+namespace StoryGameMVC.ViewModels;
 
 public class ErrorViewModel
 {
