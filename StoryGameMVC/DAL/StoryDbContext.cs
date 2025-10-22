@@ -53,10 +53,6 @@ public class StoryDbContext : DbContext
             .WithOne(act => act.Story)
             .HasForeignKey(act => act.StoryId)
             .OnDelete(DeleteBehavior.Cascade);
-
-        modelBuilder.Entity<Story>()
-            .Property(story => story.Title)
-            .IsRequired(false);
         
         modelBuilder.Entity<Story>()
             .Property(story => story.Description)
