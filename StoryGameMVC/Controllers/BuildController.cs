@@ -82,7 +82,8 @@ public class BuildController(
 
         var storyAct = new StoryAct
         {
-            Title = "New Act"
+            Title = "New Act",
+            Description = string.Empty
         };
         story.StoryActs.Add(storyAct);
         await repository.UpdateStoryAsync(story);
