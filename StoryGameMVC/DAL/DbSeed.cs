@@ -317,8 +317,6 @@ public static class DbSeed
                 )
             }
         });
-        // TODO: Remove the following line, this is just so there's an act with every possible statement type, for testing.
-        // crossroads.Choices.Add(new Choice { Text = "Example Variable Assignment", Statements = { new Statement.AssignVariable("exampleVar", true) } });
         // 3) Return to the village (bottom)
         crossroads.Choices.Add(new Choice { Text = "Return to the village", Statements = { gotoReturnToVillage } });
 

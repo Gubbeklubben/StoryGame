@@ -1,17 +1,22 @@
 @model StoryAct
 @{
-    string? imagePath = Model.ImagePath; // Image path relative to wwwroot
-                                         @* // string titlePath = Url.Content($"~/img/acts/{Model.Title}.webp"); *@ // Title-based fallback disabled for MVP
-    string? imageUrl = !string.IsNullOrWhiteSpace(imagePath) ? Url.Content("~/" + imagePath) : null;
-
-    int random = new Random().Next(1, 10);
-    string randomPath = Url.Content($"~/img/random/{random}.webp");
+    string imagePath;
+    if (!String.IsNullOrWhiteSpace(Model.ImagePath))
+    {
+        imagePath = Model.ImagePath;
+    }
+    else
+    {
+        int random = new Random().Next(1, 10);
+        imagePath = $"img/random/{random}.webp";
+    }
+    string imageUrl = Url.Content($"~/{imagePath}");
 }
 
 <div class="play-mode">
     <div class="row justify-content-center mt-4">
         <div class="col-12 col-md-10 col-lg-8">
-            <div class="card story-card" style="background-image: url('@imageUrl'), url('@randomPath');">
+            <div class="card story-card" style="background-image: url('@imageUrl');">
 
                 <div class="card-header d-flex align-items-center">
                     <div>
