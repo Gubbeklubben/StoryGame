@@ -1,5 +1,7 @@
 using System.Text.Json;
 
+namespace StoryGameMVC.Middleware;
+
 public class GlobalExceptionHandlerMiddleware
 {
     private readonly RequestDelegate _next;
