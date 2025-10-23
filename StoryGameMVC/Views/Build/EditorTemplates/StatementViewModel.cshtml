@@ -21,5 +21,7 @@
         <select asp-for="Type" asp-items="statementTypes" class="form-select form-select-sm w-auto statement-type-dropdown"></select>
     </div>
     @* Most Statement partial views simply continue the current row, but some (currently IfElse) explicitly start a new row. *@
-    <partial name="Statement/_@Model.Type" model="@Model" />
+    @if (!string.IsNullOrEmpty(Model.Type)) {
+        <partial name="Statement/_@Model.Type" model="@Model" />
+    }
 </div>

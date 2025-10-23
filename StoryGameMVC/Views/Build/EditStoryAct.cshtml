@@ -54,20 +54,18 @@
 @section Scripts {
 
     <script id="StatementType-template" type="text/html">
-        @await Html.PartialAsync("EditorTemplates/StatementViewModel", new StatementViewModel("GotoStoryAct")
-        {
-            StoryId = Model.StoryId,
-            StoryActs = Model.StoryActs
-        })
+        @await Html.PartialAsync("EditorTemplates/StatementViewModel",
+            model: new StatementViewModel(string.Empty))
     </script>
 
     @foreach (string statementType in new[] { "AssignVariable", "GotoStoryAct", "IfElse" }) {
         <script id="@statementType-template" type="text/html">
-            @await Html.PartialAsync("Statement/_" + statementType, new StatementViewModel(statementType)
-            {
-                StoryId = Model.StoryId,
-                StoryActs = Model.StoryActs
-            })
+            @await Html.PartialAsync("Statement/_" + statementType,
+                model: new StatementViewModel(statementType)
+                {
+                    StoryId = Model.StoryId,
+                    StoryActs = Model.StoryActs
+                })
         </script>
     }
 
@@ -125,6 +123,7 @@
                 if (!template) return;
 
                 const $newFields = $(template.innerHTML);
+                $newFields.find("select.statement-type-dropdown").val(null);
 
                 // Assign a unique index using the counter
                 const index = $list.data('statement-counter');
