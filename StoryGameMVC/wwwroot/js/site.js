@@ -263,11 +263,14 @@ function initLoaderBehavior() {
 	document.addEventListener('submit', (e) => {
 		safeExecute(() => {
 			const form = e.target;
-			if (form?.tagName === 'FORM' && !hasNoLoader(form)) {
-				showLoader();
-			}
+			// Skip if not a real form submit or canceled
+			if (!(form instanceof HTMLFormElement)) return;
+			if (e.defaultPrevented) return;
+			if (hasNoLoader(form)) return;
+			showLoader();
 		});
-	}, true);
+	});
+
 
 	// Hide loader on page load
 	window.addEventListener('load', hideLoader);
