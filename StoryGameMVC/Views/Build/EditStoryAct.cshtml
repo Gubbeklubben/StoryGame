@@ -50,28 +50,81 @@
 </form>
 
 @section Scripts {
+
+    @foreach (string statementType in new[] { "AssignVariable", "GotoStoryAct", "IfElse" }) {
+        <script id="@statementType-template" type="text/html">
+            @await Html.PartialAsync("Statement/_" + statementType, new StatementViewModel
+            {
+                Type = statementType,
+                StoryId = Model.StoryId,
+                StoryActs = Model.StoryActs
+            })
+        </script>
+    }
+
     <script>
+
         $(document).ready(function () {
             var form = $("#update-story-act-form");
 
             if (!form.length) return;
+            attachSubmitListeners(form);
+
+            // 3. For statement type dropdown, update client DOM instead of submitting form
+            form.find(".statement-type-dropdown").on("change", function () {
+                let $this = $(this);
+                let type = $this.val();
+
+                // Get template innerHTML
+                let template = document.querySelector(`#${type}-template`);
+                if (!template) return;
+
+                const statementBlock = $this.closest('.statement-block');
+
+                // Remove current statement-property
+                statementBlock.find('.statement-property').remove();
+
+                // Create a container div from template content
+                let $newFields = $(template.innerHTML);
+
+                // Insert after dropdown
+                statementBlock.append($newFields);
+
+                // Apply prefix to all new inputs
+                applyDataPrefix($newFields, statementBlock.data('prefix'));
+
+                // Re-attach focus/blur change detection to new inputs
+                attachSubmitListeners(form, $newFields);
+            });
+        });
+
+        function attachSubmitListeners(form, container = form) {
 
             // 1. Submit on <select> change
-            form.find("select").on("change", function () {
+            container.find("select:not(.statement-type-dropdown)").on("change", function () {
                 form.submit();
             });
 
             // 2. Track <input> and <textarea> for changes
-            form.find("input, textarea").on("focus", function () {
+            container.find("input, textarea").on("focus", function () {
                 $(this).data("initialValue", $(this).val());
             }).on("blur", function () {
-                var $this = $(this);
-                var initialValue = $this.data("initialValue");
-                var currentValue = $this.val();
+                let $this = $(this);
+                let initialValue = $this.data("initialValue");
+                let currentValue = $this.val();
                 if (initialValue !== currentValue) {
                     form.submit();
                 }
             });
-        });
+        }
+
+        function applyDataPrefix($container, prefix) {
+            $container.find('input, textarea, select').each(function () {
+                let $input = $(this);
+                let name = $input.attr('name');
+                if (!name) return;
+                $input.attr('name', prefix + '.' + name);
+            });
+        }
     </script>
 }
