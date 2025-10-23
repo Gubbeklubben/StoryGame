@@ -244,6 +244,46 @@ public class BuildController(
         });
     }
 
+    [HttpPost]
+    public async Task<IActionResult> AddChoice(int storyId, int storyActId)
+    {
+        var storyAct = await repository.FindStoryActAsync(storyActId);
+        if (storyAct == null)
+            return BadRequest();
+
+        if (storyAct.StoryId != storyId)
+            return BadRequest();
+
+        storyAct.Choices.Add(new Choice
+        {
+            Text = "",
+            Statements = []
+        });
+
+        await repository.UpdateStoryActAsync(storyAct);
+        return RedirectToAction(nameof(EditStoryAct), new { storyId, storyActId });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> DeleteChoice(int storyId, int storyActId, int choiceId)
+    {
+        var storyAct = await repository.FindStoryActAsync(storyActId);
+        if (storyAct == null)
+            return BadRequest();
+
+        if (storyAct.StoryId != storyId)
+            return BadRequest();
+
+        var choice = storyAct.Choices.FirstOrDefault(c => c.ChoiceId == choiceId);
+        if (choice != null)
+        {
+            storyAct.Choices.Remove(choice);
+            await repository.UpdateStoryActAsync(storyAct);
+        }
+
+        return RedirectToAction(nameof(EditStoryAct), new { storyId, storyActId });
+    }
+
     // Helper method to build the correct Statement type from a given StatementViewModel
     private static Statement ConvertViewModelToStatement(StatementViewModel svm)
     {

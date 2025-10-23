@@ -31,21 +31,37 @@
 
         @for (var i = 0; i < Model.Choices.Count; i++)
         {
-            <div>
+            <div class="border p-3 rounded">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <label asp-for="Choices[i].Text" class="mb-0">Choice @(i + 1)</label>
+                    <form asp-action="DeleteChoice" method="post" style="display:inline;">
+                        <input type="hidden" name="storyId" value="@Model.StoryId" />
+                        <input type="hidden" name="storyActId" value="@Model.StoryActId" />
+                        <input type="hidden" name="choiceId" value="@Model.Choices[i].ChoiceId" />
+                        <button type="submit" class="btn btn-danger btn-sm">Delete Choice</button>
+                    </form>
+                </div>
                 <input type="hidden" asp-for="Choices[i].ChoiceId"/>
-                <label asp-for="Choices[i].Text">Choice @(i + 1)</label>
                 <input asp-for="Choices[i].Text" class="form-control"/>
                 <span asp-validation-for="Choices[i].Text" class="text-danger"></span>
-            </div>
 
-            <div class="ms-5"> @* For horizontal indentation of effects list *@
-                Effects
-                @* Note: A partial view cannot be used here, as it is unaware of its parent and does not prefix
-                    its form fields (with Choices[i].Statements in this case), which renders the resulting form data unusable.
-                    This is hard to work around for a recursive form, but using EditorFor all the way down solves the problem. *@
-                @Html.EditorFor(m => m.Choices[i].Statements, templateName: "StatementList")
+                <div class="ms-5 mt-3"> @* For horizontal indentation of effects list *@
+                    Effects
+                    @* Note: A partial view cannot be used here, as it is unaware of its parent and does not prefix
+                        its form fields (with Choices[i].Statements in this case), which renders the resulting form data unusable.
+                        This is hard to work around for a recursive form, but using EditorFor all the way down solves the problem. *@
+                    @Html.EditorFor(m => m.Choices[i].Statements, templateName: "StatementList")
+                </div>
             </div>
         }
+
+        <div>
+            <form asp-action="AddChoice" method="post">
+                <input type="hidden" name="storyId" value="@Model.StoryId" />
+                <input type="hidden" name="storyActId" value="@Model.StoryActId" />
+                <button type="submit" class="btn btn-primary">Add New Choice</button>
+            </form>
+        </div>
     </div>
 </form>
 
