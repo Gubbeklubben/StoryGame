@@ -140,9 +140,8 @@ public class BuildController(
     {
         return statement switch
         {
-            Statement.AssignVariable assignVariable => new StatementViewModel
+            Statement.AssignVariable assignVariable => new StatementViewModel("AssignVariable")
             {
-                Type = "AssignVariable",
                 VariableName = assignVariable.Name,
                 VariableValue = assignVariable.Value switch
                 {
@@ -151,15 +150,13 @@ public class BuildController(
                 }
             },
 
-            Statement.GotoStoryAct gotoAct => new StatementViewModel
+            Statement.GotoStoryAct gotoAct => new StatementViewModel("GotoStoryAct")
             {
-                Type = "GotoStoryAct",
                 TargetStoryActId = gotoAct.StoryActId,
             },
 
-            Statement.IfElse ifElse => new StatementViewModel
+            Statement.IfElse ifElse => new StatementViewModel("IfElse")
             {
-                Type = "IfElse",
                 ConditionVariable = ifElse.Condition switch
                 {
                     Expression.Variable varExpr => varExpr.Name,
