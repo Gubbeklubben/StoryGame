@@ -14,5 +14,6 @@ public interface IStoryRepository
     Task DeleteStoryAsync(int id);
     Task<StoryAct> GetRootStoryActAsync(Story story);
     Task UpdateStoryActAsync(StoryAct storyAct);
-    
+    Task SetRootStoryActAsync(int storyId, int storyActId);
+    Task<StoryAct> AddStoryActAndSetRootIfEmptyAsync(int storyId, StoryAct storyAct);
 }

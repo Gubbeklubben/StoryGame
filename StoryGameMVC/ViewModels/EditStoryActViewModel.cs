@@ -16,4 +16,5 @@ public record EditStoryActViewModel
     public required List<ChoiceViewModel> Choices { get; init; } = [];
 
     public IEnumerable<(int StoryActId, string Title)> StoryActs { get; init; } = [];
+    public int? RootStoryActId { get; init; }
 }

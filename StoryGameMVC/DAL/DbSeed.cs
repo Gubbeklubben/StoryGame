@@ -23,7 +23,6 @@ public static class DbSeed
         {
             Title = "Prologue: A Call to Adventure",
             Description = "An elder in your village shows you a withered map, speaking of the Eye of the Serpent, a gem that can break the creeping curse destroying your lands. The journey is perilous. Do you accept?",
-            IsRoot = true
         };
         var braveResolve = new StoryAct
         {
@@ -180,8 +179,13 @@ public static class DbSeed
         };
 
 
-        context.Stories.Add(story);
-        context.SaveChanges(); // Save to generate IDs for all acts and the story.
+    context.Stories.Add(story);
+    context.SaveChanges(); // Save to generate IDs for all acts and the story.
+
+    // Record the canonical root on the story (first act = prologue).
+    story.RootStoryActId = prologue.StoryActId;
+    context.Stories.Update(story);
+    context.SaveChanges();
 
         // --- LOGIC: Define all variables, conditions, and navigation statements ---
 
