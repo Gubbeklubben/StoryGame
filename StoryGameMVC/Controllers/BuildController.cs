@@ -59,6 +59,7 @@ public class BuildController(
 
         if (!ModelState.IsValid)
         {
+            LogModelStateErrors();
             model.StoryActs = story.StoryActs.Select(sa => (sa.StoryActId, sa.Title));
             return View(nameof(EditStory), model);
         }
@@ -223,6 +224,7 @@ public class BuildController(
 
         if (!ModelState.IsValid)
         {
+            LogModelStateErrors();
             model = HydrateEditStoryActViewModel(model, story);
             return View(nameof(EditStoryAct), model);
         }
@@ -264,6 +266,17 @@ public class BuildController(
 
             _ => throw new NotImplementedException($"Statement view model type {svm.Type} not implemented in model conversion."),
         };
+    }
+    private void LogModelStateErrors()
+    {
+        foreach (var entry in ModelState)
+        {
+            foreach (var error in entry.Value.Errors)
+            {
+                logger.LogWarning("Validation failed for property {PropertyName}: {ErrorMessage}",
+                    entry.Key, error.ErrorMessage);
+            }
+        }
     }
 
     // Upload image action

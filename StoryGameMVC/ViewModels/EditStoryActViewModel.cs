@@ -13,7 +13,7 @@ public record EditStoryActViewModel
     [MaxLength(2000, ErrorMessage = "Description cannot exceed 2000 characters.")]
     public string? Description { get; init; }
 
-    public required List<ChoiceViewModel> Choices { get; init; }
+    public required List<ChoiceViewModel> Choices { get; init; } = [];
 
     public IEnumerable<(int StoryActId, string Title)> StoryActs { get; init; } = [];
 }
