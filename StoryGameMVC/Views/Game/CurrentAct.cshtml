@@ -1,30 +1,22 @@
 @model StoryAct
-@using System.Text.RegularExpressions
-
 @{
-    @* TODO: Remove this and hardcode the image paths during DB seeding. *@
-    // build candidate background paths: prefer slugified title (normalized), then id, then raw title
-    string Slugify(string title)
+    string imagePath;
+    if (!String.IsNullOrWhiteSpace(Model.ImagePath))
     {
-        string s = Regex.Replace(title.ToLowerInvariant(), "[^a-z0-9]+", "-")?.Trim('-') ?? string.Empty;
-        s = Regex.Replace(s, "-{2,}", "-");
-        return s;
+        imagePath = Model.ImagePath;
     }
-
-    string slug = Slugify(Model.Title);
-    string slugPath = Url.Content($"~/img/acts/{slug}.webp");
-    string idPath = Url.Content($"~/img/acts/{Model.StoryActId}.webp");
-    string titlePath = Url.Content($"~/img/acts/{Model.Title}.webp");
-
-    int random = new Random().Next(1, 10);
-    string randomPath = Url.Content($"~/img/random/{random}.webp");
+    else
+    {
+        int random = new Random().Next(1, 10);
+        imagePath = $"img/random/{random}.webp";
+    }
+    string imageUrl = Url.Content($"~/{imagePath}");
 }
 
 <div class="play-mode">
     <div class="row justify-content-center mt-4">
         <div class="col-12 col-md-10 col-lg-8">
-            <div class="card story-card"
-                style="background-image: url('@slugPath'), url('@idPath'), url('@titlePath'), url('@randomPath');">
+            <div class="card story-card" style="background-image: url('@imageUrl');">
 
                 <div class="card-header d-flex align-items-center">
                     <div>
@@ -85,3 +77,4 @@
             </div>
         </div>
     </div>
+</div>
