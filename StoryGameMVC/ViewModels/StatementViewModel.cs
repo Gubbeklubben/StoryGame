@@ -2,10 +2,8 @@ using System.ComponentModel.DataAnnotations;
 
 namespace StoryGameMVC.ViewModels;
 
-public record StatementViewModel : IValidatableObject
+public record StatementViewModel(string Type) : IValidatableObject
 {
-    public required string Type { get; init; }
-
     // AssignVariable properties
     public string VariableName { get; set; } = string.Empty;
     public bool VariableValue { get; set; } = true;
@@ -19,6 +17,8 @@ public record StatementViewModel : IValidatableObject
     public string ConditionVariable { get; set; } = string.Empty;
     public List<StatementViewModel> IfBranch { get; set; } = [];
     public List<StatementViewModel> ElseBranch { get; set; } = [];
+
+    
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {

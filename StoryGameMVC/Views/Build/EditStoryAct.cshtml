@@ -53,9 +53,8 @@
 
     @foreach (string statementType in new[] { "AssignVariable", "GotoStoryAct", "IfElse" }) {
         <script id="@statementType-template" type="text/html">
-            @await Html.PartialAsync("Statement/_" + statementType, new StatementViewModel
+            @await Html.PartialAsync("Statement/_" + statementType, new StatementViewModel(statementType)
             {
-                Type = statementType,
                 StoryId = Model.StoryId,
                 StoryActs = Model.StoryActs
             })
