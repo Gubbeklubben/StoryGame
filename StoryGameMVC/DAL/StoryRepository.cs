@@ -1,9 +1,10 @@
 using StoryGameMVC.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace StoryGameMVC.DAL;
 
-public class StoryRepository(StoryDbContext context) : IStoryRepository
+public class StoryRepository(StoryDbContext context, ILogger<StoryRepository> logger) : IStoryRepository
 {
     public async Task AddStoryAsync(Story story)
     {

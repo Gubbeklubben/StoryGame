@@ -1,43 +1,29 @@
 using System.Text.Json;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
 
 namespace StoryGameMVC.Middleware;
 
-public class GlobalExceptionHandlerMiddleware
+public class GlobalExceptionHandlerMiddleware(ILogger<GlobalExceptionHandlerMiddleware> logger) : IExceptionHandler
 {
-    private readonly RequestDelegate _next;
+    private readonly ILogger<GlobalExceptionHandlerMiddleware> _logger = logger;
 
-    public GlobalExceptionHandlerMiddleware(RequestDelegate next)
+    public async ValueTask<bool> TryHandleAsync(
+        HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
-        _next = next;
-    }
+        _logger.LogError(
+            exception, "Exception occurred: {Message}", exception.Message);
 
-    public async Task InvokeAsync(HttpContext context)
-    {
-        try
+        var problemDetails = new ProblemDetails
         {
-            await _next(context);
-        }
-        catch (Exception ex)
-        {
-            await HandleExceptionAsync(context, ex);
-        }
-    }
-
-    private Task HandleExceptionAsync(HttpContext context, Exception ex)
-    {
-        context.Response.ContentType = "application/json";
-        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
-
-        // Optionally log the exception using a logging service
-
-        var response = new
-        {
-            StatusCode = context.Response.StatusCode,
-            Message = "An unexpected error occurred. Please try again later."
+            Status = StatusCodes.Status500InternalServerError,
+            Title = "Server error"
         };
 
-        var jsonResponse = JsonSerializer.Serialize(response);
+        // Customize response content as needed
+        httpContext.Response.StatusCode = problemDetails.Status.Value;
+        await httpContext.Response.WriteAsJsonAsync(problemDetails, cancellationToken);
 
-        return context.Response.WriteAsync(jsonResponse);
+        return true; // Indicates the exception has been handled
     }
 }

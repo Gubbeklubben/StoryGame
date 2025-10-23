@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using StoryGameMVC.Services;
 using StoryGameMVC.DAL;
+using StoryGameMVC.Middleware;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -21,6 +22,8 @@ builder.Services.AddScoped<IUploadService, UploadService>();
 builder.Services.AddScoped<IGameEngine, GameEngine>();
 builder.Services.AddScoped<IStoryRepository, StoryRepository>();
 builder.Services.AddScoped<IGameStateRepository, GameStateRepository>();
+builder.Services.AddExceptionHandler<GlobalExceptionHandlerMiddleware>();
+builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 DbSeed.Seed(app);
@@ -28,10 +31,16 @@ DbSeed.Seed(app);
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
+    //app.UseExceptionHandler("/Home/Error");
+
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
+
+app.UseExceptionHandler(opt =>
+    {
+        Console.WriteLine(" In exception handler" );
+    });
 
 // Not in development please...
 //app.UseMiddleware<GlobalExceptionHandlerMiddleware>();
