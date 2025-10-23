@@ -16,8 +16,8 @@
 <body class="theme-retro">
     <!-- Skip link for keyboard users -->
     <a href="#active-content-anchor" class="skip-link" style="position:absolute;left:-999px;top:auto;padding:8px;background:#fff;color:#000;z-index:100;">Skip to content</a>
-    <header>
-        <nav class="navbar navbar-expand-md navbar-dark header-retro " role="navigation">
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-md navbar-dark header-retro" role="navigation">
             <div class="container-fluid">
                 <a class="navbar-brand d-flex align-items-center" asp-area="" asp-controller="Home" asp-action="Index">
                     <img src="~/img/pixel-avatar.svg" alt="logo" width="32" height="32" class="me-2 rounded" />
@@ -60,6 +60,7 @@
                             <a class="nav-link @(playActive ? "active" : "")" asp-area="" asp-controller="Game" asp-action="StoryList" aria-current="@(playActive ? "page" : null)"><i class="bi bi-play-circle-fill me-1" aria-hidden="true"></i>Play</a>
                         </li>
                     </ul>
+                    @await RenderSectionAsync("NavbarContent", required: false)
                 </div>
             </div>
         </nav>
