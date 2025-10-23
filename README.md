@@ -1,124 +1,44 @@
-# StoryGameMVC
+# ITPE3200 - Mandatory Assignment Basic Project 2025H
 
-Small ASP.NET Core MVC demo app demonstrating a choose-your-own-adventure story engine backed by SQLite.
+MVC Web Application MVP - Part 2 Submission
 
-![Screenshot](wwwroot/img/intro.webp)
+## Project overview
 
-## Quick overview
+This repository contains the Minimum Viable Product (MVP) for a web-based interactive game implemented with ASP.NET Core MVC. The goal for Part 2 is Task 3: "A web-based interactive game" implemented as a proof-of-concept.
 
-- ASP.NET Core (net8.0) MVC app.
-- EF Core with SQLite for persistence.
-- Seeds a demo story on startup so you can try the flow immediately.
+- Group: Gubbeklubben  
+- Technology stack: ASP.NET Core 8.0 (MVC)  
+- Database: EF Core with SQLite (AppDatabase.db)
+- Node.js version: v20.x LTS
 
 ## Prerequisites
 
 - .NET 8 SDK
-- Node.js (required for the MSBuild frontend build step) — tested with Node.js 20.x (LTS). Node.js 18.x or 20.x is recommended.
-- Visual Studio 2022, VS Code, or any preferred editor
+- Node.js (tested with v20.x LTS)
 
-## Getting Started
+## Build & Run
 
-### Build & run
+Open a terminal in the solution root (where StoryGameMVC.sln is located), then run:
 
-1. Clone this repository:
+```bash
+dotnet build
+dotnet run
+```
 
-   ```bash
-   git clone https://github.com/Gubbeklubben/StoryGameMVC.git
-   cd StoryGameMVC
-   ```
+The app will start and typically be available at the URL shown in the console (for example: <https://localhost:7228>).
 
-2. Restore and build:
+Note: On first run the application seeds the database with a playable demo story ("The Eye of the Serpent") via DbSeed, so you can immediately try the game.
 
-   ```bash
-   dotnet restore
-   dotnet build
-   ```
+## Technical compliance
 
-   The project includes an MSBuild target that runs `npm install` and copies frontend libs during build. If that fails, run `npm install` manually.
+- Entities & CRUD: Story, StoryAct and GameState; CRUD implemented for Story and partial support for StoryAct/Choice. (`Models/Story.cs`, `Models/StoryAct.cs`, `Models/GameState.cs`)  
+- Repository pattern & DAL: Interfaces and concrete repositories using EF Core. (`DAL/IStoryRepository.cs`, `DAL/StoryRepository.cs`)  
+- Asynchronous DB access: Repository methods implemented asynchronously. (`DAL/StoryRepository.cs`)  
+- Forms & validation: MVC forms with server-side validation. (`Controllers/BuildController.cs`, `Views/Build/`)  
+- Error handling & logging: Global exception middleware and built-in logging. (`Middleware/GlobalExceptionHandlerMiddleware.cs`, `Program.cs`)  
+- UX: Responsive "Retro" theme. (`wwwroot/css/site.retro.css`)
 
-3. Run:
+## Submission notes
 
-   ```bash
-   dotnet run
-   ```
-
-   Open the URL shown in the console (typically `https://localhost:5001` or `http://localhost:5000`), or check `Properties/launchSettings.json` for launch profiles.
-
-## Database & seed data
-
-- Default connection string is in `appsettings.json` (uses `Data Source=AppDatabase.db` by default).
-- On startup the app runs the DB seeder (see `Models/DbSeed.cs`) which currently recreates and seeds the database. Remove the recreate behavior in `DbSeed` if you want persistent data between runs.
-
-## Try the demo
-
-- From the home page click "Demo" to start the seeded story.
-- Game flow is implemented in `Controllers/GameController.cs`. Views are in `Views/Game/`.
-- Navigate through the story by selecting available choices at each step.
-
-## Project architecture
-
-### Data Models
-
-- Story: Represents a complete adventure with multiple acts
-- StoryAct: Individual scenes in the story
-- Choice: Options available to the player in each act
-- GameState: Tracks player progress through a story
-
-### Project layout (important files)
-
-- `Program.cs` — app startup, DB registration, seeding.
-- `StoryGameMVC.csproj` — project file, includes frontend build target.
-- `appsettings.json` — configuration and connection string.
-- `Models/AppDbContext.cs` — EF Core DbContext and model configuration.
-- `Models/DbSeed.cs` — demo data seeder.
-- `Controllers/GameController.cs` — endpoints for game flow.
-- `Views/Game/StoryAct.cshtml` — gameplay view.
-- `wwwroot/` — static assets and frontend scripts.
-- `package.json` — frontend dependencies (optional).
-
-## Creating Custom Stories
-
-To create your own story:
-
-1. Modify the seed data in `Models/DbSeed.cs`
-2. Follow the existing pattern of Story → StoryActs → Choices
-3. Restart the application to see your new story
-
-## Testing
-
-- No unit tests included by default. Add tests under a Tests project and run via:
-
-  ```bash
-  dotnet test
-  ```
-
-## Deployment
-
-- The app can be deployed to any environment supporting ASP.NET Core 8
-- For production, consider:
-  - Using a production-grade database
-  - Setting up proper authentication if needed
-  - Configuring HTTPS
-
-## Troubleshooting
-
-- If MSBuild frontend step fails on CI or your machine, ensure `node` and `npm` are on PATH and run `npm install` in the project root.
-- To keep data between runs, modify or remove `EnsureDeleted()` in `Models/DbSeed.cs`.
-- If you encounter database errors, try deleting the `AppDatabase.db` file and restart the application.
-
-## Contributing
-
-- This is demo/example code. If you plan to extend it, create feature branches and add tests for new behavior.
-- Please follow the existing code style and conventions.
-
-## License
-
-MIT License (consider adding a proper LICENSE file)  <!-- WARNING: Inconsistent guidance - either specify MIT License or note that it needs a license -->
-
-## FAQ
-
-- **Q: Can I use a different database?**  
-  A: Yes, modify the DbContext configuration in Program.cs and update dependencies.
-  
-- **Q: How do I add user accounts?**  
-  A: Consider integrating ASP.NET Core Identity for authentication.
+- Images used in the project are AI-generated (Google Gemini Imagen “nano banana”).  
+- The .zip submitted for the assignment excludes `/bin`, `/obj`, and `/node_modules` to reduce size.
