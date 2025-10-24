@@ -1,37 +1,30 @@
 @model StoryDetailsListViewModel
 
 <div class="mb-2">
-    <a class="text-decoration-none fs-5"
-        asp-controller="Build"
-        asp-action="EditStory"
-        asp-route-storyId="@Model.StoryId"
-    >
+    <a class="text-decoration-none fs-5" asp-controller="Build" asp-action="EditStory"
+        asp-route-storyId="@Model.StoryId">
         <i class="bi bi-gear me-2" style="vertical-align: text-bottom;"></i>Story Settings
     </a>
 </div>
 <div class="mb-2">
-    <a class="collapse-toggle text-decoration-none fs-5"
-        data-bs-toggle="collapse"
-        href="#story-acts-list"
-        role="button"
-        aria-expanded="true"
-        aria-controls="story-acts-list"
-    >
+    <a class="collapse-toggle text-decoration-none fs-5" data-bs-toggle="collapse" href="#story-acts-list" role="button"
+        aria-expanded="true" aria-controls="story-acts-list">
         <span class="collapse-arrow me-2">&#9660;</span>Story Acts
     </a>
     <div id="story-acts-list" class="collapse show">
         <ul class="mt-2 list-group">
             @foreach (var entry in Model.StoryActs)
             {
-                <li class="list-group-item p-0 @(entry.StoryActId == Model.ActiveStoryActId ? "active" : "")">
-                    <a asp-controller="Build"
-                        asp-action="EditStoryAct"
-                        asp-route-storyId="@Model.StoryId"
-                        asp-route-storyActId="@entry.StoryActId"
-                        class="d-block px-3 py-2 text-decoration-none text-dark list-group-item-action"
-                    >
-                        @entry.Title
-                    </a>
+                bool isActive = entry.StoryActId == Model.ActiveStoryActId;
+
+                <li class="list-group-item p-0 @(isActive ? "active" : "")">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <a asp-controller="Build" asp-action="EditStoryAct" asp-route-storyId="@Model.StoryId"
+                            asp-route-storyActId="@entry.StoryActId"
+                            class="d-block px-3 py-2 text-decoration-none text-dark list-group-item-action flex-grow-1">
+                            @entry.Title
+                        </a>
+                    </div>
                 </li>
             }
         </ul>

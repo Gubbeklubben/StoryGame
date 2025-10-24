@@ -10,7 +10,7 @@ public class StoryRepository(StoryDbContext context) : IStoryRepository
         await context.Stories.AddAsync(story);
         await context.SaveChangesAsync();
     }
-    
+
     public async Task UpdateStoryAsync(Story story)
     {
         context.Stories.Update(story);
@@ -22,11 +22,11 @@ public class StoryRepository(StoryDbContext context) : IStoryRepository
         var story = await context.Stories.FindAsync(storyId);
         if (story == null)
             return;
-        
+
         context.Stories.Remove(story);
         await context.SaveChangesAsync();
     }
-    
+
     public async Task<Story?> FindStoryAsync(int storyId)
     {
         return await context.Stories.FindAsync(storyId);
@@ -54,6 +54,22 @@ public class StoryRepository(StoryDbContext context) : IStoryRepository
             .FirstOrDefaultAsync(act => act.StoryActId == storyActId);
     }
 
+    public async Task SetRootStoryActAsync(int storyId, int storyActId)
+    {
+        var story = await context.Stories.FindAsync(storyId);
+        if (story == null)
+            throw new InvalidOperationException("Story not found");
+
+        // Ensure the story act exists and belongs to the provided story.
+        var act = await context.StoryActs.FindAsync(storyActId);
+        if (act == null || act.StoryId != storyId)
+            throw new InvalidOperationException("Story act not found or does not belong to the specified story");
+
+        story.RootStoryActId = storyActId;
+        context.Stories.Update(story);
+        await context.SaveChangesAsync();
+    }
+
     public async Task<IEnumerable<Story>> GetAllStoriesAsync()
     {
         return await context.Stories
@@ -63,16 +79,43 @@ public class StoryRepository(StoryDbContext context) : IStoryRepository
 
     public async Task<StoryAct> GetRootStoryActAsync(Story story)
     {
-        return await context.Entry(story)
-            .Collection(s => s.StoryActs)
-            .Query()
-            .Where(act => act.IsRoot)
-            .FirstOrDefaultAsync() ?? throw new InvalidOperationException("Story has no root act");
+        if (story.RootStoryActId == null)
+            throw new InvalidOperationException("Story has no root act");
+
+        var rootAct = await context.StoryActs.FindAsync(story.RootStoryActId.Value);
+        return rootAct ?? throw new InvalidOperationException("Root act not found");
     }
 
     public async Task UpdateStoryActAsync(StoryAct storyAct)
     {
         context.StoryActs.Update(storyAct);
         await context.SaveChangesAsync();
+    }
+
+    public async Task<StoryAct> AddStoryActAndSetRootIfEmptyAsync(int storyId, StoryAct storyAct)
+    {
+        // Begin a transaction so adding the act and (optionally) setting the root are atomic.
+        await using var tx = await context.Database.BeginTransactionAsync();
+
+        // Ensure the story exists and get its current root id.
+        var story = await context.Stories.FirstOrDefaultAsync(s => s.StoryId == storyId);
+        if (story == null)
+            throw new InvalidOperationException("Story not found");
+
+        // Associate the new act and persist it to generate the ID.
+        storyAct.StoryId = storyId;
+        await context.StoryActs.AddAsync(storyAct);
+        await context.SaveChangesAsync();
+
+        // If the story had no root, set the newly created act as root and persist.
+        if (story.RootStoryActId == null)
+        {
+            story.RootStoryActId = storyAct.StoryActId;
+            context.Stories.Update(story);
+            await context.SaveChangesAsync();
+        }
+
+        await tx.CommitAsync();
+        return storyAct;
     }
 }

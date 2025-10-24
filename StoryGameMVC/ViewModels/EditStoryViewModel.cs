@@ -13,4 +13,5 @@ public record EditStoryViewModel
     public string? Description { get; init; }
 
     public IEnumerable<(int StoryActId, string Title)> StoryActs { get; set; } = [];
+    public int? RootStoryActId { get; set; }
 }
