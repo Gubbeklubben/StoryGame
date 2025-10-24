@@ -124,7 +124,6 @@ public class BuildController(
             Title = storyAct.Title,
             Description = storyAct.Description,
             Choices = [.. storyAct.Choices.Select(c => new ChoiceViewModel {
-                ChoiceId = c.ChoiceId,
                 Text = c.Text,
                 Statements = [.. c.Statements.Select(ConvertStatementToViewModel)]
             })]
