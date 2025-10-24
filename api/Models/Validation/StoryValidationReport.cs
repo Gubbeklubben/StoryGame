@@ -2,5 +2,7 @@ namespace StoryGameMVC.Models.Validation;
 
 public record StoryValidationReport(
     int StoryId,
-    bool IsStoryValid,
-    IEnumerable<StoryValidationError> Errors);
+    IEnumerable<StoryValidationError> Errors)
+{
+    public bool IsStoryValid => !Errors.Any();
+}

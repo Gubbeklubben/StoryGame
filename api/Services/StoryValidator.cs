@@ -49,7 +49,7 @@ public class StoryValidator :
         DetectIsolatedActs(story.StoryActs);
         CheckVariableStates();
         
-        return new StoryValidationReport(story.StoryId, _errors.Count == 0, _errors);
+        return new StoryValidationReport(story.StoryId, _errors);
     }
 
     private void Validate(StoryAct storyAct)
