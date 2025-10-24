@@ -3,7 +3,7 @@
 
 <div class="col-auto statement-property">
     <div class="d-flex align-items-center gap-2">
-        <select asp-for="TargetStoryActId" class="form-select form-select-sm w-auto">
+        <select asp-for="TargetStoryActId" class="form-select form-select-sm w-auto goto-story-act-dropdown">
             <option value="0">&nbsp;</option>
             @foreach (var act in Model.StoryActs!)
             {
@@ -20,8 +20,8 @@
 
         <a asp-controller="Build" asp-action="EditStoryAct" asp-route-storyId="@Model.StoryId"
             asp-route-storyActId="@Model.TargetStoryActId"
-            class="btn btn-sm btn-outline-secondary @(Model.TargetStoryActId == 0 ? "disabled" : "")"
-            title="go to chosen act">
+            class="btn btn-sm btn-outline-secondary goto-story-act-button @(Model.TargetStoryActId == 0 ? "disabled" : "")"
+            title="Go to chosen act">
             @Html.Raw("&#8594;")
         </a>
     </div>
