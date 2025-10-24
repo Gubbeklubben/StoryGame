@@ -15,8 +15,7 @@
         <ul class="mt-2 list-group">
             @foreach (var entry in Model.StoryActs)
             {
-                var isActive = entry.StoryActId == Model.ActiveStoryActId;
-                var isRoot = entry.StoryActId == Model.RootStoryActId;
+                bool isActive = entry.StoryActId == Model.ActiveStoryActId;
 
                 <li class="list-group-item p-0 @(isActive ? "active" : "")">
                     <div class="d-flex align-items-center justify-content-between">

@@ -194,7 +194,6 @@ public class BuildController(
         return evm with
         {
             StoryActs = story.StoryActs.Select(sa => (sa.StoryActId, sa.Title)),
-            RootStoryActId = story.RootStoryActId,
             Choices = [.. evm.Choices
                 .Select(cvm => cvm with
                 {
