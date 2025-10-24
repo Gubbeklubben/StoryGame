@@ -45,13 +45,14 @@
                 <input asp-for="Choices[i].Text" class="form-control"/>
                 <span asp-validation-for="Choices[i].Text" class="text-danger"></span>
 
-                <div class="ms-5 mt-3"> @* For horizontal indentation of effects list *@
+            <div class="row ms-5 gx-2">
+                <div class="col-auto d-flex align-items-end">
                     Effects
-                    @* Note: A partial view cannot be used here, as it is unaware of its parent and does not prefix
-                        its form fields (with Choices[i].Statements in this case), which renders the resulting form data unusable.
-                        This is hard to work around for a recursive form, but using EditorFor all the way down solves the problem. *@
-                    @Html.EditorFor(m => m.Choices[i].Statements, templateName: "StatementList")
                 </div>
+                @* Note: A partial view cannot be used here, as it is unaware of its parent and does not prefix
+                    its form fields (with Choices[i].Statements in this case), which renders the resulting form data unusable.
+                    This is hard to work around for a recursive form, but using EditorFor all the way down solves the problem. *@
+                @Html.EditorFor(m => m.Choices[i].Statements, templateName: "StatementList")
             </div>
         }
 
@@ -67,26 +68,46 @@
 
 @section Scripts {
 
+    <script id="StatementType-template" type="text/html">
+        @await Html.PartialAsync("EditorTemplates/StatementViewModel",
+            model: new StatementViewModel(string.Empty))
+    </script>
+
     @foreach (string statementType in new[] { "AssignVariable", "GotoStoryAct", "IfElse" }) {
         <script id="@statementType-template" type="text/html">
-            @await Html.PartialAsync("Statement/_" + statementType, new StatementViewModel(statementType)
-            {
-                StoryId = Model.StoryId,
-                StoryActs = Model.StoryActs
-            })
+            @await Html.PartialAsync("Statement/_" + statementType,
+                model: new StatementViewModel(statementType)
+                {
+                    StoryId = Model.StoryId,
+                    StoryActs = Model.StoryActs
+                })
         </script>
     }
 
     <script>
-
         $(document).ready(function () {
             var form = $("#update-story-act-form");
 
             if (!form.length) return;
-            attachSubmitListeners(form);
+            
+            form.on("change", "select:not(.statement-type-dropdown)", function () {
+                form.submit();
+            });
 
-            // 3. For statement type dropdown, update client DOM instead of submitting form
-            form.find(".statement-type-dropdown").on("change", function () {
+            form.on("focus", "input, textarea", function () {
+                $(this).data("initialValue", $(this).val());
+            });
+
+            form.on("blur", "input, textarea", function () {
+                const $this = $(this);
+                const initialValue = $this.data("initialValue");
+                if (initialValue !== $this.val()) {
+                    form.submit();
+                }
+            });
+
+            // For statement type dropdown, update client DOM instead of submitting form
+            form.on("change", ".statement-type-dropdown", function () {
                 let $this = $(this);
                 let type = $this.val();
 
@@ -94,7 +115,7 @@
                 let template = document.querySelector(`#${type}-template`);
                 if (!template) return;
 
-                const statementBlock = $this.closest('.statement-block');
+                const statementBlock = $this.closest('.statement');
 
                 // Remove current statement-property
                 statementBlock.find('.statement-property').remove();
@@ -107,33 +128,39 @@
 
                 // Apply prefix to all new inputs
                 applyDataPrefix($newFields, statementBlock.data('prefix'));
-
-                // Re-attach focus/blur change detection to new inputs
-                attachSubmitListeners(form, $newFields);
-            });
-        });
-
-        function attachSubmitListeners(form, container = form) {
-
-            // 1. Submit on <select> change
-            container.find("select:not(.statement-type-dropdown)").on("change", function () {
-                form.submit();
             });
 
-            // 2. Track <input> and <textarea> for changes
-            container.find("input, textarea").on("focus", function () {
-                $(this).data("initialValue", $(this).val());
-            }).on("blur", function () {
-                let $this = $(this);
-                let initialValue = $this.data("initialValue");
-                let currentValue = $this.val();
-                if (initialValue !== currentValue) {
+            form.on("click", ".add-statement-button", function () {
+                const $list = $(this).closest('.statement-list-controls').next('.statement-list');
+                const prefix = $list.data('prefix');
+
+                const template = document.querySelector('#StatementType-template');
+                if (!template) return;
+
+                const $newFields = $(template.innerHTML);
+                $newFields.find("select.statement-type-dropdown").val(null);
+
+                // Assign a unique index using the counter
+                const index = $list.data('statement-counter');
+                $list.data('statement-counter', index + 1);
+                applyDataPrefix($newFields, `${prefix}[${index}]`);
+
+                $list.append($newFields);
+            });
+
+            form.on("click", ".delete-statement-button", function (e) {
+                const $button = $(this);
+
+                // Optional: confirm action
+                if (confirm("Are you sure you want to delete this statement?")) {
+                    $button.closest(".statement").remove();
                     form.submit();
                 }
             });
-        }
+        });
 
         function applyDataPrefix($container, prefix) {
+            $container.data('prefix', prefix);
             $container.find('input, textarea, select').each(function () {
                 let $input = $(this);
                 let name = $input.attr('name');

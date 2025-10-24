@@ -18,8 +18,6 @@ public record StatementViewModel(string Type) : IValidatableObject
     public List<StatementViewModel> IfBranch { get; set; } = [];
     public List<StatementViewModel> ElseBranch { get; set; } = [];
 
-    
-
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         switch (Type)

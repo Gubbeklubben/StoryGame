@@ -2,17 +2,17 @@
 @model StatementViewModel
 
 @* Use grid to set up a column of labels If/Then/Else, and another column containing actual form components.
-    The grid ensures the components are horizontally aligned. Note that StatementList comes wrapped in its own div. *@
-<div class="col-auto w-100 d-grid gap-2 mt-2 statement-property" style="grid-template-columns: auto 1fr">
-    <div class="pe-1 pt-2">If</div>
-    <div>
-        <input asp-for="ConditionVariable" class="form-control w-auto" />
+    The grid ensures the components are horizontally aligned. Note that StatementList provides its own divs. *@
+<div class="col-auto w-100 d-grid gap-2 mt-2 statement-property" style="grid-template-columns: auto auto 1fr">
+    <div class="pt-1">If</div>
+    <div style="grid-column: 2 / -1"> @* Span till end of row *@
+        <input asp-for="ConditionVariable" class="form-control form-control-sm w-auto" />
         <span asp-validation-for="ConditionVariable" class="text-danger"></span>
     </div>
 
-    <div class="pe-1 pt-2">Then</div>
+    <div class="pt-1">Then</div>
     @Html.EditorFor(m => m.IfBranch, templateName: "StatementList")
 
-    <div class="pe-1 pt-2">Else</div>
+    <div class="pt-1">Else</div>
     @Html.EditorFor(m => m.ElseBranch, templateName: "StatementList")
 </div>

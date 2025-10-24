@@ -9,5 +9,5 @@ public record ChoiceViewModel
     [Required(ErrorMessage = "Choice text is required.")]
     public required string Text { get; init; }
 
-    public required List<StatementViewModel> Statements { get; init; }
+    public required List<StatementViewModel> Statements { get; init; } = [];
 }
