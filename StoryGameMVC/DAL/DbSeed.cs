@@ -208,14 +208,13 @@ public static class DbSeed
             StoryActs = { prologue, braveResolve, cunningResolve, returnToVillage, preparedAtMarket, purchasedRope, crossroads, forestPath, mountainRoute, oldCabin, chestReward, journalInsight, hiddenCave, caveMarkings, tooDark, ruinsEntrance, decipheredSymbols, failedDecipher, innerSanctum, foundRelic, relicRestored, lostForever, heavyPrice, fellFromMountain, poisoned, bandits, drowned, cursedChest, crushedInCave, entombed }
         };
 
+        context.Stories.Add(story);
+        context.SaveChanges(); // Save to generate IDs for all acts and the story.
 
-    context.Stories.Add(story);
-    context.SaveChanges(); // Save to generate IDs for all acts and the story.
-
-    // Record the canonical root on the story (first act = prologue).
-    story.RootStoryActId = prologue.StoryActId;
-    context.Stories.Update(story);
-    context.SaveChanges();
+        // Record the canonical root on the story (first act = prologue).
+        story.RootStoryActId = prologue.StoryActId;
+        context.Stories.Update(story);
+        context.SaveChanges();
 
         // --- LOGIC: Define all variables, conditions, and navigation statements ---
 

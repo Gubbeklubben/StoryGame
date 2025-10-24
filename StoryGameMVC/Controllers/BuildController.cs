@@ -82,27 +82,27 @@ public class BuildController(
     }
 
     [HttpPost]
-public async Task<IActionResult> AddStoryAct(int storyId)
-{
-    var story = await repository.FindStoryAsync(storyId);
-    if (story == null)
-        return BadRequest();
-
-    var storyAct = new StoryAct
+    public async Task<IActionResult> AddStoryAct(int storyId)
     {
-        Title = "New Act",
-        Description = string.Empty
-    };
+        var story = await repository.FindStoryAsync(storyId);
+        if (story == null)
+            return BadRequest();
 
-    // Use atomic repository method that adds the act and sets root if empty.
-    var persistedAct = await repository.AddStoryActAndSetRootIfEmptyAsync(storyId, storyAct);
+        var storyAct = new StoryAct
+        {
+            Title = "New Act",
+            Description = string.Empty
+        };
 
-    return RedirectToAction(nameof(EditStoryAct), new
-    {
-        storyId = storyId,
-        storyActId = persistedAct.StoryActId
-    });
-}
+        // Use atomic repository method that adds the act and sets root if empty.
+        var persistedAct = await repository.AddStoryActAndSetRootIfEmptyAsync(storyId, storyAct);
+
+        return RedirectToAction(nameof(EditStoryAct), new
+        {
+            storyId,
+            storyActId = persistedAct.StoryActId
+        });
+    }
 
     [HttpPost]
     public async Task<IActionResult> SetRootAct(int storyId, int storyActId)
@@ -118,6 +118,7 @@ public async Task<IActionResult> AddStoryAct(int storyId)
         await repository.SetRootStoryActAsync(storyId, storyActId);
         return RedirectToAction(nameof(EditStory), new { storyId = storyId });
     }
+
     [HttpGet]
     public async Task<IActionResult> EditStoryAct(int storyId, int storyActId)
     {
