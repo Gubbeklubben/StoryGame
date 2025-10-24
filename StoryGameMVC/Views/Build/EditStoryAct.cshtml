@@ -256,6 +256,25 @@
                 // Apply prefix to all new inputs
                 applyDataPrefix($newFields, statement.data('prefix'));
             });
+
+            // Update destination for "Go to Story Act" jump buttons when destination changes
+            $form.on('change', '.goto-story-act-dropdown', function() {
+                const $this = $(this);
+                const targetActId = $this.val();
+                const $button = $this.siblings('.goto-story-act-button');                
+                
+                // Update href with new storyActId parameter
+                let u = new URL($button.attr('href'), location.origin);
+                u.searchParams.set('storyActId', targetActId);
+                $button.attr('href', u.pathname + '?' + u.searchParams.toString());
+
+                // Toggle button disabled state if the blank option was selected
+                if (targetActId == 0) {
+                    $button.addClass('disabled');
+                } else {
+                    $button.removeClass('disabled');
+                }
+            });
         });
     </script>
 }
