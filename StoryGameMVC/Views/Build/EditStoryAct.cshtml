@@ -29,25 +29,17 @@
             <span asp-validation-for="Description" class="text-danger"></span>
         </div>
 
-        @for (var i = 0; i < Model.Choices.Count; i++)
-        {
-            <div>
-                <input type="hidden" asp-for="Choices[i].ChoiceId" />
-                <label asp-for="Choices[i].Text">Choice @(i + 1)</label>
-                <input asp-for="Choices[i].Text" class="form-control" />
-                <span asp-validation-for="Choices[i].Text" class="text-danger"></span>
-            </div>
+        Choices
+        <div id="choices-container" class="d-flex flex-column gap-2">
+            @for (var i = 0; i < Model.Choices.Count; i++) {
+                @* Use EditorFor so we don't have to keep track of recursive input name prefixes ourselves *@
+                @Html.EditorFor(m => m.Choices[i])
+            }
+        </div>
 
-            <div class="row ms-5 gx-2">
-                <div class="col-auto d-flex align-items-end">
-                    Effects
-                </div>
-                @* Note: A partial view cannot be used here, as it is unaware of its parent and does not prefix
-                    its form fields (with Choices[i].Statements in this case), which renders the resulting form data unusable.
-                    This is hard to work around for a recursive form, but using EditorFor all the way down solves the problem. *@
-                @Html.EditorFor(m => m.Choices[i].Statements, templateName: "StatementList")
-            </div>
-        }
+        <div>
+            <button type="button" class="btn btn-primary" id="add-choice-button">Add New Choice</button>
+        </div>
     </div>
 </form>
 
@@ -62,9 +54,14 @@
 
 @section Scripts {
 
-    <script id="StatementType-template" type="text/html">
+    <script id="statement-type-template" type="text/html">
         @await Html.PartialAsync("EditorTemplates/StatementViewModel",
             model: new StatementViewModel())
+    </script>
+
+    <script id="choice-template" type="text/html">
+        @await Html.PartialAsync("EditorTemplates/ChoiceViewModel",
+            model: new ChoiceViewModel())
     </script>
 
     @foreach (string statementType in new[] { "AssignVariable", "GotoStoryAct", "IfElse" }) {
@@ -81,6 +78,8 @@
 
     <script>
         let hasUnsavedChanges = false;
+        let choiceCounter = @Model.Choices.Count; // To track choice indexes
+
         function showSaveChangesButton() {
             if (hasUnsavedChanges) return;
             hasUnsavedChanges = true;
@@ -88,18 +87,68 @@
             $('#entity-save-status').addClass('d-none');
         }
 
-        $(document).ready(function () {
+        // Update "Choice 1", "Choice 2" .. etc. after deletion
+        function updateChoiceLabels() {
+            $('#choices-container .choice').each(function(index) {
+                $(this).find('label').first().text('Choice ' + (index + 1));
+            });
+        }        
+
+        // Generic reindexer for a collection container.
+        // token is the collection name, e.g. 'Choices' or 'Statements'
+        function reindexCollection($list, token) {
+            const nameRegex = new RegExp(token + '\\[\\d+\\]', 'g');
+            const idRegex = new RegExp(token + '_\\d+__', 'g');
+            
+            $list.children().each(function(index) {
+
+                // update input/select/textarea names
+                $(this).find('input, select, textarea').each(function() {
+                    let name = $(this).attr('name');
+                    if (!name) return;
+                    name = name.replace(nameRegex, token + '[' + index + ']');
+                    $(this).attr('name', name);
+                });
+
+                // update data-prefix attributes (used by applyDataPrefix)
+                $(this).find('[data-prefix]').each(function() {
+                    let prefix = $(this).data('prefix');
+                    if (!prefix) return;
+                    prefix = prefix.replace(nameRegex, token + '[' + index + ']');
+                    $(this).data('prefix', prefix);
+                });
+            });
+        }
+
+        function applyDataPrefix($container, prefix) {
+            $container.data('prefix', prefix);
+            $container.find('[data-prefix]').each(function() {
+                const $list = $(this);
+                const listPrefix = $list.data('prefix');
+                $list.data('prefix', prefix + '.' + listPrefix);
+            });
+            $container.find('input, textarea, select').each(function() {
+                const $input = $(this);
+                const name = $input.attr('name');
+                if (!name) return;
+                $input.attr('name', prefix + '.' + name);
+            });
+        }
+
+        $(document).ready(function() {
+            updateChoiceLabels();
+
             if ($('.field-validation-error').length > 0) {
                 showSaveChangesButton();
             }
 
             const $form = $('#update-story-act-form');
 
-            $form.on('input change', 'input, textarea, select', function () {
+            $form.on('input change', 'input, textarea, select', function() {
                 showSaveChangesButton();
             });
 
-            $form.on('submit', function () {
+            $form.on('submit', function() {
                 hasUnsavedChanges = false;
                 $('#save-changes-button').text('Saving \u2026').prop('disabled', true);
             });
@@ -117,7 +166,38 @@
                 hideLoader();
             });
 
-            $form.on("change", ".statement-type-dropdown", function () {
+            // Add new choice button
+            $('#add-choice-button').on('click', function() {
+                const template = document.querySelector('#choice-template');
+                if (!template) return;
+
+                const $newChoice = $(template.innerHTML);
+
+                // Assign a unique index using the counter
+                const index = choiceCounter++;
+                const prefix = `Choices[${index}]`;
+                applyDataPrefix($newChoice, prefix);
+                $newChoice.find('input[name="Choices.Index"]').val(index);
+
+                $('#choices-container').append($newChoice);
+                updateChoiceLabels();
+                showSaveChangesButton();
+            });
+
+            // Delete choice button (with reindex + auto-save)
+            $form.on('click', '.delete-choice-button', function() {
+                const $button = $(this);
+
+                if (confirm("Are you sure you want to delete this choice?")) {
+                    $button.closest('.choice').remove();
+                    // Reindex choices so model binder sees contiguous indices
+                    reindexCollection($('#choices-container'), 'Choices');
+                    updateChoiceLabels();
+                    $form.submit();
+                }
+            });
+
+            $form.on("change", ".statement-type-dropdown", function() {
                 const $this = $(this);
                 const type = $this.val();
 
@@ -140,11 +220,11 @@
                 applyDataPrefix($newFields, statement.data('prefix'));
             });
 
-            $form.on("click", ".add-statement-button", function () {
+            $form.on("click", ".add-statement-button", function() {
                 const $list = $(this).closest('.statement-list-controls').next('.statement-list');
                 const prefix = $list.data('prefix');
 
-                const template = document.querySelector('#StatementType-template');
+                const template = document.querySelector('#statement-type-template');
                 if (!template) return;
 
                 const $newFields = $(template.innerHTML);
@@ -156,33 +236,24 @@
 
                 $list.append($newFields);
 
+                // After adding, ensure statement indices are tracked
+                reindexCollection($list, 'Statements');
+
                 showSaveChangesButton();
             });
 
-            $form.on("click", ".delete-statement-button", function () {
+            $form.on("click", ".delete-statement-button", function() {
                 const $button = $(this);
 
-                // Optional: confirm action
                 if (confirm("Are you sure you want to delete this statement?")) {
-                    $button.closest(".statement").remove();
+                    const $stmt = $button.closest(".statement");
+                    const $list = $stmt.closest('.statement-list');
+                    $stmt.remove();
+                    // reindex statements within this list and reparse validation
+                    reindexCollection($list, 'Statements');
                     $form.submit();
                 }
             });
         });
-
-        function applyDataPrefix($container, prefix) {
-            $container.data('prefix', prefix);
-            $container.find('[data-prefix]').each(function() {
-                const $list = $(this);
-                const listPrefix = $list.data('prefix');
-                $list.data('prefix', prefix + '.' + listPrefix);
-            });
-            $container.find('input, textarea, select').each(function () {
-                const $input = $(this);
-                const name = $input.attr('name');
-                if (!name) return;
-                $input.attr('name', prefix + '.' + name);
-            });
-        }
     </script>
 }

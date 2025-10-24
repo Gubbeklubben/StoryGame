@@ -4,10 +4,8 @@ namespace StoryGameMVC.ViewModels;
 
 public record ChoiceViewModel
 {
-    public required int ChoiceId { get; init; }
-
     [Required(ErrorMessage = "Choice text is required.")]
-    public required string Text { get; init; }
+    public string Text { get; init; } = string.Empty;
 
-    public required List<StatementViewModel> Statements { get; init; } = [];
+    public List<StatementViewModel> Statements { get; init; } = [];
 }
