@@ -16,6 +16,7 @@ public class BuildController(
     {
         // TODO: Filter out unpublished
         var stories = await repository.GetAllStoriesAsync();
+        logger.LogInformation("Retrieved {storyCount} stories for build index", stories.Count());
         return View(stories);
     }
 
@@ -29,6 +30,7 @@ public class BuildController(
         };
 
         await repository.AddStoryAsync(story);
+        logger.LogInformation("Created new story with storyId {storyId}", story.StoryId);
         return RedirectToAction(nameof(EditStory), new { storyId = story.StoryId });
     }
 
@@ -37,7 +39,10 @@ public class BuildController(
     {
         var story = await repository.FindStoryAsyncIncludeActs(storyId);
         if (story == null)
+        {
+            logger.LogWarning("Attempted to edit non-existent story with storyId {storyId}", storyId);
             return BadRequest();
+        }
 
         var viewModel = new EditStoryViewModel
         {
@@ -48,6 +53,7 @@ public class BuildController(
             RootStoryActId = story.RootStoryActId
         };
 
+        logger.LogInformation("Editing story with storyId {storyId}", storyId);
         return View(viewModel);
     }
 
@@ -56,10 +62,14 @@ public class BuildController(
     {
         var story = await repository.FindStoryAsyncIncludeActs(model.StoryId);
         if (story == null)
+        {
+            logger.LogWarning("Attempted to update non-existent story with storyId {storyId}", model.StoryId);
             return BadRequest();
+        }
 
         if (!ModelState.IsValid)
         {
+            logger.LogWarning("Model state invalid when updating story with storyId {storyId}", model.StoryId);
             LogModelStateErrors();
             model.StoryActs = story.StoryActs.Select(sa => (sa.StoryActId, sa.Title));
             return View(nameof(EditStory), model);
@@ -69,6 +79,7 @@ public class BuildController(
         story.Description = model.Description;
 
         await repository.UpdateStoryAsync(story);
+        logger.LogInformation("Updated story with storyId {storyId}", story.StoryId);
         return RedirectToAction(nameof(EditStory), new { storyId = story.StoryId });
     }
 
@@ -76,6 +87,7 @@ public class BuildController(
     public async Task<IActionResult> DeleteStory(int storyId)
     {
         await repository.DeleteStoryAsync(storyId);
+        logger.LogInformation("Deleted story with storyId {storyId}", storyId);
         return RedirectToAction(nameof(Index));
     }
 
@@ -84,7 +96,10 @@ public class BuildController(
     {
         var story = await repository.FindStoryAsync(storyId);
         if (story == null)
+        {
+            logger.LogWarning("Attempted to add story act to non-existent story with storyId {storyId}", storyId);
             return BadRequest();
+        }
 
         var storyAct = new StoryAct
         {
@@ -94,6 +109,9 @@ public class BuildController(
 
         // Use atomic repository method that adds the act and sets root if empty.
         var persistedAct = await repository.AddStoryActAndSetRootIfEmptyAsync(storyId, storyAct);
+
+        logger.LogInformation("Added new story act with storyActId {storyActId} to storyId {storyId}",
+            persistedAct.StoryActId, storyId);
 
         return RedirectToAction(nameof(EditStoryAct), new
         {
@@ -107,13 +125,20 @@ public class BuildController(
     {
         var story = await repository.FindStoryAsyncIncludeActs(storyId);
         if (story == null)
+        {
+            logger.LogWarning("Attempted to set root act for non-existent story with storyId {storyId}", storyId);
             return BadRequest();
+        }
 
         var storyAct = await repository.FindStoryActAsync(storyActId);
         if (storyAct == null || storyAct.StoryId != storyId)
+        {
+            logger.LogWarning("Attempted to set root act to invalid storyActId {storyActId} for storyId {storyId}", storyActId, storyId);
             return BadRequest();
+        }
 
         await repository.SetRootStoryActAsync(storyId, storyActId);
+        logger.LogInformation("Set root act to storyActId {storyActId} for storyId {storyId}", storyActId, storyId);
         return RedirectToAction(nameof(EditStory), new { storyId });
     }
 
@@ -122,14 +147,24 @@ public class BuildController(
     {
         var story = await repository.FindStoryAsyncIncludeActs(storyId);
         if (story == null)
+        {
+            logger.LogWarning("Attempted to edit story act for non-existent story with storyId {storyId}", storyId);
             return BadRequest();
+        }
 
         var storyAct = await repository.FindStoryActAsync(storyActId);
         if (storyAct == null)
+        {
+            logger.LogWarning("Attempted to edit non-existent story act with storyActId {storyActId}", storyActId);
             return BadRequest();
+        }
 
         if (storyAct.StoryId != story.StoryId)
-            return BadRequest(); // Story act does not belong to the specified story
+        {
+            logger.LogWarning("Attempted to edit story act with storyActId {storyActId} that does not belong to storyId {storyId}",
+                storyActId, storyId);
+            return BadRequest();
+        }
 
         var viewModel = new EditStoryActViewModel
         {
@@ -144,7 +179,7 @@ public class BuildController(
         };
 
         viewModel = HydrateEditStoryActViewModel(viewModel, story);
-
+        logger.LogInformation("Editing story act with storyActId {storyActId} for storyId {storyId}", storyActId, storyId);
         return View(viewModel);
     }
 
@@ -195,7 +230,8 @@ public class BuildController(
                 .Select(cvm => cvm with
                 {
                     Statements = [.. cvm.Statements.Select(svm => HydrateStatementViewModel(svm, story))]
-                })]
+                })
+            ]
         };
     }
 
@@ -217,7 +253,7 @@ public class BuildController(
                 StoryActs = story.StoryActs.Select(sa => (sa.StoryActId, sa.Title))
             },
 
-            null => svm,
+            null => svm, // User has added a new statement but not selected type yet
 
             _ => throw new NotImplementedException($"Statement view model type {svm.Type} not implemented in hydration."),
         };
@@ -228,17 +264,28 @@ public class BuildController(
     {
         var story = await repository.FindStoryAsyncIncludeActs(model.StoryId);
         if (story == null)
+        {
+            logger.LogWarning("Attempted to update story act for non-existent story with storyId {storyId}", model.StoryId);
             return BadRequest();
+        }
 
         var storyAct = await repository.FindStoryActAsync(model.StoryActId);
         if (storyAct == null)
+        {
+            logger.LogWarning("Attempted to update non-existent story act with storyActId {storyActId}", model.StoryActId);
             return BadRequest();
+        }
 
         if (storyAct.StoryId != story.StoryId)
-            return BadRequest(); // Story act does not belong to the specified story
+        {
+            logger.LogWarning("Attempted to update story act with storyActId {storyActId} that does not belong to storyId {storyId}",
+                model.StoryActId, model.StoryId);
+            return BadRequest();
+        }
 
         if (!ModelState.IsValid)
         {
+            logger.LogWarning("Model state invalid when updating story act with storyActId {storyActId}", model.StoryActId);
             LogModelStateErrors();
             model = HydrateEditStoryActViewModel(model, story);
             return View(nameof(EditStoryAct), model);
@@ -252,6 +299,8 @@ public class BuildController(
         })];
 
         await repository.UpdateStoryActAsync(storyAct);
+        logger.LogInformation("Updated story act with storyActId {storyActId} for storyId {storyId}", model.StoryActId, model.StoryId);
+
         return RedirectToAction(nameof(EditStoryAct), new
         {
             storyId = storyAct.StoryId,
@@ -288,6 +337,7 @@ public class BuildController(
     public async Task<IActionResult> DeleteStoryAct(int storyId, int storyActId)
     {
         await repository.DeleteStoryActAsync(storyActId);
+        logger.LogInformation("Deleted story act with storyActId {storyActId} from storyId {storyId}", storyActId, storyId);
         return RedirectToAction(nameof(EditStory), new { storyId });
     }
     
@@ -312,11 +362,13 @@ public class BuildController(
         try
         {
             var fileUrl = await uploadService.UploadImageAsync(file);
+            logger.LogInformation("Image uploaded successfully: {fileUrl}", fileUrl);
             return Ok(new { filePath = fileUrl });
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(ex.Message);
+            logger.LogWarning("Image upload failed: {errorMessage}", ex.Message);
+            return BadRequest();
         }
     }
 }
