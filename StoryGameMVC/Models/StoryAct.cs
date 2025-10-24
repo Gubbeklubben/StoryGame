@@ -9,5 +9,4 @@ public class StoryAct
     public ICollection<Choice> Choices { get; set; } = [];
 
     public int StoryId { get; set; }  // Foreign key to Story
-    public Story? Story { get; set; }  // Navigation property to Story
 }

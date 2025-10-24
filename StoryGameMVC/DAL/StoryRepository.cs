@@ -46,14 +46,6 @@ public class StoryRepository(StoryDbContext context) : IStoryRepository
             .FirstOrDefaultAsync(act => act.StoryActId == storyActId);
     }
 
-    public async Task<StoryAct?> FindStoryActWithStoryAsync(int storyActId)
-    {
-        return await context.StoryActs
-            .Include(act => act.Story)
-            .Include(act => act.Choices)
-            .FirstOrDefaultAsync(act => act.StoryActId == storyActId);
-    }
-
     public async Task SetRootStoryActAsync(int storyId, int storyActId)
     {
         var story = await context.Stories.FindAsync(storyId);

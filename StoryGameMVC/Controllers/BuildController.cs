@@ -111,12 +111,12 @@ public class BuildController(
         if (story == null)
             return BadRequest();
 
-        var storyAct = await repository.FindStoryActWithStoryAsync(storyActId);
+        var storyAct = await repository.FindStoryActAsync(storyActId);
         if (storyAct == null || storyAct.StoryId != storyId)
             return BadRequest();
 
         await repository.SetRootStoryActAsync(storyId, storyActId);
-        return RedirectToAction(nameof(EditStory), new { storyId = storyId });
+        return RedirectToAction(nameof(EditStory), new { storyId });
     }
 
     [HttpGet]
