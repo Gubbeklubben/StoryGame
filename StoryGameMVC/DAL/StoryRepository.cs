@@ -1,6 +1,5 @@
 using StoryGameMVC.Models;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 
 namespace StoryGameMVC.DAL;
 
