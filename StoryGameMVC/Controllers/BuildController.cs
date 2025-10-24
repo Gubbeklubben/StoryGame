@@ -140,8 +140,9 @@ public class BuildController(
     {
         return statement switch
         {
-            Statement.AssignVariable assignVariable => new StatementViewModel("AssignVariable")
+            Statement.AssignVariable assignVariable => new StatementViewModel
             {
+                Type = "AssignVariable",
                 VariableName = assignVariable.Name,
                 VariableValue = assignVariable.Value switch
                 {
@@ -150,13 +151,15 @@ public class BuildController(
                 }
             },
 
-            Statement.GotoStoryAct gotoAct => new StatementViewModel("GotoStoryAct")
+            Statement.GotoStoryAct gotoAct => new StatementViewModel
             {
+                Type = "GotoStoryAct",
                 TargetStoryActId = gotoAct.StoryActId,
             },
 
-            Statement.IfElse ifElse => new StatementViewModel("IfElse")
+            Statement.IfElse ifElse => new StatementViewModel
             {
+                Type = "IfElse",
                 ConditionVariable = ifElse.Condition switch
                 {
                     Expression.Variable varExpr => varExpr.Name,
@@ -200,6 +203,8 @@ public class BuildController(
                 StoryId = story.StoryId,
                 StoryActs = story.StoryActs.Select(sa => (sa.StoryActId, sa.Title))
             },
+
+            null => svm,
 
             _ => throw new NotImplementedException($"Statement view model type {svm.Type} not implemented in hydration."),
         };
@@ -287,7 +292,7 @@ public class BuildController(
         return svm.Type switch
         {
             "AssignVariable" => new Statement.AssignVariable(
-                svm.VariableName,
+                svm.VariableName ?? throw new InvalidOperationException("VariableName cannot be null for AssignVariable statements."),
                 svm.VariableValue
             ),
 
@@ -296,7 +301,8 @@ public class BuildController(
             ),
 
             "IfElse" => new Statement.IfElse(
-                new Expression.Variable(svm.ConditionVariable),
+                new Expression.Variable(svm.ConditionVariable
+                    ?? throw new InvalidOperationException("ConditionVariable cannot be null for IfElse statements.")),
                 [.. svm.IfBranch.Select(ConvertViewModelToStatement)],
                 [.. svm.ElseBranch.Select(ConvertViewModelToStatement)]
             ),
