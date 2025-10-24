@@ -2,10 +2,8 @@ using System.ComponentModel.DataAnnotations;
 
 namespace StoryGameMVC.ViewModels;
 
-public record StatementViewModel : IValidatableObject
+public record StatementViewModel(string Type) : IValidatableObject
 {
-    public required string Type { get; init; }
-
     // AssignVariable properties
     public string VariableName { get; set; } = string.Empty;
     public bool VariableValue { get; set; } = true;

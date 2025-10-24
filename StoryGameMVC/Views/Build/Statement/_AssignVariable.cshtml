@@ -1,13 +1,13 @@
 @using StoryGameMVC.ViewModels
 @model StatementViewModel
 
-<div class="col-auto">
-    <input asp-for="VariableName" class="form-control" />
+<div class="col-auto statement-property">
+    <input asp-for="VariableName" class="form-control form-control-sm" />
     <span asp-validation-for="VariableName" class="text-danger"></span>
 </div>
-<div class="col-auto pt-2">=</div>
-<div class="col-auto">
-    <select asp-for="VariableValue" class="form-select w-auto">
+<div class="col-auto statement-property pt-2">=</div>
+<div class="col-auto statement-property">
+    <select asp-for="VariableValue" class="form-select form-select-sm w-auto">
         <option value="true">True</option>
         <option value="false">False</option>
     </select>

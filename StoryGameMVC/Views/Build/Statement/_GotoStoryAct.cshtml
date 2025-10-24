@@ -1,9 +1,9 @@
 @using StoryGameMVC.ViewModels
 @model StatementViewModel
 
-<div class="col-auto">
+<div class="col-auto statement-property">
     <div class="d-flex align-items-center gap-2">
-        <select asp-for="TargetStoryActId" class="form-select w-auto">
+        <select asp-for="TargetStoryActId" class="form-select form-select-sm w-auto">
             <option value="0">&nbsp;</option>
             @foreach (var act in Model.StoryActs!)
             {
