@@ -64,6 +64,7 @@
 
 @section Scripts {
 
+    @* Insert copies of the partial views we will need to add form fields dynamically *@
     <script id="statement-type-template" type="text/html">
         @await Html.PartialAsync("EditorTemplates/StatementViewModel",
             model: new StatementViewModel())
@@ -86,10 +87,11 @@
         </script>
     }
 
+    @* Actual content script. TODO: Move to separate JS file *@
     <script>
         let hasUnsavedChanges = false;
-        let choiceCounter = @Model.Choices.Count; // To track choice indexes
 
+        // Show the "Save Changes" button and hide the "All changes saved" status
         function showSaveChangesButton() {
             if (hasUnsavedChanges) return;
             hasUnsavedChanges = true;
@@ -130,6 +132,7 @@
             });
         }
 
+        // Utility function for adding the correct Razor name prefixes to dynamically added elements
         function applyDataPrefix($container, prefix) {
             $container.data('prefix', prefix);
             $container.find('[data-prefix]').each(function() {
@@ -146,23 +149,29 @@
         }
 
         $(document).ready(function() {
+            // Choices come unindexed from the server, so we need to label them correctly
             updateChoiceLabels();
 
+            // If there are validation errors, it means the user's changes were not saved.
+            // Communicate that there are unsaved changes by showing the save changes button
             if ($('.field-validation-error').length > 0) {
                 showSaveChangesButton();
             }
 
             const $form = $('#update-story-act-form');
 
+            // On any input change, show save changes button
             $form.on('input change', 'input, textarea, select', function() {
                 showSaveChangesButton();
             });
 
+            // On form submit, disable unsaved changes warning and change button text
             $form.on('submit', function() {
                 hasUnsavedChanges = false;
                 $('#save-changes-button').text('Saving \u2026').prop('disabled', true);
             });
 
+            // Warn user about unsaved changes when navigating away
             $(window).on('beforeunload', function(e) {
                 if (hasUnsavedChanges) {
                     e.preventDefault();
@@ -182,42 +191,60 @@
                 if (!template) return;
 
                 const $newChoice = $(template.innerHTML);
-
-                // Assign a unique index using the counter
-                const index = choiceCounter++;
-                const prefix = `Choices[${index}]`;
-                applyDataPrefix($newChoice, prefix);
-                $newChoice.find('input[name="Choices.Index"]').val(index);
-
+                applyDataPrefix($newChoice, 'Choices[0]'); // Reindexing will insert the correct index
                 $('#choices-container').append($newChoice);
+
+                reindexCollection($('#choices-container'), 'Choices');
                 updateChoiceLabels();
                 showSaveChangesButton();
             });
 
-            // Delete choice button (with reindex + auto-save)
+            // Delete choice button
             $form.on('click', '.delete-choice-button', function() {
-                const $button = $(this);
+                $(this).closest('.choice').remove();
 
-                if (confirm("Are you sure you want to delete this choice?")) {
-                    $button.closest('.choice').remove();
-                    // Reindex choices so model binder sees contiguous indices
-                    reindexCollection($('#choices-container'), 'Choices');
-                    updateChoiceLabels();
-                    $form.submit();
-                }
+                reindexCollection($('#choices-container'), 'Choices');
+                updateChoiceLabels();
+                showSaveChangesButton();
             });
 
-            $form.on("change", ".statement-type-dropdown", function() {
-                const $this = $(this);
-                const type = $this.val();
+            // Add new statement button
+            $form.on('click', '.add-statement-button', function() {
+                const $list = $(this).closest('.statement-list-controls').next('.statement-list');
+                const prefix = $list.data('prefix');
+
+                const template = document.querySelector('#statement-type-template');
+                if (!template) return;
+
+                const $newFields = $(template.innerHTML);
+                applyDataPrefix($newFields, `${prefix}[0]`); // Reindexing will insert the correct index
+                $list.append($newFields);
+
+                reindexCollection($list, 'Statements');
+                showSaveChangesButton();
+            });
+
+            // Delete statement button
+            $form.on('click', '.delete-statement-button', function() {
+                const $stmt = $(this).closest(".statement");
+                const $list = $stmt.closest('.statement-list');
+                $stmt.remove();
+
+                reindexCollection($list, 'Statements');
+                showSaveChangesButton();
+            });
+
+            // Insert correct HTML when user chooses a different statement type
+            $form.on('change', '.statement-type-dropdown', function() {
+                const type = $(this).val();
 
                 // Get template innerHTML
                 const template = document.querySelector(`#${type}-template`);
                 if (!template) return;
 
-                const statement = $this.closest('.statement');
+                const statement = $(this).closest('.statement');
 
-                // Remove current statement-property
+                // Remove old statement property fields
                 statement.find('.statement-property').remove();
 
                 // Create a container div from template content
@@ -230,38 +257,22 @@
                 applyDataPrefix($newFields, statement.data('prefix'));
             });
 
-            $form.on("click", ".add-statement-button", function() {
-                const $list = $(this).closest('.statement-list-controls').next('.statement-list');
-                const prefix = $list.data('prefix');
+            // Update destination for "Go to Story Act" jump buttons when destination changes
+            $form.on('change', '.goto-story-act-dropdown', function() {
+                const $this = $(this);
+                const targetActId = $this.val();
+                const $button = $this.siblings('.goto-story-act-button');                
+                
+                // Update href with new storyActId parameter
+                let u = new URL($button.attr('href'), location.origin);
+                u.searchParams.set('storyActId', targetActId);
+                $button.attr('href', u.pathname + '?' + u.searchParams.toString());
 
-                const template = document.querySelector('#statement-type-template');
-                if (!template) return;
-
-                const $newFields = $(template.innerHTML);
-
-                // Assign a unique index using the counter
-                const index = $list.data('statement-counter');
-                $list.data('statement-counter', index + 1);
-                applyDataPrefix($newFields, `${prefix}[${index}]`);
-
-                $list.append($newFields);
-
-                // After adding, ensure statement indices are tracked
-                reindexCollection($list, 'Statements');
-
-                showSaveChangesButton();
-            });
-
-            $form.on("click", ".delete-statement-button", function() {
-                const $button = $(this);
-
-                if (confirm("Are you sure you want to delete this statement?")) {
-                    const $stmt = $button.closest(".statement");
-                    const $list = $stmt.closest('.statement-list');
-                    $stmt.remove();
-                    // reindex statements within this list and reparse validation
-                    reindexCollection($list, 'Statements');
-                    $form.submit();
+                // Toggle button disabled state if the blank option was selected
+                if (targetActId == 0) {
+                    $button.addClass('disabled');
+                } else {
+                    $button.removeClass('disabled');
                 }
             });
         });
