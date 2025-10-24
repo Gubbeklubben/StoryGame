@@ -51,18 +51,28 @@
     </div>
 </form>
 
+@section NavbarContent {
+    <span id="entity-save-status" class="text-success">
+        All changes saved.
+    </span>
+    <button id="save-changes-button" type="submit" form="update-story-act-form" class="btn btn-primary d-none">
+        Save Changes
+    </button>
+}
+
 @section Scripts {
 
     <script id="StatementType-template" type="text/html">
         @await Html.PartialAsync("EditorTemplates/StatementViewModel",
-            model: new StatementViewModel(string.Empty))
+            model: new StatementViewModel())
     </script>
 
     @foreach (string statementType in new[] { "AssignVariable", "GotoStoryAct", "IfElse" }) {
         <script id="@statementType-template" type="text/html">
             @await Html.PartialAsync("Statement/_" + statementType,
-                model: new StatementViewModel(statementType)
+                model: new StatementViewModel
                 {
+                    Type = statementType,
                     StoryId = Model.StoryId,
                     StoryActs = Model.StoryActs
                 })
@@ -70,52 +80,67 @@
     }
 
     <script>
+        let hasUnsavedChanges = false;
+        function showSaveChangesButton() {
+            if (hasUnsavedChanges) return;
+            hasUnsavedChanges = true;
+            $('#save-changes-button').removeClass('d-none');
+            $('#entity-save-status').addClass('d-none');
+        }
+
         $(document).ready(function () {
-            var form = $("#update-story-act-form");
+            if ($('.field-validation-error').length > 0) {
+                showSaveChangesButton();
+            }
 
-            if (!form.length) return;
-            
-            form.on("change", "select:not(.statement-type-dropdown)", function () {
-                form.submit();
+            const $form = $('#update-story-act-form');
+
+            $form.on('input change', 'input, textarea, select', function () {
+                showSaveChangesButton();
             });
 
-            form.on("focus", "input, textarea", function () {
-                $(this).data("initialValue", $(this).val());
+            $form.on('submit', function () {
+                hasUnsavedChanges = false;
+                $('#save-changes-button').text('Saving \u2026').prop('disabled', true);
             });
 
-            form.on("blur", "input, textarea", function () {
-                const $this = $(this);
-                const initialValue = $this.data("initialValue");
-                if (initialValue !== $this.val()) {
-                    form.submit();
+            $(window).on('beforeunload', function(e) {
+                if (hasUnsavedChanges) {
+                    e.preventDefault();
+                    e.returnValue = '';
+                    return '';
                 }
             });
 
-            // For statement type dropdown, update client DOM instead of submitting form
-            form.on("change", ".statement-type-dropdown", function () {
-                let $this = $(this);
-                let type = $this.val();
-
-                // Get template innerHTML
-                let template = document.querySelector(`#${type}-template`);
-                if (!template) return;
-
-                const statementBlock = $this.closest('.statement');
-
-                // Remove current statement-property
-                statementBlock.find('.statement-property').remove();
-
-                // Create a container div from template content
-                let $newFields = $(template.innerHTML);
-
-                // Insert after dropdown
-                statementBlock.append($newFields);
-
-                // Apply prefix to all new inputs
-                applyDataPrefix($newFields, statementBlock.data('prefix'));
+            $(window).on('focus', function() {
+                // user stayed on page after canceling navigation
+                hideLoader();
             });
 
-            form.on("click", ".add-statement-button", function () {
+            $form.on("change", ".statement-type-dropdown", function () {
+                const $this = $(this);
+                const type = $this.val();
+
+                // Get template innerHTML
+                const template = document.querySelector(`#${type}-template`);
+                if (!template) return;
+
+                const statement = $this.closest('.statement');
+
+                // Remove current statement-property
+                statement.find('.statement-property').remove();
+
+                // Create a container div from template content
+                const $newFields = $(template.innerHTML);
+
+                // Insert after dropdown
+                statement.append($newFields);
+
+                // Apply prefix to all new inputs
+                applyDataPrefix($newFields, statement.data('prefix'));
+            });
+
+            $form.on("click", ".add-statement-button", function () {
                 const $list = $(this).closest('.statement-list-controls').next('.statement-list');
                 const prefix = $list.data('prefix');
 
@@ -123,7 +148,6 @@
                 if (!template) return;
 
                 const $newFields = $(template.innerHTML);
-                $newFields.find("select.statement-type-dropdown").val(null);
 
                 // Assign a unique index using the counter
                 const index = $list.data('statement-counter');
@@ -131,24 +155,31 @@
                 applyDataPrefix($newFields, `${prefix}[${index}]`);
 
                 $list.append($newFields);
+
+                showSaveChangesButton();
             });
 
-            form.on("click", ".delete-statement-button", function (e) {
+            $form.on("click", ".delete-statement-button", function () {
                 const $button = $(this);
 
                 // Optional: confirm action
                 if (confirm("Are you sure you want to delete this statement?")) {
                     $button.closest(".statement").remove();
-                    form.submit();
+                    $form.submit();
                 }
             });
         });
 
         function applyDataPrefix($container, prefix) {
             $container.data('prefix', prefix);
+            $container.find('[data-prefix]').each(function() {
+                const $list = $(this);
+                const listPrefix = $list.data('prefix');
+                $list.data('prefix', prefix + '.' + listPrefix);
+            });
             $container.find('input, textarea, select').each(function () {
-                let $input = $(this);
-                let name = $input.attr('name');
+                const $input = $(this);
+                const name = $input.attr('name');
                 if (!name) return;
                 $input.attr('name', prefix + '.' + name);
             });

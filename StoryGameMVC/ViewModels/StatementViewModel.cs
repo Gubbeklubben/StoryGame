@@ -2,10 +2,12 @@ using System.ComponentModel.DataAnnotations;
 
 namespace StoryGameMVC.ViewModels;
 
-public record StatementViewModel(string Type) : IValidatableObject
+public record StatementViewModel : IValidatableObject
 {
+    public string? Type { get; set; }
+
     // AssignVariable properties
-    public string VariableName { get; set; } = string.Empty;
+    public string? VariableName { get; set; } = string.Empty;
     public bool VariableValue { get; set; } = true;
 
     // GotoStoryAct properties
@@ -14,7 +16,7 @@ public record StatementViewModel(string Type) : IValidatableObject
     public IEnumerable<(int StoryActId, string Title)> StoryActs { get; set; } = [];
 
     // IfElse properties
-    public string ConditionVariable { get; set; } = string.Empty;
+    public string? ConditionVariable { get; set; } = string.Empty;
     public List<StatementViewModel> IfBranch { get; set; } = [];
     public List<StatementViewModel> ElseBranch { get; set; } = [];
 
@@ -55,6 +57,13 @@ public record StatementViewModel(string Type) : IValidatableObject
                 foreach (var nested in ElseBranch.SelectMany(s => s.Validate(validationContext)))
                     yield return nested;
 
+                break;
+
+            case null:
+            case "":
+                yield return new ValidationResult(
+                    "Please select a statement type.",
+                    new[] { nameof(Type) });
                 break;
 
             default:
