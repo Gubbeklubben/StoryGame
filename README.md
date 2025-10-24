@@ -1,44 +1,35 @@
-# ITPE3200 - Mandatory Assignment Basic Project 2025H
+# StoryGameMVC — ITPE3200 (Part 2 MVP)
 
-MVC Web Application MVP - Part 2 Submission
+Interactive story game (MVP) implemented with ASP.NET Core MVC as a proof-of-concept for the Part 2 assignment.
 
-## Project overview
+## Technology
 
-This repository contains the Minimum Viable Product (MVP) for a web-based interactive game implemented with ASP.NET Core MVC. The goal for Part 2 is Task 3: "A web-based interactive game" implemented as a proof-of-concept.
+- Backend & frontend: .NET 8.0 (ASP.NET Core MVC)
+- Database: EF Core with SQLite (created at runtime)
+- Node.js: v20.x
 
-- Group: Gubbeklubben  
-- Technology stack: ASP.NET Core 8.0 (MVC)  
-- Database: EF Core with SQLite (AppDatabase.db)
-- Node.js version: v20.x LTS
+## Quick start
 
-## Prerequisites
+1. Open a terminal in the solution root.
+2. Build and run:
 
-- .NET 8 SDK
-- Node.js (tested with v20.x LTS)
-
-## Build & Run
-
-Open a terminal in the solution root (where StoryGameMVC.sln is located), then run:
-
-```bash
+```powershell
 dotnet build
 dotnet run
 ```
 
-The app will start and typically be available at the URL shown in the console (for example: <https://localhost:7228>).
+The application URL is shown in the console when it starts.
+On first run the database is seeded with a demo story ("The Eye of the Serpent").
 
-Note: On first run the application seeds the database with a playable demo story ("The Eye of the Serpent") via DbSeed, so you can immediately try the game.
+## Assignment compliance (summary)
 
-## Technical compliance
+- Implemented as an MVC web application using .NET Core 8.0 for both backend and frontend.
+- MVP (proof-of-concept): demonstrates core functionality and playable story flow.
+- Functionality: dynamic content, basic design, navigation, and CRUD for story-related entities (database-backed).
+- Data layer: repository pattern with asynchronous EF Core access.
+- Forms & validation: server-side validation where applicable.
+- Error handling & logging: server-side error handling and logging are present.
 
-- Entities & CRUD: Story, StoryAct and GameState; CRUD implemented for Story and partial support for StoryAct/Choice. (`Models/Story.cs`, `Models/StoryAct.cs`, `Models/GameState.cs`)  
-- Repository pattern & DAL: Interfaces and concrete repositories using EF Core. (`DAL/IStoryRepository.cs`, `DAL/StoryRepository.cs`)  
-- Asynchronous DB access: Repository methods implemented asynchronously. (`DAL/StoryRepository.cs`)  
-- Forms & validation: MVC forms with server-side validation. (`Controllers/BuildController.cs`, `Views/Build/`)  
-- Error handling & logging: Global exception middleware and built-in logging. (`Middleware/GlobalExceptionHandlerMiddleware.cs`, `Program.cs`)  
-- UX: Responsive "Retro" theme. (`wwwroot/css/site.retro.css`)
+## Other notes
 
-## Submission notes
-
-- Images used in the project are AI-generated (Google Gemini Imagen “nano banana”).  
-- The .zip submitted for the assignment excludes `/bin`, `/obj`, and `/node_modules` to reduce size.
+- Images used in the project are AI-generated (Google Gemini Imagen).
