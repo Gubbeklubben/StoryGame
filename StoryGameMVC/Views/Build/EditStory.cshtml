@@ -9,7 +9,16 @@
         model="@new StoryDetailsListViewModel(Model.StoryId, Model.StoryActs)" />
 }
 
-<h1 class="h3">Edit Story</h1>
+<div class="d-flex gap-3">
+    <h1 class="h3">Story Settings</h1>
+    <form asp-action="DeleteStory" method="post" class="d-inline"
+          onsubmit="return confirm('Are you sure you want to delete this Story? This action cannot be undone.');">
+        <input type="hidden" asp-for="StoryId" value="@Model.StoryId" />
+        <button type="submit" class="btn btn-sm btn-danger">
+            Delete Story
+        </button>
+    </form>
+</div>
 
 <form asp-action="UpdateStory" method="post">
     <input type="hidden" asp-for="StoryId" value="@Model.StoryId" />

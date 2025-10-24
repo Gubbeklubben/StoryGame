@@ -118,4 +118,31 @@ public class StoryRepository(StoryDbContext context) : IStoryRepository
         await tx.CommitAsync();
         return storyAct;
     }
+
+    public async Task DeleteStoryActAsync(int storyActId)
+    {
+        var storyAct = await context.StoryActs.FindAsync(storyActId);
+        if (storyAct == null)
+            return;
+
+        // Load the parent story including its acts so we can adjust the root act if needed
+        var story = await context.Stories
+            .Include(s => s.StoryActs)
+            .FirstOrDefaultAsync(s => s.StoryId == storyAct.StoryId);
+
+        // Use a transaction to make the removal and any root update atomic
+        await using var tx = await context.Database.BeginTransactionAsync();
+
+        if (story != null && story.RootStoryActId == storyActId)
+        {
+            // Pick another act as the root if available, otherwise clear the root
+            var replacement = story.StoryActs.FirstOrDefault(sa => sa.StoryActId != storyActId);
+            story.RootStoryActId = replacement?.StoryActId;
+            context.Stories.Update(story);
+        }
+
+        context.StoryActs.Remove(storyAct);
+        await context.SaveChangesAsync();
+        await tx.CommitAsync();
+    }
 }
