@@ -5,9 +5,7 @@ using StoryGameMVC.ViewModels;
 
 namespace StoryGameMVC.Controllers;
 
-public class HomeController(
-    IStoryRepository repository,
-    ILogger<HomeController> logger) : Controller
+public class HomeController(IStoryRepository repository) : Controller
 {
     public async Task<IActionResult> Index()
     {
@@ -17,7 +15,11 @@ public class HomeController(
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        var viewModel = new ErrorViewModel(
+            requestId: Activity.Current?.Id ?? HttpContext.TraceIdentifier,
+            HttpContext.Items["errorMessage"] as string
+        );
+        return View(viewModel);
     }
     
 }
