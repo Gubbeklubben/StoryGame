@@ -1,22 +1,14 @@
 @model StoryDetailsListViewModel
 
 <div class="mb-2">
-    <a class="text-decoration-none fs-5"
-        asp-controller="Build"
-        asp-action="EditStory"
-        asp-route-storyId="@Model.StoryId"
-    >
+    <a class="text-decoration-none fs-5" asp-controller="Build" asp-action="EditStory"
+        asp-route-storyId="@Model.StoryId">
         <i class="bi bi-gear me-2" style="vertical-align: text-bottom;"></i>Story Settings
     </a>
 </div>
 <div class="mb-2">
-    <a class="collapse-toggle text-decoration-none fs-5"
-        data-bs-toggle="collapse"
-        href="#story-acts-list"
-        role="button"
-        aria-expanded="true"
-        aria-controls="story-acts-list"
-    >
+    <a class="collapse-toggle text-decoration-none fs-5" data-bs-toggle="collapse" href="#story-acts-list" role="button"
+        aria-expanded="true" aria-controls="story-acts-list">
         <span class="collapse-arrow me-2">&#9660;</span>Story Acts
     </a>
     <div id="story-acts-list" class="collapse show">
@@ -25,32 +17,14 @@
             {
                 var isActive = entry.StoryActId == Model.ActiveStoryActId;
                 var isRoot = entry.StoryActId == Model.RootStoryActId;
+
                 <li class="list-group-item p-0 @(isActive ? "active" : "")">
                     <div class="d-flex align-items-center justify-content-between">
-                        <a asp-controller="Build"
-                            asp-action="EditStoryAct"
-                            asp-route-storyId="@Model.StoryId"
+                        <a asp-controller="Build" asp-action="EditStoryAct" asp-route-storyId="@Model.StoryId"
                             asp-route-storyActId="@entry.StoryActId"
-                            class="d-block px-3 py-2 text-decoration-none text-dark list-group-item-action flex-grow-1"
-                        >
+                            class="d-block px-3 py-2 text-decoration-none text-dark list-group-item-action flex-grow-1">
                             @entry.Title
-                            @if (isRoot)
-                            {
-                                <i class="bi bi-star-fill text-warning ms-2" title="Root act"></i>
-                            }
                         </a>
-
-                        @* Set root button: only show for non-root acts *@
-                        @if (!isRoot)
-                        {
-                            <form asp-action="SetRootAct" method="post" class="m-0">
-                                <input type="hidden" name="storyId" value="@Model.StoryId" />
-                                <input type="hidden" name="storyActId" value="@entry.StoryActId" />
-                                <button type="submit" class="btn btn-link btn-sm text-decoration-none me-2" title="Set as root">
-                                    <i class="bi bi-star"></i>
-                                </button>
-                            </form>
-                        }
                     </div>
                 </li>
             }

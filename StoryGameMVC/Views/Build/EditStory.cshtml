@@ -6,7 +6,7 @@
 
 @section Sidebar {
     <partial name="_StoryDetailsList"
-    model="@new StoryDetailsListViewModel(Model.StoryId, Model.StoryActs, null, Model.RootStoryActId)" />
+        model="@new StoryDetailsListViewModel(Model.StoryId, Model.StoryActs, null, Model.RootStoryActId)" />
 }
 
 <h1 class="h3">Edit Story</h1>
@@ -24,6 +24,37 @@
         <span asp-validation-for="Description" class="text-danger"></span>
     </div>
     <button type="submit" class="btn btn-primary my-2">Save Changes</button>
+</form>
+
+<!-- Root selector: choose the starting act for this story -->
+<form asp-action="SetRootAct" method="post" class="mt-3">
+    <input type="hidden" name="storyId" value="@Model.StoryId" />
+    <div class="mb-2">
+        <label for="rootSelect" class="form-label">Root Act</label>
+        @if (!Model.StoryActs.Any())
+        {
+            <select id="rootSelect" name="storyActId" class="form-select" disabled>
+                <option>No acts yet</option>
+            </select>
+        }
+        else
+        {
+            <select id="rootSelect" name="storyActId" class="form-select" onchange="this.form.submit()">
+                @foreach (var act in Model.StoryActs)
+                {
+                    if (act.StoryActId == Model.RootStoryActId)
+                    {
+                        <option value="@act.StoryActId" selected>@act.Title</option>
+                    }
+                    else
+                    {
+                        <option value="@act.StoryActId">@act.Title</option>
+                    }
+                }
+            </select>
+        }
+        <div class="form-text text-light">Select the starting act for this story.</div>
+    </div>
 </form>
 
 @* TODO
