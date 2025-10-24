@@ -73,12 +73,10 @@ public class BuildController(
     }
 
     [HttpPost]
-    public async Task<IActionResult> DeleteStory(int id)
+    public async Task<IActionResult> DeleteStory(int storyId)
     {
-        // TODO: Ask confirmation I guess
-        // Could use a Bootstrap modal in the frontend to confirm deletion
-        await repository.DeleteStoryAsync(id);
-        return RedirectToAction("Index");
+        await repository.DeleteStoryAsync(storyId);
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]
@@ -285,6 +283,14 @@ public class BuildController(
             _ => throw new NotImplementedException($"Statement view model type {svm.Type} not implemented in model conversion."),
         };
     }
+
+    [HttpPost]
+    public async Task<IActionResult> DeleteStoryAct(int storyId, int storyActId)
+    {
+        await repository.DeleteStoryActAsync(storyActId);
+        return RedirectToAction(nameof(EditStory), new { storyId });
+    }
+    
     private void LogModelStateErrors()
     {
         foreach (var entry in ModelState)
