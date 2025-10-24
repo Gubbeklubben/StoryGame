@@ -29,40 +29,33 @@
             <span asp-validation-for="Description" class="text-danger"></span>
         </div>
 
-        @for (var i = 0; i < Model.Choices.Count; i++)
-        {
-            <div class="border p-3 rounded">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <label asp-for="Choices[i].Text" class="mb-0">Choice @(i + 1)</label>
-                    <form asp-action="DeleteChoice" method="post" style="display:inline;">
-                        <input type="hidden" name="storyId" value="@Model.StoryId" />
-                        <input type="hidden" name="storyActId" value="@Model.StoryActId" />
-                        <input type="hidden" name="choiceId" value="@Model.Choices[i].ChoiceId" />
-                        <button type="submit" class="btn btn-danger btn-sm">Delete Choice</button>
-                    </form>
-                </div>
-                <input type="hidden" asp-for="Choices[i].ChoiceId"/>
-                <input asp-for="Choices[i].Text" class="form-control"/>
-                <span asp-validation-for="Choices[i].Text" class="text-danger"></span>
+        <div id="choices-container">
+            @for (var i = 0; i < Model.Choices.Count; i++)
+            {
+                <div class="choice border p-3 rounded mb-2">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label asp-for="Choices[i].Text" class="mb-0">Choice @(i + 1)</label>
+                        <button type="button" class="btn btn-danger btn-sm delete-choice-button">Delete Choice</button>
+                    </div>
+                    <input type="hidden" asp-for="Choices[i].ChoiceId"/>
+                    <input asp-for="Choices[i].Text" class="form-control"/>
+                    <span asp-validation-for="Choices[i].Text" class="text-danger"></span>
 
-            <div class="row ms-5 gx-2">
-                <div class="col-auto d-flex align-items-end">
-                    Effects
+                    <div class="row ms-5 gx-2">
+                        <div class="col-auto d-flex align-items-end">
+                            Effects
+                        </div>
+                        @* Note: A partial view cannot be used here, as it is unaware of its parent and does not prefix
+                            its form fields (with Choices[i].Statements in this case), which renders the resulting form data unusable.
+                            This is hard to work around for a recursive form, but using EditorFor all the way down solves the problem. *@
+                        @Html.EditorFor(m => m.Choices[i].Statements, templateName: "StatementList")
+                    </div>
                 </div>
-                @* Note: A partial view cannot be used here, as it is unaware of its parent and does not prefix
-                    its form fields (with Choices[i].Statements in this case), which renders the resulting form data unusable.
-                    This is hard to work around for a recursive form, but using EditorFor all the way down solves the problem. *@
-                @Html.EditorFor(m => m.Choices[i].Statements, templateName: "StatementList")
-            </div>
-            </div>
-        }
+            }
+        </div>
 
         <div>
-            <form asp-action="AddChoice" method="post">
-                <input type="hidden" name="storyId" value="@Model.StoryId" />
-                <input type="hidden" name="storyActId" value="@Model.StoryActId" />
-                <button type="submit" class="btn btn-primary">Add New Choice</button>
-            </form>
+            <button type="button" class="btn btn-primary" id="add-choice-button">Add New Choice</button>
         </div>
     </div>
 </form>
@@ -97,11 +90,53 @@
 
     <script>
         let hasUnsavedChanges = false;
+        let choiceCounter = @Model.Choices.Count;   // To track choice indexes
+
         function showSaveChangesButton() {
             if (hasUnsavedChanges) return;
             hasUnsavedChanges = true;
             $('#save-changes-button').removeClass('d-none');
             $('#entity-save-status').addClass('d-none');
+        }
+
+        // Update "Choice 1", "Choice 2" .. etc. after deletion
+        function updateChoiceLabels() {
+            $('#choices-container .choice').each(function(index) {
+                $(this).find('label').first().text('Choice ' + (index + 1));
+            });
+        }
+
+        // Applies proper naming convention to fields
+        function applyChoicePrefix($choice, index) {
+            const prefix = `Choices[${index}]`;
+            
+            // Update all input names within the choice
+            $choice.find('input, textarea, select').each(function() {
+                const $input = $(this);
+                const name = $input.attr('name');
+                if (!name) return;
+                
+                // Extract the property name after the last dot or bracket
+                const baseName = name.replace(/^Choices\[\d+\]\.?/, '');
+                if (baseName) {
+                    $input.attr('name', prefix + '.' + baseName);
+                }
+            });
+
+            // Update statement lists with proper prefix
+            $choice.find('[data-prefix]').each(function() {
+                const $list = $(this);
+                const listSuffix = $list.data('prefix').replace(/^Choices\[\d+\]\.?/, '');
+                $list.data('prefix', prefix + '.' + listSuffix);
+            });
+        }
+
+        // Reindex choices to maintain correct form field names
+        function reindexChoices() {
+            $('#choices-container .choice').each(function(index) {
+                applyChoicePrefix($(this), index);
+            });
+            updateChoiceLabels();
         }
 
         $(document).ready(function () {
@@ -131,6 +166,49 @@
             $(window).on('focus', function() {
                 // user stayed on page after canceling navigation
                 hideLoader();
+            });
+
+            // Add new choice button
+            $('#add-choice-button').on('click', function() {
+                const index = choiceCounter++;
+                
+                const $newChoice = $(`
+                    <div class="choice border p-3 rounded mb-2">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label class="mb-0">Choice ${index + 1}</label>
+                            <button type="button" class="btn btn-danger btn-sm delete-choice-button">Delete Choice</button>
+                        </div>
+                        <input type="hidden" name="Choices[${index}].ChoiceId" value="0" />
+                        <input type="text" name="Choices[${index}].Text" class="form-control" />
+                        <span class="text-danger field-validation-valid" data-valmsg-for="Choices[${index}].Text" data-valmsg-replace="true"></span>
+                        <div class="row ms-5 gx-2">
+                            <div class="col-auto d-flex align-items-end">
+                                Effects
+                            </div>
+                            <div class="col-12">
+                                <div class="statement-list-controls">
+                                    <button type="button" class="btn btn-sm btn-success add-statement-button">Add Effect</button>
+                                </div>
+                                <div class="statement-list" data-prefix="Choices[${index}].Statements" data-statement-counter="0"></div>
+                            </div>
+                        </div>
+                    </div>
+                `);
+
+                $('#choices-container').append($newChoice);
+                showSaveChangesButton();
+            });
+
+            // Delete choice button (with auto-save like delete statement)
+            $form.on('click', '.delete-choice-button', function() {
+                const $button = $(this);
+                
+                if (confirm("Are you sure you want to delete this choice?")) {
+                    $button.closest('.choice').remove();
+                    reindexChoices();
+                    choiceCounter = $('#choices-container .choice').length;
+                    $form.submit();
+                }
             });
 
             $form.on("change", ".statement-type-dropdown", function () {
