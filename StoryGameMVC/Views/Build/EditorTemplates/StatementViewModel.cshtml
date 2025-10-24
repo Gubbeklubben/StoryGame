@@ -12,10 +12,16 @@
 
 @* Use Bootstrap rows and columns to fit multiple form components on the same row.
     By default, they fill the entire viewport width, but col-auto tells them to use only the space they need. *@
-<div class="row g-1 statement-block" data-prefix="@Html.NameFor(m => m)">
-    <div class="col-auto pe-3">
-        <select asp-for="Type" asp-items="statementTypes" class="form-select w-auto statement-type-dropdown"></select>
+<div class="row g-2 statement" data-prefix="@Html.NameFor(m => m)">
+    <!-- align-self-start ensures this column stays at the top of the row (row is a flex container) -->
+    <div class="col-auto d-flex gap-2 align-items-start">
+        <button type="button" class="btn btn-danger btn-sm delete-statement-button" title="Delete Statement">
+            <i class="bi bi-trash"></i>
+        </button>
+        <select asp-for="Type" asp-items="statementTypes" class="form-select form-select-sm w-auto statement-type-dropdown"></select>
     </div>
     @* Most Statement partial views simply continue the current row, but some (currently IfElse) explicitly start a new row. *@
-    <partial name="Statement/_@Model.Type" model="@Model" />
+    @if (!string.IsNullOrEmpty(Model.Type)) {
+        <partial name="Statement/_@Model.Type" model="@Model" />
+    }
 </div>

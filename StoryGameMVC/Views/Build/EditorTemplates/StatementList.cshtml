@@ -1,7 +1,15 @@
 @using StoryGameMVC.ViewModels
 @model List<StatementViewModel>
 
-<div class="d-grid gap-2">
+<div class="col statement-list-controls">
+    <button type="button" class="btn btn-sm btn-primary add-statement-button mb-1" title="Add Statement">
+        <i class="bi bi-plus-lg"></i>
+    </button>
+</div>
+<div class="d-grid gap-2 statement-list"
+    data-prefix="@Html.NameFor(m => m)"
+    data-statement-counter="@Model.Count"
+>
     @for (int i = 0; i < Model.Count(); ++i) {
         @Html.EditorFor(m => m[i])
     }
