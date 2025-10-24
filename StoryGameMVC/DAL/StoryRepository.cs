@@ -106,6 +106,7 @@ public class StoryRepository(StoryDbContext context, ILogger<StoryRepository> lo
             story.RootStoryActId = storyAct.StoryActId;
             context.Stories.Update(story);
             await context.SaveChangesAsync();
+            logger.LogInformation("Story {storyId} root act set to {storyActId}", storyId, story.RootStoryActId);
         }
 
         await tx.CommitAsync();
@@ -132,6 +133,7 @@ public class StoryRepository(StoryDbContext context, ILogger<StoryRepository> lo
             var replacement = story.StoryActs.FirstOrDefault(sa => sa.StoryActId != storyActId);
             story.RootStoryActId = replacement?.StoryActId;
             context.Stories.Update(story);
+            logger.LogInformation("Story {storyId} root act changed to {storyActId}", story.StoryId, story.RootStoryActId);
         }
 
         context.StoryActs.Remove(storyAct);
