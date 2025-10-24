@@ -1,5 +1,5 @@
-using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using StoryGameMVC.Models;
+using StoryGameMVC.Models.Validation;
 
 namespace StoryGameMVC.Services;
 
@@ -13,27 +13,40 @@ public class StoryValidator :
         Assigned = 1,
         Read = 2
     }
-    
+
+    // A convenient way to propagate discovery of goto's to parent blocks
+    private class Block(Block? parentBlock, bool isExpectingGoto)
+    {
+        internal Block? ParentBlock { get; } = parentBlock;
+        internal bool IsExpectingGoto { get; private set;  } = isExpectingGoto;
+
+        internal void FoundGotoStatement()
+        {
+            IsExpectingGoto = false;
+            ParentBlock?.FoundGotoStatement();
+        }
+
+    }
+
     private readonly HashSet<int> _visitedStoryActIds = [];
     private readonly Dictionary<string, VariableStates> _variableStates = [];
     private readonly List<StoryValidationError> _errors = [];
     
-    private int? _currentStoryActId;
-    private string _currentChoice = "";
-    private bool _isExpectingGoto;
+    private int? _currStoryActId;
+    private string _currChoice = "";
+    private Block? _currBlock;
+
+    public readonly List<string> Debug = [];
     
     public StoryValidationReport Validate(Story story)
     {
-        
         foreach (var storyAct in  story.StoryActs)
         {
-            _currentStoryActId = storyAct.StoryActId;
+            _currStoryActId = storyAct.StoryActId;
             Validate(storyAct);
-            _currentStoryActId = null;
+            _currStoryActId = null;
         }
-        // Any act that has at least one goto will now be in the set
         DetectIsolatedActs(story.StoryActs);
-        // All variables should be both assigned and read
         CheckVariableStates();
         
         return new StoryValidationReport(story.StoryId, _errors.Count == 0, _errors);
@@ -43,29 +56,26 @@ public class StoryValidator :
     {
         foreach (var choice in storyAct.Choices)
         {
-            _currentChoice = choice.Text;
-            Validate(choice.Statements);
-            _currentChoice = "";
+            _currChoice = choice.Text;
+            Validate(choice.Statements, expectGoto: true);
+            _currChoice = "";
         }
     }
 
-    private void Validate(IEnumerable<Statement> statements)
+    private void Validate(IEnumerable<Statement> statements, bool expectGoto)
     {
-        // Every sequence of statements in a choice must contain one GotoStoryAct
-        _isExpectingGoto = true;
+        _currBlock = new Block(_currBlock, expectGoto);
         
         foreach (var stmt in statements)
             Validate(stmt);
         
-        if (!_isExpectingGoto)
-            return;
-        
-        // Missing GotoStoryAct statement
-        _errors.Add(new StoryValidationError(
-            _currentStoryActId,
-            $"Missing GotoStoryAct in choice {_currentChoice}"));
-        
-        _isExpectingGoto = false;  // reset
+        if (expectGoto && _currBlock.IsExpectingGoto)
+            _errors.Add(new StoryValidationError(
+                ErrorCode.MissingGotoStatement,
+                $"Missing GotoStoryAct in choice {_currChoice}",
+                _currStoryActId)
+            );
+        _currBlock = _currBlock.ParentBlock;
     }
 
     private void Validate(Statement stmt)
@@ -73,38 +83,57 @@ public class StoryValidator :
         stmt.Accept(this);
     }
 
+    private void Validate(Expression expr)
+    {
+        expr.Accept(this);
+    }
+
     private void DetectIsolatedActs(IEnumerable<StoryAct> allActs)
     {
         foreach (var storyAct in allActs)
         {
+            // Root does not need to be revisited
+            if (storyAct.IsRoot)
+                continue;
+            
             if (!_visitedStoryActIds.Contains(storyAct.StoryActId))
                 _errors.Add(new StoryValidationError(
-                    storyAct.StoryActId,
-                    $"StoryAct with title {storyAct.Title} is not part of the story."));;
+                    ErrorCode.IsolatedStoryAct,
+                    $"StoryAct with title {storyAct.Title} is not part of the story",
+                    storyAct.StoryActId)
+                );
         }
     }
 
     private void CheckVariableStates()
     {
-        foreach (var entry in _variableStates)
+        foreach (var entry in _variableStates
+                     .Where(entry => entry.Value != (VariableStates.Assigned | VariableStates.Read)))
         {
-            if (entry.Value == (VariableStates.Assigned | VariableStates.Read))
-                continue;
-
-            var errorMsg = "";
-            
             if (entry.Value.HasFlag(VariableStates.Read))
-                errorMsg = $"Variable {entry.Key} is used but never assigned.";
-            
+            {
+                _errors.Add(new StoryValidationError(
+                    ErrorCode.VariableReadNotAssigned,
+                    $"Variable {entry.Key} is used but never assigned",
+                    null)
+                );
+            }
+
             if (entry.Value.HasFlag(VariableStates.Assigned))
-                errorMsg = $"Variable {entry.Key} is assigned but never used.";
-            
-            _errors.Add(new StoryValidationError(null, errorMsg));
+            {
+                _errors.Add(new StoryValidationError(
+                    ErrorCode.VariableAssignedNotRead,
+                    $"Variable {entry.Key} is assigned but never used",
+                    null)
+                );
+            }
         }
     }
 
     public void VisitAssignVariable(Statement.AssignVariable stmt)
     {
+        Validate(stmt.Value);
+        
         if (_variableStates.TryGetValue(stmt.Name, out var varState))
         {
             _variableStates[stmt.Name] = varState | VariableStates.Assigned;
@@ -117,21 +146,30 @@ public class StoryValidator :
     {
         // TODO: Validate that stmt.StoryActId as actually in the current story
         
-        if (_isExpectingGoto)
+        Debug.Add($"    Enter visit act, state: {_currBlock}");
+        // Avoid introducing multiple errors
+        _visitedStoryActIds.Add(stmt.StoryActId);
+        
+        if (_currBlock!.IsExpectingGoto)
         {
-            _visitedStoryActIds.Add(stmt.StoryActId);
-            _isExpectingGoto = false;
+            _currBlock.FoundGotoStatement();
             return;
         }
         _errors.Add(new StoryValidationError(
-            _currentStoryActId,
-            $"Conflicting GotoStoryAct's in choice {_currentChoice}"));
+            ErrorCode.ConflictingGotoStatements,
+            $"Conflicting GotoStoryAct's in choice {_currChoice}",
+            _currStoryActId)
+        );
     }
 
     public void VisitIfElse(Statement.IfElse stmt)
     {
-        Validate(stmt.IfBranch);
-        Validate(stmt.ElseBranch);
+        // Currently expecting goto -> expected in both branches
+        var expectGoto = _currBlock!.IsExpectingGoto;
+        
+        Validate(stmt.Condition);
+        Validate(stmt.IfBranch, expectGoto: expectGoto);
+        Validate(stmt.ElseBranch, expectGoto: expectGoto);
     }
 
     public void VisitLiteral(Expression.Literal expr)

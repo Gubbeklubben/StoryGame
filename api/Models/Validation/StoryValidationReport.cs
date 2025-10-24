@@ -1,6 +1,6 @@
-namespace StoryGameMVC.Models;
+namespace StoryGameMVC.Models.Validation;
 
 public record StoryValidationReport(
     int StoryId,
-    bool IsPublishable,
+    bool IsStoryValid,
     IEnumerable<StoryValidationError> Errors);
