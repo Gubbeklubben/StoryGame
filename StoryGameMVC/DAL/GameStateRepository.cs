@@ -1,10 +1,9 @@
-using StoryGameMVC.Models;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
+using StoryGameMVC.Models;
 
 namespace StoryGameMVC.DAL;
 
-public class GameStateRepository(StoryDbContext context, ILogger<GameStateRepository> logger) : IGameStateRepository
+public class GameStateRepository(StoryDbContext context) : IGameStateRepository
 {
 
     public async Task AddGameStateAsync(GameState gameState)

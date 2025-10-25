@@ -36,13 +36,21 @@
 
                             // Helper: IsActive(controller, action?)
                             // If action is null or empty, match controller only (controller-wide active).
-                            Func<string?, string?, bool> IsActive = (c, a) =>
+                            bool IsActive(string? c, string? a)
                             {
-                                if (string.IsNullOrEmpty(c)) return false;
+                                if (string.IsNullOrEmpty(c))
+                                {
+                                    return false;
+                                }
+
                                 var sameController = string.Equals(controller, c, StringComparison.OrdinalIgnoreCase);
-                                if (string.IsNullOrEmpty(a)) return sameController;
+                                if (string.IsNullOrEmpty(a))
+                                {
+                                    return sameController;
+                                }
+
                                 return sameController && string.Equals(action, a, StringComparison.OrdinalIgnoreCase);
-                            };
+                            }
                         }
 
                         <li class="nav-item">

@@ -1,11 +1,10 @@
-@using StoryGameMVC.ViewModels
 @model StatementViewModel
 
 <div class="col-auto statement-property">
     <div class="d-flex align-items-center gap-2">
         <select asp-for="TargetStoryActId" class="form-select form-select-sm w-auto goto-story-act-dropdown">
             <option value="0">&nbsp;</option>
-            @foreach (var act in Model.StoryActs!)
+            @foreach (var act in Model.StoryActs)
             {
                 @if (act.StoryActId == Model.TargetStoryActId)
                 {

@@ -3,8 +3,19 @@ using StoryGameMVC.Models;
 namespace StoryGameMVC.Services;
 
 /* A tree walk interpreter that executes player choices.
- * Evaluates expressions depending on the game state, and executes
- * statements that modify the game state.
+ * 
+ * Implements a mini-language of boolean variables, if-else,
+ * and goto story act statements, with a single scope tied to the
+ * current story. Any imaginable variable implicitly pre-exists
+ * in the scope with the value of false.
+ *
+ * Creativity and the complexity of enabling UI support are the
+ * main limiting factors wrt expanding the language.
+ *
+ * The use of the visitor design pattern is justified by the
+ * need to implement static analysis to enforce some language semantics
+ * before making a story playable. This is work in progress and not
+ * included in oblig2.
  */
 public class GameEngine :
     IGameEngine,

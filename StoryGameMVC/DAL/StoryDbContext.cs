@@ -4,13 +4,8 @@ using StoryGameMVC.Models;
 
 namespace StoryGameMVC.DAL;
 
-public class StoryDbContext : DbContext
+public class StoryDbContext(DbContextOptions options) : DbContext(options)
 {
-    public StoryDbContext(DbContextOptions options) : base(options)
-    {
-        Database.EnsureCreated();
-    }
-    
     public DbSet<Story> Stories { get; set; }
     public DbSet<StoryAct> StoryActs { get; set; }
     public DbSet<GameState>  GameStates { get; set; }

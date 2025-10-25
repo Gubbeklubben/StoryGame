@@ -61,7 +61,7 @@ body.theme-retro {
     text-shadow: var(--text-outline-shadow);
 }
 
-/* --- Scanlines Effect --- */
+/* --- Scan lines Effect --- */
 .theme-retro::before {
     content: '';
     position: fixed;
@@ -83,7 +83,7 @@ body.theme-retro {
     height: 18px;
     margin-right: 8px;
     vertical-align: middle;
-    background: url('/img/pixel-map.svg') center/contain no-repeat;
+    background: url('../img/pixel-map.svg') center/contain no-repeat;
 }
 
 .theme-retro .choice-btn .choice-text,
@@ -102,7 +102,7 @@ body.theme-retro {
 /* --- Images --- */
 .theme-retro img,
 .theme-retro [class*="pixel-"] {
-    image-rendering: pixelated;
+    /*image-rendering: pixelated;*/
     image-rendering: crisp-edges;
 }
 

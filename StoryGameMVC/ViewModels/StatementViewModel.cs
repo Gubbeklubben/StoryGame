@@ -4,21 +4,21 @@ namespace StoryGameMVC.ViewModels;
 
 public record StatementViewModel : IValidatableObject
 {
-    public string? Type { get; set; }
+    public string? Type { get; init; }
 
     // AssignVariable properties
-    public string? VariableName { get; set; } = string.Empty;
-    public bool VariableValue { get; set; } = true;
+    public string? VariableName { get; init; } = string.Empty;
+    public bool VariableValue { get; init; } = true;
 
     // GotoStoryAct properties
-    public int TargetStoryActId { get; set; } = 0;
-    public int StoryId { get; set; }
-    public IEnumerable<(int StoryActId, string Title)> StoryActs { get; set; } = [];
+    public int TargetStoryActId { get; init; }
+    public int StoryId { get; init; }
+    public IEnumerable<(int StoryActId, string Title)> StoryActs { get; init; } = [];
 
     // IfElse properties
-    public string? ConditionVariable { get; set; } = string.Empty;
-    public List<StatementViewModel> IfBranch { get; set; } = [];
-    public List<StatementViewModel> ElseBranch { get; set; } = [];
+    public string? ConditionVariable { get; init; } = string.Empty;
+    public List<StatementViewModel> IfBranch { get; init; } = [];
+    public List<StatementViewModel> ElseBranch { get; init; } = [];
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
@@ -29,7 +29,7 @@ public record StatementViewModel : IValidatableObject
                 {
                     yield return new ValidationResult(
                         "Please enter a variable name.",
-                        new[] { nameof(VariableName) });
+                        [nameof(VariableName)]);
                 }
                 break;
 
@@ -38,7 +38,7 @@ public record StatementViewModel : IValidatableObject
                 {
                     yield return new ValidationResult(
                         "Please select a target story act.",
-                        new[] { nameof(TargetStoryActId) });
+                        [nameof(TargetStoryActId)]);
                 }
                 break;
 
@@ -47,7 +47,7 @@ public record StatementViewModel : IValidatableObject
                 {
                     yield return new ValidationResult(
                         "Please enter a condition variable.",
-                        new[] { nameof(ConditionVariable) });
+                        [nameof(ConditionVariable)]);
                 }
 
                 // Validate nested statements
@@ -63,7 +63,7 @@ public record StatementViewModel : IValidatableObject
             case "":
                 yield return new ValidationResult(
                     "Please select a statement type.",
-                    new[] { nameof(Type) });
+                    [nameof(Type)]);
                 break;
 
             default:
