@@ -134,7 +134,8 @@ button:focus {
     border: var(--card-border-width) var(--card-border-style) var(--card-border-color);
     box-shadow: var(--box-shadow-card);
     background-size: cover;
-    background: linear-gradient(180deg, rgba(6, 14, 24, 0.75), rgba(6, 14, 24, 0.75)) center;
+    background-color: linear-gradient(180deg, rgba(6, 14, 24, 0.75), rgba(6, 14, 24, 0.75));
+    background-position: center;
     min-height: 60vh;
     aspect-ratio: 4/3;
     max-height: 80vh;
