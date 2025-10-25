@@ -2,7 +2,7 @@ namespace StoryGameMVC.Services;
 
 public class UploadService : IUploadService
 {
-    private readonly string UploadsDirectory = "uploads";
+    private const string UploadsDirectory = "uploads";
     private readonly string _uploadsPath;
 
     public UploadService(IWebHostEnvironment env)
@@ -47,7 +47,7 @@ public class UploadService : IUploadService
         }
         while (File.Exists(filePath));
 
-        using (var stream = new FileStream(filePath, FileMode.CreateNew))
+        await using (var stream = new FileStream(filePath, FileMode.CreateNew))
         {
             await file.CopyToAsync(stream);
         }

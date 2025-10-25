@@ -1,16 +1,16 @@
 @model StoryAct
 @{
     string imagePath;
-    if (!String.IsNullOrWhiteSpace(Model.ImagePath))
+    if (!string.IsNullOrWhiteSpace(Model.ImagePath))
     {
         imagePath = Model.ImagePath;
     }
     else
     {
-        int random = new Random().Next(1, 10);
+        var random = new Random().Next(1, 10);
         imagePath = $"img/random/{random}.webp";
     }
-    string imageUrl = Url.Content($"~/{imagePath}");
+    var imageUrl = Url.Content($"~/{imagePath}");
 }
 
 <div class="play-mode">

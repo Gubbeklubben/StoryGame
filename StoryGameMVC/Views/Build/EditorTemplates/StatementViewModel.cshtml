@@ -1,14 +1,13 @@
-@using StoryGameMVC.ViewModels
 @model StatementViewModel
 
 @{
-    SelectListItem[] statementTypes = new SelectListItem[]
-    {
+    SelectListItem[] statementTypes =
+    [
         new SelectListItem("", ""),
         new SelectListItem("Assign Variable", "AssignVariable"),
         new SelectListItem("Go to Story Act", "GotoStoryAct"),
-        new SelectListItem("Check Variable", "IfElse"),
-    };
+        new SelectListItem("Check Variable", "IfElse")
+    ];
 }
 
 @* Use Bootstrap rows and columns to fit multiple form components on the same row.
