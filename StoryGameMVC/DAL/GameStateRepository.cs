@@ -3,7 +3,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace StoryGameMVC.DAL;
 
-public class GameStateRepository(StoryDbContext context, ILogger<GameStateRepository> logger) : IGameStateRepository
+// public class GameStateRepository(StoryDbContext context, ILogger<GameStateRepository> logger) : IGameStateRepository
+// Removed logger to avoid unused parameter warning
+public class GameStateRepository(StoryDbContext context) : IGameStateRepository
 {
 
     public async Task AddGameStateAsync(GameState gameState)
