@@ -1,6 +1,12 @@
-# StoryGameMVC — ITPE3200 (Part 2 MVP)
+# StoryGameMVC<br>ITPE3200 Mandatory Assignment, Part 2, Task 3
 
-Interactive story game (MVP) implemented with ASP.NET Core MVC as a proof-of-concept for the Part 2 assignment.
+A web-based interactive story game (MVP) implemented with ASP.NET Core MVC as a proof-of-concept for the Part 2 assignment.
+
+For Task 3, we chose a different topic than suggested in the assignment text. A generic fantasy story, "The Eye of the Serpent", comes bundled with the game.
+However, by using the story creation mode, a user could easily build a custom story geared towards Sámi language learning or any other topic they desire.
+
+The game engine implements branching logic and a basic variable system.
+This facilitates the creation of conditional branches, meaning that the player's early choices could affect outcomes later in the story.
 
 ## Technology
 
@@ -15,11 +21,12 @@ Interactive story game (MVP) implemented with ASP.NET Core MVC as a proof-of-con
 
 ```powershell
 dotnet build
-dotnet run
+dotnet run --project StoryGameMVC
 ```
 
-The application URL is shown in the console when it starts.
-On first run the database is seeded with a demo story ("The Eye of the Serpent").
+The application URL is shown in the console when started – http://localhost:5036 by default.
+
+If the application is started via a VSCode launch profile, the default URL is https://localhost:7228 instead.
 
 ## Assignment compliance (summary)
 
@@ -27,7 +34,7 @@ On first run the database is seeded with a demo story ("The Eye of the Serpent")
 - MVP (proof-of-concept): demonstrates core functionality and playable story flow.
 - Functionality: dynamic content, basic design, navigation, and CRUD for story-related entities (database-backed).
 - Data layer: repository pattern with asynchronous EF Core access.
-- Forms & validation: server-side validation where applicable.
+- Forms and validation: server-side validation where applicable.
 - Error handling & logging: server-side error handling and logging are present.
 
 ## Other notes
