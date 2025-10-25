@@ -6,7 +6,7 @@ namespace StoryGameMVC.Services;
  * 
  * Implements a mini-language of boolean variables, if-else,
  * and goto story act statements, with a single scope tied to the
- * current story. Any imaginable variable implicitly pre-exists
+ * current game. Any imaginable variable implicitly pre-exists
  * in the scope with the value of false.
  *
  * Creativity and the complexity of enabling UI support are the
