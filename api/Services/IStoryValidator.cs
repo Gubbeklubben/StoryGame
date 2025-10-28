@@ -5,5 +5,5 @@ namespace StoryGameMVC.Services;
 
 public interface IStoryValidator
 {
-    StoryValidationReport Validate(Story story);
+    ValidationReport Validate(Story story);
 }

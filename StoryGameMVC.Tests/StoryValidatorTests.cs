@@ -17,18 +17,17 @@ public class StoryValidatorTests(ITestOutputHelper output)
         };
     }
 
-    private static StoryAct CreateStoryAct(int storyActId, bool isRoot = false)
+    private static StoryAct CreateStoryAct(int storyActId)
     {
         return new StoryAct
         {
             StoryActId = storyActId,
             Title = "Test StoryAct",
             Description = "Test StoryAct Description",
-            IsRoot = isRoot
         };
     }
 
-    private StoryValidationReport RunValidator(Story story)
+    private ValidationReport RunValidator(Story story)
     {
         var validator = new StoryValidator();
         var report = validator.Validate(story);
@@ -42,7 +41,6 @@ public class StoryValidatorTests(ITestOutputHelper output)
         foreach (var err in report.Errors)
             output.WriteLine(err.ToString());
         
-        
         return report;
     }
 
@@ -50,10 +48,12 @@ public class StoryValidatorTests(ITestOutputHelper output)
     public void TestEmptyMissingGotoInvalid()
     {
         var story = CreateStory();
-        var act = CreateStoryAct(0, isRoot: true);
+        var act = CreateStoryAct(0);
         
         act.Choices.Add(new Choice {Text = "Test"});
         story.StoryActs.Add(act);
+        
+        story.RootStoryActId = act.StoryActId;
 
         var report = RunValidator(story);
         
@@ -66,7 +66,7 @@ public class StoryValidatorTests(ITestOutputHelper output)
     public void TestNonEmptyMissingGotoInvalid()
     {
         var story = CreateStory();
-        var act = CreateStoryAct(0, isRoot: true); 
+        var act = CreateStoryAct(0); 
         
         var choice = new Choice {Text = "Test"};
         // Avoid VariableAssignedNotRead error
@@ -74,6 +74,8 @@ public class StoryValidatorTests(ITestOutputHelper output)
         
         act.Choices.Add(choice);
         story.StoryActs.Add(act);
+        
+        story.RootStoryActId = act.StoryActId;
 
         var report = RunValidator(story);
         
@@ -87,7 +89,7 @@ public class StoryValidatorTests(ITestOutputHelper output)
     public void TestConflictingGotoStatementsInvalid()
     {
         var story = CreateStory();
-        var root = CreateStoryAct(0, isRoot: true);
+        var root = CreateStoryAct(0);
         var child1 = CreateStoryAct(1);
         var child2 = CreateStoryAct(2);
         
@@ -101,6 +103,8 @@ public class StoryValidatorTests(ITestOutputHelper output)
         story.StoryActs.Add(child1);
         story.StoryActs.Add(child2);
         
+        story.RootStoryActId = root.StoryActId;
+        
         var report = RunValidator(story);
 
         Assert.Single(report.Errors);
@@ -113,7 +117,7 @@ public class StoryValidatorTests(ITestOutputHelper output)
     public void TestVarAssignNotReadInvalid()
     {
         var story = CreateStory();
-        var act = CreateStoryAct(0, isRoot: true);
+        var act = CreateStoryAct(0);
         var choice = new Choice {Text = "Test"};
         
         // Go to self is the explicit way of not having a goto act, and is valid
@@ -122,6 +126,8 @@ public class StoryValidatorTests(ITestOutputHelper output)
         
         act.Choices.Add(choice);
         story.StoryActs.Add(act);
+        
+        story.RootStoryActId = act.StoryActId;
         
         var report = RunValidator(story);
         
@@ -134,7 +140,7 @@ public class StoryValidatorTests(ITestOutputHelper output)
     public void TestVarReadNotAssignedInvalid()
     {
         var story = CreateStory();
-        var act = CreateStoryAct(0, isRoot: true);
+        var act = CreateStoryAct(0);
         var choice = new Choice {Text = "Test"};
         
         // Go to self is the explicit way of not having a goto act, and is valid
@@ -146,6 +152,8 @@ public class StoryValidatorTests(ITestOutputHelper output)
 
         act.Choices.Add(choice);
         story.StoryActs.Add(act);
+        
+        story.RootStoryActId = act.StoryActId;
         
         var report = RunValidator(story);
         
@@ -159,7 +167,7 @@ public class StoryValidatorTests(ITestOutputHelper output)
     public void TestIsolatedStoryActInvalid()
     {
         var story = CreateStory();
-        var root = CreateStoryAct(0, isRoot: true);
+        var root = CreateStoryAct(0);
         var isolatedChild = CreateStoryAct(1);
         
         var choice = new Choice {Text = "Test"};
@@ -169,6 +177,8 @@ public class StoryValidatorTests(ITestOutputHelper output)
         
         story.StoryActs.Add(root);
         story.StoryActs.Add(isolatedChild);
+        
+        story.RootStoryActId = root.StoryActId;
         
         var report =  RunValidator(story);
         
@@ -182,7 +192,7 @@ public class StoryValidatorTests(ITestOutputHelper output)
     public void TestConditionalBranchMissingGotoInvalid()
     {
         var story = CreateStory();
-        var root = CreateStoryAct(0, isRoot: true);
+        var root = CreateStoryAct(0);
         var child1 = CreateStoryAct(1);
         var child2 = CreateStoryAct(2);
         
@@ -205,6 +215,8 @@ public class StoryValidatorTests(ITestOutputHelper output)
         story.StoryActs.Add(child1);
         story.StoryActs.Add(child2);
         
+        story.RootStoryActId = root.StoryActId;
+        
         var report =  RunValidator(story);
         
         Assert.Single(report.Errors);
@@ -217,7 +229,7 @@ public class StoryValidatorTests(ITestOutputHelper output)
     public void TestOuterGotoPlusConditionalGotoInvalid()
     {
         var story = CreateStory();
-        var root = CreateStoryAct(0, isRoot: true);
+        var root = CreateStoryAct(0);
         
         var choice = new Choice {Text = "Test"};
         choice.Statements.Add(new Statement.AssignVariable("TestVar", true));
@@ -230,6 +242,7 @@ public class StoryValidatorTests(ITestOutputHelper output)
         
         root.Choices.Add(choice);
         story.StoryActs.Add(root);
+        story.RootStoryActId = root.StoryActId;
         
         var report =   RunValidator(story);
         

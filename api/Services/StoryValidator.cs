@@ -25,21 +25,23 @@ public class StoryValidator :
             IsExpectingGoto = false;
             ParentBlock?.FoundGotoStatement();
         }
-
     }
 
     private readonly HashSet<int> _visitedStoryActIds = [];
     private readonly Dictionary<string, VariableStates> _variableStates = [];
-    private readonly List<StoryValidationError> _errors = [];
-    
+    private readonly List<ValidationError> _errors = [];
+
+    private int? _rootStoryActId;
     private int? _currStoryActId;
     private string _currChoice = "";
     private Block? _currBlock;
 
     public readonly List<string> Debug = [];
     
-    public StoryValidationReport Validate(Story story)
+    public ValidationReport Validate(Story story)
     {
+        _rootStoryActId = story.RootStoryActId;
+        
         foreach (var storyAct in  story.StoryActs)
         {
             _currStoryActId = storyAct.StoryActId;
@@ -49,7 +51,7 @@ public class StoryValidator :
         DetectIsolatedActs(story.StoryActs);
         CheckVariableStates();
         
-        return new StoryValidationReport(story.StoryId, _errors);
+        return new ValidationReport(story.StoryId, null, null, _errors);
     }
 
     private void Validate(StoryAct storyAct)
@@ -70,7 +72,7 @@ public class StoryValidator :
             Validate(stmt);
         
         if (expectGoto && _currBlock.IsExpectingGoto)
-            _errors.Add(new StoryValidationError(
+            _errors.Add(new ValidationError(
                 ErrorCode.MissingGotoStatement,
                 $"Missing GotoStoryAct in choice {_currChoice}",
                 _currStoryActId)
@@ -93,16 +95,21 @@ public class StoryValidator :
         foreach (var storyAct in allActs)
         {
             // Root does not need to be revisited
-            if (storyAct.IsRoot)
+            if (IsRoot(storyAct.StoryActId))
                 continue;
             
             if (!_visitedStoryActIds.Contains(storyAct.StoryActId))
-                _errors.Add(new StoryValidationError(
+                _errors.Add(new ValidationError(
                     ErrorCode.IsolatedStoryAct,
                     $"StoryAct with title {storyAct.Title} is not part of the story",
                     storyAct.StoryActId)
                 );
         }
+    }
+
+    private bool IsRoot(int storyActId)
+    {
+        return _rootStoryActId == storyActId;
     }
 
     private void CheckVariableStates()
@@ -112,7 +119,7 @@ public class StoryValidator :
         {
             if (entry.Value.HasFlag(VariableStates.Read))
             {
-                _errors.Add(new StoryValidationError(
+                _errors.Add(new ValidationError(
                     ErrorCode.VariableReadNotAssigned,
                     $"Variable {entry.Key} is used but never assigned",
                     null)
@@ -121,7 +128,7 @@ public class StoryValidator :
 
             if (entry.Value.HasFlag(VariableStates.Assigned))
             {
-                _errors.Add(new StoryValidationError(
+                _errors.Add(new ValidationError(
                     ErrorCode.VariableAssignedNotRead,
                     $"Variable {entry.Key} is assigned but never used",
                     null)
@@ -155,7 +162,7 @@ public class StoryValidator :
             _currBlock.FoundGotoStatement();
             return;
         }
-        _errors.Add(new StoryValidationError(
+        _errors.Add(new ValidationError(
             ErrorCode.ConflictingGotoStatements,
             $"Conflicting GotoStoryAct's in choice {_currChoice}",
             _currStoryActId)

@@ -26,5 +26,4 @@
     <ItemGroup>
       <ProjectReference Include="..\StoryGameMVC\StoryGameMVC.csproj" />
     </ItemGroup>
-
 </Project>
