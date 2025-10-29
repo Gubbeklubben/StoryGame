@@ -38,14 +38,14 @@ public class CfgBuilder : ICfgBuilder<IReadOnlyList<object>>,
         if (!_nodes[0].Any())
             return new DirectedGraph<IReadOnlyList<object>>([], []);
         
-        var blocks = _nodes
+        var nodes = _nodes
             .Select(n => n.AsReadOnly())
             .ToList();
         var edges = _edges
             .Select(e => e.AsReadOnly())
             .ToList();
         
-        return new DirectedGraph<IReadOnlyList<object>>(blocks, edges);
+        return new DirectedGraph<IReadOnlyList<object>>(nodes, edges);
     }
     
     private void ProcessStatements(IEnumerable<Statement> statements)
