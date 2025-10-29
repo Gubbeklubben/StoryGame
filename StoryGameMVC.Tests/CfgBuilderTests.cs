@@ -230,4 +230,31 @@ public class CfgBuilderTests(ITestOutputHelper output)
         Assert.Equal([9], graph.Edges[8]);
         Assert.Empty(graph.Edges[9]);
     }
+
+
+    [Fact]
+    public void TestIfGotoElseEmptySubsequentGoto()
+    {
+        var condition = new Expression.Literal(true);
+        var conditionalGoto = new Statement.GotoStoryAct(0);
+        var subsequentGoto = new Statement.GotoStoryAct(0);
+        var statements = new List<Statement>
+        {
+            new Statement.IfElse(
+                condition,
+                [conditionalGoto],
+                []
+            ),
+            subsequentGoto
+        };
+        var graph = new CfgBuilder().BuildForStatements(statements);
+        OutputNodes("IfGotoElseEmptyGoto", graph.Nodes);
+        
+        Assert.Equal(6, graph.Nodes.Count);
+        Assert.Equal([1, 3], graph.Edges[0]);
+        Assert.Empty(graph.Edges[1]);
+        Assert.Equal([4],  graph.Edges[2]);
+        Assert.Equal([4],  graph.Edges[3]);
+        Assert.Empty(graph.Edges[4]);
+    }
 }
