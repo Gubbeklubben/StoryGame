@@ -4,18 +4,34 @@ using StoryGameMVC.Models.Validation;
 namespace StoryGameMVC.Services;
 
 public class CfgBuilder : ICfgBuilder<IReadOnlyList<object>>,
-    Statement.IVoidVisitor,
-    Expression.IVoidVisitor
+    Statement.IVoidVisitor
 {
     private readonly IList<IList<object>> _nodes = [[]];
     private readonly IList<IList<int>> _edges = [[]];
     
+    private void AddToCurrentNode(object obj)
+    {
+        // ^1 equivalent to [-1] in python
+        _nodes[^1].Add(obj);
+    }
+
+    private void AddNode()
+    {
+        _nodes.Add([]);
+        _edges.Add([]);
+    }
+
+    private void AddEdge(int from, int to)
+    {
+        _edges[from].Add(to);
+    }
+
     public DirectedGraph<IReadOnlyList<object>> BuildForStory(StoryAct rootStoryAct)
     {
         throw new NotImplementedException();
     }
     
-    public DirectedGraph<IReadOnlyList<object>> BuildForChoice(IEnumerable<Statement> statements)
+    public DirectedGraph<IReadOnlyList<object>> BuildForStatements(IEnumerable<Statement> statements)
     {
         ProcessStatements(statements);
 
@@ -23,33 +39,13 @@ public class CfgBuilder : ICfgBuilder<IReadOnlyList<object>>,
             return new DirectedGraph<IReadOnlyList<object>>([], []);
         
         var blocks = _nodes
-            .Select(b => b.AsReadOnly())
+            .Select(n => n.AsReadOnly())
             .ToList();
         var edges = _edges
             .Select(e => e.AsReadOnly())
             .ToList();
         
         return new DirectedGraph<IReadOnlyList<object>>(blocks, edges);
-    }
-
-    private void AddToCurrentNode(object obj)
-    {
-        // ^1 equivalent to [-1] in python
-        _nodes[^1].Add(obj);
-    }
-
-    private void AddNode(bool edgeFromPrevious)
-    {
-        _nodes.Add([]);
-        _edges.Add([]);
-        
-        if (edgeFromPrevious)
-            AddEdge(_nodes.Count - 2, _nodes.Count - 1);
-    }
-
-    private void AddEdge(int from, int to)
-    {
-        _edges[from].Add(to);
     }
     
     private void ProcessStatements(IEnumerable<Statement> statements)
@@ -65,7 +61,7 @@ public class CfgBuilder : ICfgBuilder<IReadOnlyList<object>>,
 
     private void ProcessExpression(Expression expr)
     {
-        expr.Accept(this);
+        AddToCurrentNode(expr);
     }
 
     public void VisitAssignVariable(Statement.AssignVariable stmt)
@@ -75,40 +71,29 @@ public class CfgBuilder : ICfgBuilder<IReadOnlyList<object>>,
 
     public void VisitGotoStoryAct(Statement.GotoStoryAct stmt)
     {
-        AddNode(edgeFromPrevious: true);
         AddToCurrentNode(stmt);
-        // Anything fm here on is unreachable
-        AddNode(edgeFromPrevious: false);
+        AddNode();
+        AddToCurrentNode("Unreachable");
     }
 
     public void VisitIfElse(Statement.IfElse stmt)
     {
-        if (_nodes[0].Any())
-            AddNode(edgeFromPrevious: true);
-        
         ProcessExpression(stmt.Condition);
         var conditionIdx = _nodes.Count - 1;
         
-        AddNode(edgeFromPrevious: false);
+        AddNode();
         AddEdge(conditionIdx, _nodes.Count - 1);
         ProcessStatements(stmt.IfBranch);
         var ifBranchIdx = _nodes.Count - 1;
         
-        AddNode(edgeFromPrevious: false);
+        AddNode();
         AddEdge(conditionIdx, _nodes.Count - 1);
         ProcessStatements(stmt.ElseBranch);
-        
-        AddNode(edgeFromPrevious: true);
+        var elseBranchIdx = _nodes.Count - 1;
+
+        AddNode();
+        AddToCurrentNode("EndIf");
         AddEdge(ifBranchIdx, _nodes.Count - 1);
-    }
-
-    public void VisitLiteral(Expression.Literal expr)
-    {
-        AddToCurrentNode(expr);
-    }
-
-    public void VisitVariable(Expression.Variable expr)
-    {
-        AddToCurrentNode(expr);
+        AddEdge(elseBranchIdx, _nodes.Count - 1);
     }
 }

@@ -23,6 +23,7 @@ public class GameEngine :
     Expression.IVisitor<bool>
 {
     private GameState? _gameState;
+    private class StopExecution : Exception;
     
     public void ExecuteChoice(Choice choice, GameState gameState)
     {
@@ -34,7 +35,8 @@ public class GameEngine :
     private void Execute(IEnumerable<Statement> statements)
     {
         foreach (var stmt in statements)
-            Execute(stmt);
+            try { Execute(stmt); }
+            catch (StopExecution) { return; }
     }
 
     private void Execute(Statement stmt)
@@ -55,6 +57,7 @@ public class GameEngine :
     public void VisitGotoStoryAct(GotoStoryActStatement stmt)
     {
         _gameState!.CurrentActId = stmt.StoryActId;
+        throw new StopExecution();
     }
 
     public void VisitIfElse(IfElseStatement stmt)

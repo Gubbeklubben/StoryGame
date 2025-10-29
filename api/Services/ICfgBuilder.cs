@@ -5,6 +5,6 @@ namespace StoryGameMVC.Services;
 
 public interface ICfgBuilder<T>
 {
-    DirectedGraph<T> BuildForChoice(IEnumerable<Statement> statements);
+    DirectedGraph<T> BuildForStatements(IEnumerable<Statement> statements);
     DirectedGraph<T> BuildForStory(StoryAct rootStoryAct);
 }
