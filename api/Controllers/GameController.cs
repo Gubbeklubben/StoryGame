@@ -27,7 +27,11 @@ public class GameController(
     {
         var stories = await storyRepository.GetAllStoriesAsync();
         var dto = stories.Select(s =>
-            new StoryListItemDto(s.StoryId, s.Title));
+            new StoryListItemDto(
+                s.StoryId,
+                s.Title,
+                s.Description));
+        
         return Ok(dto);
     }
 
