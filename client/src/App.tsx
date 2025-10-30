@@ -1,6 +1,7 @@
 import { Routes, Route } from 'react-router-dom'
 import Home from './home/Home';
 import Navbar from './shared/Navbar';
+import StoryList from './game/StoryList';
 
 function App() {
   return (
@@ -37,7 +38,7 @@ function App() {
                     */}
                 <Routes>
                     <Route path="/" element={<Home />} />
-                    {/*<Route path="/game" element={<Game />} />*/}
+                    <Route path="/StoryList" element={<StoryList />} />
                     {/*<Route path="/build" element={<Build />} />*/}
                 </Routes>
             </div>

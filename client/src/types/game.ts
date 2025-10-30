@@ -1,8 +1,5 @@
 export interface Story {
-  storyId: number;
-  title: string;
-  description?: string;
-//   rootStoryActId?: number | null;
+    storyId: number;
+    title: string;
+    description?: string;
 }
-
-// Add more types here as the UI grows (Act, Choice, GameState, ...)
