@@ -21,7 +21,7 @@ function App() {
             <nav className="navbar navbar-expand-md navbar-dark header-retro" role="navigation">
                 <div className="container-fluid">
                     <a className="navbar-brand d-flex align-items-center" asp-area="" asp-controller="Home" asp-action="Index">
-                        <img src="~/img/pixel-avatar.svg" alt="logo" width="32" height="32" className="me-2 rounded" />
+                        <img src="/img/pixel-avatar.svg" alt="logo" width="32" height="32" className="me-2 rounded" />
                         <span className="navbar-brand-text">StoryGame</span>
                     </a>
                     <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar"
