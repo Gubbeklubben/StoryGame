@@ -6,9 +6,9 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build",
-      "program": "${workspaceFolder}/StoryGameMVC/bin/Debug/net8.0/StoryGameMVC.dll",
+      "program": "${workspaceFolder}/api/bin/Debug/net8.0/StoryGameMVC.dll",
       "args": [],
-      "cwd": "${workspaceFolder}/StoryGameMVC",
+      "cwd": "${workspaceFolder}/api",
       "stopAtEntry": false,
       "console": "internalConsole",
       "serverReadyAction": {
@@ -19,7 +19,7 @@
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
       "sourceFileMap": {
-        "/Views": "${workspaceFolder}/StoryGameMVC/Views"
+        "/Views": "${workspaceFolder}/api/Views"
       }
     },
     {
@@ -27,9 +27,9 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build",
-      "program": "${workspaceFolder}/StoryGameMVC/bin/Debug/net8.0/StoryGameMVC.dll",
+      "program": "${workspaceFolder}/api/bin/Debug/net8.0/StoryGameMVC.dll",
       "args": [],
-      "cwd": "${workspaceFolder}/StoryGameMVC",
+      "cwd": "${workspaceFolder}/api",
       "stopAtEntry": false,
       "console": "internalConsole",
       "serverReadyAction": {
@@ -41,7 +41,7 @@
         "DOTNET_WATCH": "1"
       },
       "sourceFileMap": {
-        "/Views": "${workspaceFolder}/StoryGameMVC/Views"
+        "/Views": "${workspaceFolder}/api/Views"
       }
     },
     {
