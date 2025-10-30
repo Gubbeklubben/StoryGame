@@ -1,4 +1,4 @@
-@model StoryAct
+@model api.Models.StoryAct
 @{
     string imagePath;
     if (!string.IsNullOrWhiteSpace(Model.ImagePath))
@@ -34,7 +34,7 @@
                                 @foreach (var choice in Model.Choices.Select((c, i) => new { c, i }))
                                 {
                                     <div class="col-12 col-md-6">
-                                        <form asp-controller="Game" asp-action="SubmitChoice" method="post" class="choice-form">
+                                        <form asp-controller="Game" asp-action="ExecuteChoice" method="post" class="choice-form">
                                             <input type="hidden" name="text" value="@choice.c.Text" />
                                             <button type="submit"
                                                 class="btn choice-btn w-100 d-flex align-items-center justify-content-between"

@@ -1,10 +1,11 @@
+using api.DAL;
+using api.Models;
+using api.Services;
 using Microsoft.AspNetCore.Mvc;
-using StoryGameMVC.DAL;
-using StoryGameMVC.Models;
 using StoryGameMVC.Services;
 using StoryGameMVC.ViewModels;
 
-namespace StoryGameMVC.Controllers;
+namespace api.Controllers;
 
 public class BuildController(
     IStoryRepository repository,

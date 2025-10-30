@@ -1,6 +1,7 @@
-using StoryGameMVC.Models;
+using api.Models;
+using StoryGameMVC.Services;
 
-namespace StoryGameMVC.Services;
+namespace api.Services;
 
 /* A tree walk interpreter that executes player choices.
  * 

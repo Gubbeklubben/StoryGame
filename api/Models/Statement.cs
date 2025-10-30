@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
 
-namespace StoryGameMVC.Models;
+namespace api.Models;
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "$stmt_type")]
 [JsonDerivedType(typeof(AssignVariable), typeDiscriminator: "assign_variable")]

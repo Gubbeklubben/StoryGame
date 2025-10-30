@@ -1,6 +1,6 @@
-using StoryGameMVC.Models;
+using api.Models;
 
-namespace StoryGameMVC.Services;
+namespace api.Services;
 
 public interface IGameEngine
 {
