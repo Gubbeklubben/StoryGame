@@ -1,8 +1,5 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import Home from './home/Home';
-
-//import React from 'react';
-import './App.css'
 
 function App() {
   return (
