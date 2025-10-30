@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import ChooserCards from "../shared/ChooserCards";
 import type { Story } from "../types/game";
 import * as GameService from "./GameService";
+import StoryCard from "../shared/StoryCard";
 
 const StoryList = () => {
     const [stories, setStories] = React.useState<Story[]>([]);
@@ -24,6 +25,15 @@ const StoryList = () => {
 
         fetchStories();
     })
+
+    if (loading) {
+        return <div>Loading stories...</div>;
+    }
+    
+    if (error) {
+        return <div>Error: {error}</div>;
+    }
+
     return (
         <div className="container">
             <ChooserCards /> 
@@ -32,17 +42,12 @@ const StoryList = () => {
                 <h2 className="py-4 text-center text-outline">Available Stories</h2>
 
                 <div className="row justify-content-center g-3 mt-1 mb-3">
-
-                    if (loading) {
-                        <p>Loading stories...</p>
-                    } else if (error) {
-                        <p>{error}</p>
-                    } else if (stories.length === 0) {
+                    {stories.length === 0 ?
                         <p>No stories available.</p>
-                    } else {
+                    :
                         stories.map((story) => {
                             return (
-                                <div key={story.id} className="col-md-6 story-list-card" role="listitem" data-title={story.title}>
+                                <div key={story.storyId} className="col-md-6 story-list-card" role="listitem" data-title={story.title}>
                                     <StoryCard story={story} />
                                 </div>
                             );
