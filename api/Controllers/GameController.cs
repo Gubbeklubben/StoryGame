@@ -5,17 +5,26 @@ using StoryGameMVC.DAL;
 
 namespace StoryGameMVC.Controllers;
 
+[ApiController]
+[Route("api/[controller]/[action]")]
 public class GameController(
     IStoryRepository storyRepository,
     IGameStateRepository gameStateRepository,
     IGameEngine gameEngine,
-    ILogger<GameController> logger) : Controller
+    ILogger<GameController> logger) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> StoryList()
     {
         var stories = await storyRepository.GetAllStoriesAsync();
-        return View(stories);
+
+        var storyDtos = stories.Select(story => new DTOs.StoryDto(
+            StoryId: story.StoryId,
+            Title: story.Title,
+            Description: story.Description
+        ));
+
+        return Ok(storyDtos);
     }
 
     [HttpPost]
@@ -52,7 +61,7 @@ public class GameController(
         logger.LogInformation("Game started for storyId {storyId}", storyId);
         return RedirectToAction(nameof(GetCurrentStoryAct));
     }
-    
+
 
     [HttpPost]
     public async Task<IActionResult> SubmitChoice([FromForm] string text)
@@ -74,12 +83,12 @@ public class GameController(
             logger.LogWarning("Invalid choice '{text}' submitted for storyActId {storyActId}", text, storyActId);
             return BadRequest();
         }
-        
+
         gameEngine.ExecuteChoice(choice, gameState);
         await gameStateRepository.UpdateGameStateAsync(gameState);
 
         logger.LogInformation("Choice '{text}' executed for storyActId {storyActId}", text, storyActId);
-        
+
         // TODO: In memory storage for gameState between redirects?
         return RedirectToAction(nameof(GetCurrentStoryAct));
     }
@@ -94,9 +103,9 @@ public class GameController(
             logger.LogWarning("Attempted to get current story act, but no active game state found");
             return RedirectToHome();
         }
-        
+
         logger.LogInformation("Current StoryActId {storyActId} retrieved for game", gameState.CurrentAct.StoryActId);
-        return View("CurrentAct", gameState.CurrentAct);
+        return null; //Ok("CurrentAct", gameState.CurrentAct);
     }
 
     private RedirectToActionResult RedirectToHome()
