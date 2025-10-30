@@ -1,6 +1,6 @@
-using StoryGameMVC.Models;
+using api.Models;
 
-namespace StoryGameMVC.DAL;
+namespace api.DAL;
 
 public interface IStoryRepository
 {

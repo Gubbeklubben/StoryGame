@@ -1,7 +1,7 @@
+using api.Models;
 using Microsoft.EntityFrameworkCore;
-using StoryGameMVC.Models;
 
-namespace StoryGameMVC.DAL;
+namespace api.DAL;
 
 public class StoryRepository(StoryDbContext context, ILogger<StoryRepository> logger) : IStoryRepository
 {
@@ -74,7 +74,9 @@ public class StoryRepository(StoryDbContext context, ILogger<StoryRepository> lo
         if (story.RootStoryActId == null)
             throw new InvalidOperationException("Story has no root act");
 
-        var rootAct = await context.StoryActs.FindAsync(story.RootStoryActId.Value);
+        var rootAct = await context.StoryActs
+            .Include(act => act.Choices)
+            .FirstOrDefaultAsync(act => act.StoryActId == story.RootStoryActId);
         return rootAct ?? throw new InvalidOperationException("Root act not found");
     }
 

@@ -1,8 +1,8 @@
 using System.Text.Json;
+using api.Models;
 using Microsoft.EntityFrameworkCore;
-using StoryGameMVC.Models;
 
-namespace StoryGameMVC.DAL;
+namespace api.DAL;
 
 public class StoryDbContext(DbContextOptions options) : DbContext(options)
 {
@@ -21,6 +21,11 @@ public class StoryDbContext(DbContextOptions options) : DbContext(options)
         base.OnModelCreating(modelBuilder);
         ConfigureStory(modelBuilder);
         ConfigureStoryAct(modelBuilder);
+        
+        modelBuilder.Entity<GameState>()
+            .HasOne(gs => gs.CurrentAct)
+            .WithMany()
+            .HasForeignKey("CurrentActId");
         
         modelBuilder.Entity<GameState>()
             .Property(gs => gs.Environment)
