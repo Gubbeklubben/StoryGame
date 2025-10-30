@@ -26,6 +26,18 @@ builder.Services.AddScoped<IStoryRepository, StoryRepository>();
 builder.Services.AddScoped<IGameStateRepository, GameStateRepository>();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowReactApp",
+        policy =>
+        {
+            policy.WithOrigins("http://localhost:5173")  // your React app URL
+                  .AllowAnyHeader()
+                  .AllowAnyMethod()
+                  .AllowCredentials(); // if using cookies or auth
+        });
+});
+
 var app = builder.Build();
 DbSeed.Seed(app);
 if (builder.Environment.IsDevelopment())
@@ -48,7 +60,9 @@ app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthorization();
-app.UseCors();
+
+// Use CORS before MapControllers or endpoints
+app.UseCors("AllowReactApp");
 
 app.MapControllerRoute(
     name: "default",
