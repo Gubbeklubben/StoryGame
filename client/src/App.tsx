@@ -1,3 +1,6 @@
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
+import Home from './home/Home';
+
 //import React from 'react';
 import './App.css'
 
@@ -95,6 +98,13 @@ function App() {
                     </main>
                 }
                     */}
+                <Router>
+                    <Routes>
+                        <Route path="/" element={<Home />} />
+                        {/*<Route path="/game" element={<Game />} />*/}
+                        {/*<Route path="/build" element={<Build />} />*/}
+                    </Routes>
+                </Router>
             </div>
         </div>
 
