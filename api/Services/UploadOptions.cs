@@ -1,4 +1,4 @@
-namespace StoryGameMVC.Services;
+namespace api.Services;
 
 public class UploadOptions
 {

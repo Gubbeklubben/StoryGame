@@ -1,39 +1,43 @@
+using api.DAL;
+using api.DTO;
+using api.Models;
+using api.Services;
 using Microsoft.AspNetCore.Mvc;
-using StoryGameMVC.Models;
-using StoryGameMVC.Services;
-using StoryGameMVC.DAL;
 
-namespace StoryGameMVC.Controllers;
+namespace api.Controllers;
 
 [ApiController]
-[Route("api/[controller]/[action]")]
+[Route("api/game")]
 public class GameController(
     IStoryRepository storyRepository,
     IGameStateRepository gameStateRepository,
     IGameEngine gameEngine,
     ILogger<GameController> logger) : ControllerBase
 {
-    [HttpGet]
+    private static GameStateDto CreateResponseDto(GameState gameState)
+    {
+        return new GameStateDto(
+            gameState.CurrentAct.Title,
+            gameState.CurrentAct.Description ?? "",
+            gameState.CurrentAct.Choices.Select(c => c.Text));
+    }
+    
+    [HttpGet("stories")]
     public async Task<IActionResult> StoryList()
     {
         var stories = await storyRepository.GetAllStoriesAsync();
-
-        var storyDtos = stories.Select(story => new DTOs.StoryDto(
-            StoryId: story.StoryId,
-            Title: story.Title,
-            Description: story.Description
-        ));
-
-        return Ok(storyDtos);
+        var dto = stories.Select(s =>
+            new StoryListItemDto(s.StoryId, s.Title));
+        return Ok(dto);
     }
 
-    [HttpPost]
+    [HttpPost("start/{storyId:int}")]
     public async Task<IActionResult> StartGame(int storyId)
     {
         if (storyId <= 0)
         {
             logger.LogWarning("Invalid storyId {storyId} provided to StartGame", storyId);
-            return RedirectToHome();
+            return BadRequest();
         }
 
         var story = await storyRepository.FindStoryAsync(storyId);
@@ -49,7 +53,8 @@ public class GameController(
         if (gameState == null)
         {
             logger.LogInformation("No existing game state found for user, creating new game state");
-            await gameStateRepository.AddGameStateAsync(new GameState(rootAct));
+            gameState = new GameState(rootAct);
+            await gameStateRepository.AddGameStateAsync(gameState);
         }
         else
         {
@@ -59,19 +64,19 @@ public class GameController(
             await gameStateRepository.UpdateGameStateAsync(gameState);
         }
         logger.LogInformation("Game started for storyId {storyId}", storyId);
-        return RedirectToAction(nameof(GetCurrentStoryAct));
+        return Created("game-state", CreateResponseDto(gameState));
     }
+    
 
-
-    [HttpPost]
-    public async Task<IActionResult> SubmitChoice([FromForm] string text)
+    [HttpPost("execute-choice")]
+    public async Task<IActionResult> ExecuteChoice([FromBody] string text)
     {
         var gameState = await gameStateRepository.GetGameStateWithStoryActAsync();
 
         if (gameState == null)
         {
             logger.LogWarning("Choice '{text}' submitted, but no active game state found", text);
-            return RedirectToHome();
+            return BadRequest();
         }
 
         var storyActId = gameState.CurrentAct.StoryActId;
@@ -83,33 +88,25 @@ public class GameController(
             logger.LogWarning("Invalid choice '{text}' submitted for storyActId {storyActId}", text, storyActId);
             return BadRequest();
         }
-
+        
         gameEngine.ExecuteChoice(choice, gameState);
         await gameStateRepository.UpdateGameStateAsync(gameState);
 
         logger.LogInformation("Choice '{text}' executed for storyActId {storyActId}", text, storyActId);
-
-        // TODO: In memory storage for gameState between redirects?
-        return RedirectToAction(nameof(GetCurrentStoryAct));
+        return Ok(CreateResponseDto(gameState));
     }
 
-    [HttpGet]
-    public async Task<IActionResult> GetCurrentStoryAct()
+    [HttpGet("game-state")]
+    public async Task<IActionResult> GetCurrentGameState()
     {
         var gameState = await gameStateRepository.GetGameStateWithStoryActAsync();
 
         if (gameState == null)
         {
-            logger.LogWarning("Attempted to get current story act, but no active game state found");
-            return RedirectToHome();
+            logger.LogWarning("Attempt to get game state, but no active game state found");
+            return NotFound();
         }
-
         logger.LogInformation("Current StoryActId {storyActId} retrieved for game", gameState.CurrentAct.StoryActId);
-        return null; //Ok("CurrentAct", gameState.CurrentAct);
-    }
-
-    private RedirectToActionResult RedirectToHome()
-    {
-        return RedirectToAction(nameof(Index), controllerName: "Home");
+        return Ok(CreateResponseDto(gameState));
     }
 }

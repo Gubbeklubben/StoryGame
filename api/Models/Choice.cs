@@ -1,4 +1,4 @@
-namespace StoryGameMVC.Models;
+namespace api.Models;
 
 public class Choice
 {
