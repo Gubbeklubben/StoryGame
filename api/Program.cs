@@ -48,6 +48,7 @@ app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthorization();
+app.UseCors();
 
 app.MapControllerRoute(
     name: "default",
