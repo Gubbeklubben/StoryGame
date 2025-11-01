@@ -16,4 +16,8 @@ public interface IStoryRepository
     Task<StoryAct?> FindStoryAct(int storyActId, bool includeChoices = false);
     Task UpdateStoryAct(StoryAct storyAct);
     Task DeleteStoryAct(StoryAct storyAct);
+    Task AddChoice(Choice choice);
+    Task<Choice?> FindChoice(int choiceId, bool includeStoryAct = false);
+    Task UpdateChoice(Choice choice);
+    Task DeleteChoice(Choice choice);
 }
