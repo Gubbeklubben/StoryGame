@@ -8,7 +8,14 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+        {
+            // Include statement/expression fields
+            options.JsonSerializerOptions.IncludeFields = true;
+            options.JsonSerializerOptions.WriteIndented = false;
+        }
+    );
 builder.Services.AddDbContext<StoryDbContext>(options =>
 {
     options.UseSqlite(
