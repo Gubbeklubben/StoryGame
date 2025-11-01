@@ -1,19 +1,19 @@
+using api.DTO;
 using api.Models;
 
 namespace api.DAL;
 
 public interface IStoryRepository
 {
-    Task<IEnumerable<Story>> GetAllStoriesAsync();
-    Task<Story?> FindStoryAsync(int storyId);
-    Task<Story?> FindStoryAsyncIncludeActs(int storyId);
-    Task<StoryAct?> FindStoryActAsync(int storyActId);
-    Task AddStoryAsync(Story story);
-    Task UpdateStoryAsync(Story story);
-    Task DeleteStoryAsync(int storyId);
-    Task<StoryAct> GetRootStoryActAsync(Story story);
-    Task UpdateStoryActAsync(StoryAct storyAct);
-    Task SetRootStoryActAsync(int storyId, int storyActId);
-    Task<StoryAct> AddStoryActAndSetRootIfEmptyAsync(int storyId, StoryAct storyAct);
-    Task DeleteStoryActAsync(int storyActId);
+    Task AddStory(Story story);
+    Task<ICollection<Story>> GetAllStories();
+    Task<Story?> FindStory(int storyId, bool includeStoryActs = false);
+    Task UpdateStory(Story story);
+    Task DeleteStory(Story story);
+    Task<StoryAct> GetRootStoryAct(Story story);
+    Task SetRootStoryAct(int storyId, int storyActId);
+    Task<StoryAct> AddStoryActAndSetRootIfEmpty(int storyId, StoryAct storyAct);
+    Task<StoryAct?> FindStoryAct(int storyActId, bool includeChoices = false);
+    Task UpdateStoryAct(StoryAct storyAct);
+    Task DeleteStoryAct(StoryAct storyAct);
 }

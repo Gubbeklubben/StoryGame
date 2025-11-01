@@ -6,8 +6,12 @@ namespace api.DAL;
 
 public class StoryDbContext(DbContextOptions options) : DbContext(options)
 {
+    public const int DefaultStringMaxLength = 255;
+    public const int DescriptionMaxLength = 2000;
+
     public DbSet<Story> Stories { get; set; }
     public DbSet<StoryAct> StoryActs { get; set; }
+    public DbSet<Choice> Choices { get; set; }
     public DbSet<GameState>  GameStates { get; set; }
     
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -21,6 +25,7 @@ public class StoryDbContext(DbContextOptions options) : DbContext(options)
         base.OnModelCreating(modelBuilder);
         ConfigureStory(modelBuilder);
         ConfigureStoryAct(modelBuilder);
+        ConfigureChoice(modelBuilder);
         
         modelBuilder.Entity<GameState>()
             .HasOne(gs => gs.CurrentAct)
@@ -43,7 +48,7 @@ public class StoryDbContext(DbContextOptions options) : DbContext(options)
         // Default string maxlength
         configurationBuilder
             .Properties<string>()
-            .HaveMaxLength(255);
+            .HaveMaxLength(DefaultStringMaxLength);
     }
 
     private static void ConfigureStory(ModelBuilder modelBuilder)
@@ -57,7 +62,7 @@ public class StoryDbContext(DbContextOptions options) : DbContext(options)
         modelBuilder.Entity<Story>()
             .Property(story => story.Description)
             .IsRequired(false)
-            .HasMaxLength(2000);
+            .HasMaxLength(DescriptionMaxLength);
     }
 
     private static void ConfigureStoryAct(ModelBuilder modelBuilder)
@@ -70,8 +75,11 @@ public class StoryDbContext(DbContextOptions options) : DbContext(options)
         modelBuilder.Entity<StoryAct>()
             .Property(storyAct => storyAct.Description)
             .IsRequired(false)
-            .HasMaxLength(2000);
-        
+            .HasMaxLength(DescriptionMaxLength);
+    }
+
+    private static void ConfigureChoice(ModelBuilder modelBuilder)
+    {
         modelBuilder.Entity<Choice>()
             .Property(c => c.Statements)
             .HasColumnType("text")
