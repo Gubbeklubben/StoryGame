@@ -69,7 +69,7 @@ public class StoryDbContext(DbContextOptions options) : DbContext(options)
     {
         modelBuilder.Entity<StoryAct>()
             .HasMany(storyAct => storyAct.Choices)
-            .WithOne()
+            .WithOne(choice => choice.StoryAct)
             .OnDelete(DeleteBehavior.Cascade);
         
         modelBuilder.Entity<StoryAct>()
@@ -85,7 +85,7 @@ public class StoryDbContext(DbContextOptions options) : DbContext(options)
             .HasColumnType("text")
             .HasConversion(
                 v => JsonSerializer.Serialize(v, JsonOptions),
-                v => JsonSerializer.Deserialize<ICollection<Statement>>(v, JsonOptions)
+                v => JsonSerializer.Deserialize<IList<Statement>>(v, JsonOptions)
                      ?? Array.Empty<Statement>());
     }
 }
