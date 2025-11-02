@@ -1,7 +1,10 @@
 namespace api.DTO;
 
+public record ChoiceResponseDto(string Text);
+
 public record GameStateDto(
-    string StoryActTitle,
-    string StoryActDescription,
-    IEnumerable<string> Choices);
-    
+    string Title,
+    string Description,
+    string? ImagePath,
+    IEnumerable<ChoiceResponseDto> Choices
+);

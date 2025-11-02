@@ -62,10 +62,10 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
-app.UseAuthorization();
-
 // Use CORS before MapControllers or endpoints
 app.UseCors("AllowReactApp");
+app.UseAuthorization();
+app.MapControllers();
 
 app.MapControllerRoute(
     name: "default",
