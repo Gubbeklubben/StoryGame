@@ -140,9 +140,10 @@ public class StoryRepository(
         await tx.CommitAsync();
     }
 
-    public Task AddChoice(Choice choice)
+    public async Task AddChoice(Choice choice)
     {
-        throw new NotImplementedException();
+        context.Choices.Add(choice);
+        await context.SaveChangesAsync();
     }
 
     public async Task<Choice?> FindChoice(int choiceId, bool includeStoryAct = false)
@@ -155,13 +156,15 @@ public class StoryRepository(
             .FirstOrDefaultAsync(choice => choice.ChoiceId == choiceId);
     }
 
-    public Task UpdateChoice(Choice choice)
+    public async Task UpdateChoice(Choice choice)
     {
-        throw new NotImplementedException();
+        context.Choices.Update(choice);
+        await context.SaveChangesAsync();
     }
 
-    public Task DeleteChoice(Choice choice)
+    public async Task DeleteChoice(Choice choice)
     {
-        throw new NotImplementedException();
+        context.Choices.Remove(choice);
+        await context.SaveChangesAsync();
     }
 }

@@ -9,4 +9,4 @@ public record StoryActFullResponseDto(
     string Title,
     string? Description,
     string? ImagePath,
-    IList<Choice> Choices);  // IList because we want some order here eventually
+    IList<ChoiceResponseDto> Choices);  // IList because we want some order here eventually

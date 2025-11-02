@@ -1,6 +1,5 @@
 using api.DAL;
 using api.DTO;
-using api.Exceptions;
 using api.Models;
 using api.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -46,7 +45,10 @@ public class StoryController(
     [HttpGet("{storyId:int}")]
     public async Task<IActionResult> GetStory(int storyId)
     {
-        var story = await FindStory(storyId, includeStoryActs: true);
+        var story = await storyRepo.FindStory(storyId, includeStoryActs: true);
+
+        if (story == null)
+            return StoryNotFound(storyId);
         
         var dto = new StoryFullResponseDto(
             story.StoryId,
@@ -65,7 +67,10 @@ public class StoryController(
     [HttpPatch("{storyId:int}")]
     public async Task<IActionResult> UpdateStory(int storyId, UpdateStoryDto dto)
     {
-        var story = await FindStory(storyId);
+        var story = await storyRepo.FindStory(storyId);
+
+        if (story == null)
+            return StoryNotFound(storyId);
         
         // dto is auto validated
         if (dto.Title != null)
@@ -85,7 +90,17 @@ public class StoryController(
     [HttpPatch("{storyId:int}/root-story-act")]
     public async Task<IActionResult> SetRootStoryAct(int storyId, [FromBody] int rootStoryActId)
     {
-        await FindStoryAct(storyId, rootStoryActId);
+        var story = await storyRepo.FindStory(storyId);
+        if (story == null)
+            return StoryNotFound(storyId);
+
+        var storyAct = await storyRepo.FindStoryAct(rootStoryActId);
+        if (storyAct == null)
+            return StoryActNotFound(rootStoryActId);
+
+        if (storyAct.StoryId != storyId)
+            return InvalidActForStory(storyId, rootStoryActId);
+        
         await storyRepo.SetRootStoryAct(storyId, rootStoryActId);
         
         logger.LogInformation(
@@ -100,7 +115,10 @@ public class StoryController(
     [HttpDelete("{storyId:int}")]
     public async Task<IActionResult> DeleteStory(int storyId)
     {
-        var story = await FindStory(storyId);
+        var story = await storyRepo.FindStory(storyId);
+        
+        if (story == null)
+            return StoryNotFound(storyId);
         
         await storyRepo.DeleteStory(story);
         logger.LogInformation("Deleted story {storyId}", storyId);
@@ -111,7 +129,11 @@ public class StoryController(
     [HttpPost("{storyId:int}/story-acts")]
     public async Task<IActionResult> AddStoryAct(int storyId, CreateStoryActDto dto)
     {
-        await FindStory(storyId);
+        var story = await storyRepo.FindStory(storyId);
+        
+        if (story == null)
+            return StoryNotFound(storyId);
+        
         var storyAct = new StoryAct
         {
             Title = dto.Title,
@@ -132,16 +154,27 @@ public class StoryController(
     [HttpGet("{storyId:int}/story-acts/{storyActId:int}")]
     public async Task<IActionResult> GetStoryAct(int storyId, int storyActId)
     {
-        var storyAct =
-            await FindStoryAct(storyId, storyActId, includeChoices: true);
-
+        var story = await storyRepo.FindStory(storyId);
+        if (story == null)
+            return StoryNotFound(storyId);
+        
+        var storyAct = await storyRepo.FindStoryAct(storyActId, includeChoices: true);
+        if (storyAct == null)
+            return StoryActNotFound(storyActId);
+        
+        if (storyAct.StoryId != storyId)
+            return InvalidActForStory(storyId, storyActId);
+        
         var dto = new StoryActFullResponseDto(
             storyAct.StoryId,
             storyAct.StoryActId,
             storyAct.Title,
             storyAct.Description ?? string.Empty,
             storyAct.ImagePath,
-            storyAct.Choices
+            storyAct.Choices.Select(choice => new ChoiceResponseDto(
+                choice.ChoiceId,
+                choice.Text,
+                choice.Statements)).ToList()
         );
         logger.LogInformation(
             "Successful GET story act {storyActId} for story {storyId}",
@@ -157,7 +190,16 @@ public class StoryController(
         int storyActId,
         UpdateStoryActDto dto)
     {
-        var storyAct = await FindStoryAct(storyId, storyActId);
+        var story = await storyRepo.FindStory(storyId);
+        if (story == null)
+            return StoryNotFound(storyId);
+        
+        var storyAct = await storyRepo.FindStoryAct(storyActId);
+        if (storyAct == null)
+            return StoryActNotFound(storyActId);
+        
+        if (storyAct.StoryId != storyId)
+            return InvalidActForStory(storyId, storyActId);
 
         if (dto.Title != null)
             storyAct.Title = dto.Title;
@@ -173,14 +215,23 @@ public class StoryController(
         // 200 with content also appropriate
         return NoContent();
     }
-    
+
     [HttpPatch("{storyId:int}/story-acts/{storyActId:int}/image")]
     public async Task<IActionResult> UploadImage(
         int storyId,
         int storyActId,
         IFormFile file)
     {
-        var storyAct = await FindStoryAct(storyId, storyActId);
+        var story = await storyRepo.FindStory(storyId);
+        if (story == null)
+            return StoryNotFound(storyId);
+        
+        var storyAct = await storyRepo.FindStoryAct(storyActId);
+        if (storyAct == null)
+            return StoryActNotFound(storyActId);
+        
+        if (storyAct.StoryId != storyId)
+            return InvalidActForStory(storyId, storyActId);
 
         string? fileUrl;
         try
@@ -202,7 +253,16 @@ public class StoryController(
     [HttpDelete("{storyId:int}/story-acts/{storyActId:int}")]
     public async Task<IActionResult> DeleteStoryAct(int storyId, int storyActId)
     {
-        var storyAct = await FindStoryAct(storyId, storyActId);
+        var story = await storyRepo.FindStory(storyId);
+        if (story == null)
+            return StoryNotFound(storyId);
+        
+        var storyAct = await storyRepo.FindStoryAct(storyActId);
+        if (storyAct == null)
+            return StoryActNotFound(storyActId);
+        
+        if (storyAct.StoryId != storyId)
+            return InvalidActForStory(storyId, storyActId);
         
         await storyRepo.DeleteStoryAct(storyAct);
         logger.LogInformation(
@@ -217,13 +277,24 @@ public class StoryController(
         int storyActId,
         CreateChoiceDto dto)
     {
-        var storyAct = await FindStoryAct(storyId, storyActId);
-
-        var choice = new Choice
-            { Text = dto.Text };
+        var story = await storyRepo.FindStory(storyId);
+        if (story == null)
+            return StoryNotFound(storyId);
         
-        storyAct.Choices.Add(choice);
-
+        var storyAct = await storyRepo.FindStoryAct(storyActId, includeChoices: true);
+        if (storyAct == null)
+            return StoryActNotFound(storyActId);
+        
+        if (storyAct.StoryId != storyId)
+            return InvalidActForStory(storyId, storyActId);
+        
+        var choice = new Choice
+        {
+            Text = dto.Text,
+            StoryAct = storyAct };
+        
+        await storyRepo.AddChoice(choice);
+        
         return CreatedAtAction(nameof(GetChoice), new ChoiceResponseDto(
                 choice.ChoiceId,
                 choice.Text,
@@ -236,7 +307,23 @@ public class StoryController(
         int storyActId,
         int choiceId)
     {
-        var choice = await FindChoice(storyId, storyActId, choiceId);
+        var story = await storyRepo.FindStory(storyId);
+        if (story == null)
+            return StoryNotFound(storyId);
+        
+        var storyAct = await storyRepo.FindStoryAct(storyActId, includeChoices: true);
+        if (storyAct == null)
+            return StoryActNotFound(storyActId);
+        
+        if (storyAct.StoryId != storyId)
+            return InvalidActForStory(storyId, storyActId);
+        
+        var choice = await storyRepo.FindChoice(choiceId);
+        if (choice == null)
+            return ChoiceNotFound(choiceId);
+        
+        if (choice.StoryActId != storyActId)
+            return InvalidChoiceForAct(storyId, choice.StoryActId);
 
         return Ok(new ChoiceResponseDto(
             choice.ChoiceId,
@@ -251,14 +338,31 @@ public class StoryController(
         int choiceId,
         UpdateChoiceDto dto)
     {
-        var choice = await FindChoice(storyId, storyActId, choiceId);
+        var story = await storyRepo.FindStory(storyId);
+        if (story == null)
+            return StoryNotFound(storyId);
+        
+        var storyAct = await storyRepo.FindStoryAct(storyActId, includeChoices: true);
+        if (storyAct == null)
+            return StoryActNotFound(storyActId);
+        
+        if (storyAct.StoryId != storyId)
+            return InvalidActForStory(storyId, storyActId);
+        
+        var choice = await storyRepo.FindChoice(choiceId);
+        if (choice == null)
+            return ChoiceNotFound(choiceId);
+        
+        if (choice.StoryActId != storyActId)
+            return InvalidChoiceForAct(storyId, choice.StoryActId);
         
         if (dto.Text != null)
             choice.Text = dto.Text;
 
         if (dto.Statements != null)
             choice.Statements = dto.Statements;
-
+        
+        await storyRepo.UpdateChoice(choice);
         // What to return depends on the needs of the client
         // 200 with content also appropriate
         return NoContent();
@@ -270,55 +374,59 @@ public class StoryController(
         int storyActId,
         int choiceId)
     {
-        var choice = await FindChoice(storyId, storyActId, choiceId);
+        var story = await storyRepo.FindStory(storyId);
+        if (story == null)
+            return StoryNotFound(storyId);
+        
+        var storyAct = await storyRepo.FindStoryAct(storyActId, includeChoices: true);
+        if (storyAct == null)
+            return StoryActNotFound(storyActId);
+        
+        if (storyAct.StoryId != storyId)
+            return InvalidActForStory(storyId, storyActId);
+        
+        var choice = await storyRepo.FindChoice(choiceId);
+        if (choice == null)
+            return ChoiceNotFound(choiceId);
+        
+        if (choice.StoryActId != storyActId)
+            return InvalidChoiceForAct(storyId, choice.StoryActId);
+        
         await storyRepo.DeleteChoice(choice);
         return NoContent();
     }
 
-    private async Task<Story> FindStory(
-        int storyId,
-        bool includeStoryActs = false)
+    private NotFoundResult StoryNotFound(int storyId)
     {
-        return await storyRepo.FindStory(storyId, includeStoryActs)
-               ?? throw new NotFoundException(
-                   $"Request for non-existent story {storyId}");
+        logger.LogWarning("Request for non-existent story {storyId}", storyId);
+        return NotFound();
+    }
+    
+    private NotFoundResult StoryActNotFound(int storyActId)
+    {
+        logger.LogWarning("Request for non-existent story act {storyActId}", storyActId);
+        return NotFound();
+    }
+    
+    private NotFoundResult ChoiceNotFound(int choiceId)
+    {
+        logger.LogWarning("Request for non-existent choice {choiceId}", choiceId);
+        return NotFound();
     }
 
-    private async Task<StoryAct> FindStoryAct(
-        int storyId,
-        int storyActId,
-        bool includeChoices = false)
+    private BadRequestResult InvalidActForStory(int storyId, int storyActId)
     {
-        await FindStory(storyId);
-        var storyAct = await storyRepo.FindStoryAct(storyActId, includeChoices);
-        
-        if (storyAct == null)
-            throw new NotFoundException(
-                $"Request for non-existent story act {storyActId}");
-
-        if (storyAct.StoryId != storyId)
-            throw new BadRequestException(
-                $"Request for story act {storyActId} that is not part of story {storyId}");
-
-        return storyAct;
+        logger.LogWarning(
+            "Story act {storyActId} is not part of story {storyId}",
+            storyActId, storyId);
+        return BadRequest();
     }
-
-    private async Task<Choice> FindChoice(
-        int storyId,
-        int storyActId,
-        int choiceId)
+    
+    private BadRequestResult InvalidChoiceForAct(int storyActId, int choiceId)
     {
-        await FindStoryAct(storyId, storyActId);
-        var choice = await storyRepo.FindChoice(choiceId, includeStoryAct: true);
-
-        if (choice == null)
-            throw new NotFoundException(
-                $"Request for non-existent choice {choiceId}");
-
-        if (choice.StoryActId != storyActId)
-            throw new BadRequestException(
-                $"Request for choice {choiceId} that does not belong to story act {storyActId}");
-
-        return choice;
+        logger.LogWarning(
+            "Choice {choiceId} is not part of story act {storyActId}",
+            choiceId, storyActId);
+        return BadRequest();
     }
 }
