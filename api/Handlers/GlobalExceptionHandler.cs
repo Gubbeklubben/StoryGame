@@ -1,4 +1,4 @@
-using api.Exceptions;
+using System.Text.Json;
 using Microsoft.AspNetCore.Diagnostics;
 
 namespace api.Handlers;
@@ -10,22 +10,12 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
     {
         switch (exception)
         {
-            case NotFoundException exc:
-                logger.LogWarning(
-                    "Resource not found - error msg: {msg}", exc.Message);
-                
-                httpContext.Response.StatusCode = StatusCodes.Status404NotFound;
-                await httpContext.Response.WriteAsJsonAsync(exc.Message, cancellationToken);
-                
-                return true;
-            
-            case BadRequestException exc:
-                logger.LogWarning("Bad request - error msg: {msg}", exc.Message);
-                
-                httpContext.Response.StatusCode = StatusCodes.Status400BadRequest;
-                await httpContext.Response.WriteAsJsonAsync(exc.Message, cancellationToken);
-                
-                return true;
+            case JsonException exc:
+                /* TODO! Should probably perform some custom
+                 * validation of incoming (polymorphic custom) json and
+                 * provide meaningful error messages for any errors relating to
+                 * non-standard json.
+                 */
             
             default:
                 logger.LogCritical(

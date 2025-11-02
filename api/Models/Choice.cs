@@ -6,5 +6,5 @@ public class Choice
     public required string Text { get; set; }
     public IList<Statement> Statements { get; set; } = [];
     public int StoryActId { get; private set; }  // FK
-    public StoryAct StoryAct { get; private set; } = null!;  // nav prop
+    public StoryAct? StoryAct { get; init; } = null;  // nav prop
 }
