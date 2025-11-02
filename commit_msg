@@ -1,2 +1,0 @@
-StoryAct.Choices -> IList because we want to enforce some order eventually.
-Similar logic for Choice.Statements.
