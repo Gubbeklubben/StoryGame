@@ -1,58 +1,38 @@
-import { Routes, Route } from 'react-router-dom'
-import Home from './home/Home';
-import Navbar from './shared/Navbar';
-import StoryList from './game/StoryList';
+import React from 'react';
+import { Routes, Route, Outlet } from 'react-router-dom';
 
-function App() {
+import Navbar from './shared/Navbar.tsx';
+import Home from './home/Home.tsx';
+import Game from './game/Game.tsx';
+import Build from './build/Build.tsx'; 
+
+const AppLayout = () => {
   return (
-    <>
-        { /* Skip link for keyboard users */ }
-        <a href="#active-content-anchor" className="skip-link" style={{
-                position: 'absolute',
-                left: '-999px',
-                top: 'auto',
-                padding: '8px',
-                background: '#fff',
-                color: '#000',
-                zIndex: '100'
-            }}>Skip to content</a>
-        <Navbar />
-        <div className="container-fluid mt-2">
-            <div className="row">
-                { /*
-                @if (IsSectionDefined("Sidebar"))
-                {
-                    <nav className="col-md-4 col-lg-3 sidebar">
-                        @await RenderSectionAsync("Sidebar", required: false)
-                    </nav>
-                    <main className="col-md-8 col-lg-9 px-4">
-                        @RenderBody()
-                    </main>
-                }
-                else
-                {
-                    <main className="col-12 px-4">
-                        @RenderBody()
-                    </main>
-                }
-                    */}
-                <Routes>
-                    <Route path="/" element={<Home />} />
-                    <Route path="/StoryList" element={<StoryList />} />
-                    {/*<Route path="/build" element={<Build />} />*/}
-                </Routes>
-            </div>
-        </div>
+    <div>
+      <Navbar />
+      <main>
+        <Outlet /> 
+      </main>
+      {/* <footer className="border-top footer text-muted"></footer> */}
+    </div>
+  );
+};
 
-        <footer className="border-top footer text-muted">
-        </footer>
-        { /*@await Html.PartialAsync("_Loader") */ }
-        <script src="~/lib/jquery/dist/jquery.min.js"></script>
-        <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-        <script src="~/js/site.js" asp-append-version="true"></script>
-        { /*@await RenderSectionAsync("Scripts", required: false)*/ }
-    </>
-  )
-}
+const App = () => {
+  return (
+    <Routes>
+      <Route element={<AppLayout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/game/*" element={<Game />} />
+        <Route path="/build/*" element={<Build />} />
+        <Route path="*" element={
+          <div className="container mt-5 text-center">
+            <h2>404 - Page Not Found</h2>
+          </div>
+        } />
+      </Route>
+    </Routes>
+  );
+};
 
-export default App
+export default App;

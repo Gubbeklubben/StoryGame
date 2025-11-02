@@ -38,7 +38,7 @@ const Navbar = () => {
 
                             <li className="nav-item">
                                 <NavLink
-                                to="/play"
+                                to="/game"
                                 className={({ isActive }) => "nav-link" + (isActive ? " active" : "")}
                                 >
                                     <i className="bi bi-play-circle-fill me-1" aria-hidden="true"></i>
