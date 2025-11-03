@@ -14,13 +14,13 @@ public class GameController(
     IGameEngine gameEngine,
     ILogger<GameController> logger) : ControllerBase
 {
-    private GameStateDto CreateResponseDto(GameState gameState)
+    private static GameStateDto CreateResponseDto(GameState gameState)
     {
         return new GameStateDto(
             gameState.CurrentAct.Title,
             gameState.CurrentAct.Description ?? "",
             gameState.CurrentAct.ImagePath,
-            gameState.CurrentAct.Choices.Select(c => new ChoiceResponseDto(c.Text))
+            gameState.CurrentAct.Choices.Select(c => new ChoiceResponseDto(c.ChoiceId, c.Text, c.Statements))
         );
     }
 

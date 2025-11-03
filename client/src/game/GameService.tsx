@@ -5,7 +5,7 @@ const API_URL = import.meta.env.VITE_API_URL || '';
 
 
 export const fetchStories = async (): Promise<Story[]> => {
-    const response = await fetch(`${API_URL}/api/game/stories`);
+    const response = await fetch(`${API_URL}/api/stories`);
     if (!response.ok) {
         throw new Error('Failed to fetch stories');
     }
@@ -38,7 +38,6 @@ export const executeChoice = async (choice: Choice): Promise<Act> => {
             'Accept': 'application/json',
             'Content-Type': 'application/json'
         },
-        credentials: 'include',
         body: JSON.stringify(choice) 
     });
 
