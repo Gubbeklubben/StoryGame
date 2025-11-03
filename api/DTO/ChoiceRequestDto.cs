@@ -1,6 +1,7 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace api.DTO;
 
-public class ChoiceRequestDto
-{
-    public required string Text { get; set; }
-}
+public record ChoiceRequestDto(
+    [Required]
+    string Text);
