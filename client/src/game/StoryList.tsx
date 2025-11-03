@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import ChooserCards from "../shared/ChooserCards";
+// ChooserCards moved to AppLayout to avoid unmounting when navigating between Home and Game
 import type { Story } from "../types/game";
 import * as GameService from "./GameService.tsx";
 import StoryCard from "../shared/StoryCard.tsx";
@@ -38,8 +38,6 @@ const StoryList = () => {
 
     return (
         <div className="container">
-            <ChooserCards /> 
-
             <div className="home-container rounded-3 story-list" id="active-content-anchor" role="list">
                 <h2 className="py-4 text-center text-outline">Available Stories</h2>
 
