@@ -4,6 +4,7 @@ import Navbar from './shared/Navbar.tsx';
 import Home from './home/Home.tsx';
 import Game from './game/Game.tsx';
 import Build from './build/Build.tsx';
+import ChooserLayout from './layouts/ChooserLayout';
 
 const AppLayout = () => {
     return (
@@ -20,9 +21,13 @@ const App = () => {
     return (
         <Routes>
             <Route element={<AppLayout />}>
-                <Route path="/" element={<Home />} />
-                <Route path="/game/*" element={<Game />} />
-                <Route path="/build/*" element={<Build />} />
+                <Route element={<ChooserLayout />}>
+                    <Route index element={<Home />} />
+                    <Route path="game/*" element={<Game />} />
+                </Route>
+
+                <Route path="build/*" element={<Build />} />
+
                 <Route path="*" element={
                     <div className="container mt-5 text-center">
                         <h2>404 - Page Not Found</h2>
