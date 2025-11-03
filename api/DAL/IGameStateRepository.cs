@@ -1,11 +1,10 @@
-using StoryGameMVC.Models;
+using api.Models;
 
-namespace StoryGameMVC.DAL;
+namespace api.DAL;
 
 public interface IGameStateRepository
 {
-    Task AddGameStateAsync(GameState gameState);
-    Task<GameState?> GetGameStateAsync();
-    Task UpdateGameStateAsync(GameState gameState);
-    Task<GameState?> GetGameStateWithStoryActAsync();
+    Task<GameState?> GetGameState(bool includeStoryAct = false);
+    Task AddGameState(GameState gameState);
+    Task UpdateGameState(GameState gameState);
 }

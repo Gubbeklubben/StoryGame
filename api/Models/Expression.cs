@@ -1,8 +1,8 @@
 using System.Text.Json.Serialization;
 
-namespace StoryGameMVC.Models;
+namespace api.Models;
 
-[JsonPolymorphic(TypeDiscriminatorPropertyName = "$expr_type")]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "expr_type")]
 [JsonDerivedType(typeof(Literal), "literal")]
 [JsonDerivedType(typeof(Variable), "variable")]
 public abstract class Expression

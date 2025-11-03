@@ -1,5 +1,7 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import { Routes, Route } from 'react-router-dom'
 import Home from './home/Home';
+import Navbar from './shared/Navbar';
+import StoryList from './game/StoryList';
 
 function App() {
   return (
@@ -14,68 +16,7 @@ function App() {
                 color: '#000',
                 zIndex: '100'
             }}>Skip to content</a>
-        <header className="sticky-top">
-            <nav className="navbar navbar-expand-md navbar-dark header-retro" role="navigation">
-                <div className="container-fluid">
-                    <a className="navbar-brand d-flex align-items-center" asp-area="" asp-controller="Home" asp-action="Index">
-                        <img src="/img/pixel-avatar.svg" alt="logo" width="32" height="32" className="me-2 rounded" />
-                        <span className="navbar-brand-text">StoryGame</span>
-                    </a>
-                    <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar"
-                            aria-expanded="false" aria-label="Toggle navigation">
-                        <span className="navbar-toggler-icon"></span>
-                    </button>
-
-                    <div className="collapse navbar-collapse" id="mainNavbar">
-                        <ul className="navbar-nav me-auto mb-2 mb-md-0">
-                            { /*
-                            @{ 
-                                var controller = (ViewContext.RouteData.Values["controller"] ?? "").ToString();
-                                var action = (ViewContext.RouteData.Values["action"] ?? "").ToString();
-
-                                // Helper: IsActive(controller, action?)
-                                // If action is null or empty, match controller only (controller-wide active).
-                                bool IsActive(string? c, string? a)
-                                {
-                                    if (string.IsNullOrEmpty(c))
-                                    {
-                                        return false;
-                                    }
-
-                                    var sameController = string.Equals(controller, c, StringComparison.OrdinalIgnoreCase);
-                                    if (string.IsNullOrEmpty(a))
-                                    {
-                                        return sameController;
-                                    }
-
-                                    return sameController && string.Equals(action, a, StringComparison.OrdinalIgnoreCase);
-                                }
-                            }*/ }
-
-                            <li className="nav-item">
-                                { /*@{ var homeActive = IsActive("Home", "Index"); } */ }
-                                { /*<a className="nav-link @(homeActive ? "active" : "")" asp-area="" asp-controller="Home" asp-action="Index" aria-current="@(homeActive ? "page" : null)"><i className="bi bi-house-door-fill me-1" aria-hidden="true"></i>Home</a> */}
-                            </li>
-
-                            <li className="nav-item">
-                                { /*
-                                @{ var buildActive = IsActive("Build", null); }
-                                <a className="nav-link @(buildActive ? "active" : "")" asp-area="" asp-controller="Build" asp-action="Index" aria-current="@(buildActive ? "page" : null)"><i className="bi bi-hand-index-fill me-1" aria-hidden="true"></i>Build</a>
-                                */ }
-                            </li>
-
-                            <li className="nav-item">
-                                { /*
-                                @{ var playActive = IsActive("Game", null); }
-                                <a className="nav-link @(playActive ? "active" : "")" asp-area="" asp-controller="Game" asp-action="StoryList" aria-current="@(playActive ? "page" : null)"><i className="bi bi-play-circle-fill me-1" aria-hidden="true"></i>Play</a>
-                                */ }
-                            </li>
-                        </ul>
-                        { /* @await RenderSectionAsync("NavbarContent", required: false) */ }
-                    </div>
-                </div>
-            </nav>
-        </header>
+        <Navbar />
         <div className="container-fluid mt-2">
             <div className="row">
                 { /*
@@ -95,13 +36,11 @@ function App() {
                     </main>
                 }
                     */}
-                <Router>
-                    <Routes>
-                        <Route path="/" element={<Home />} />
-                        {/*<Route path="/game" element={<Game />} />*/}
-                        {/*<Route path="/build" element={<Build />} />*/}
-                    </Routes>
-                </Router>
+                <Routes>
+                    <Route path="/" element={<Home />} />
+                    <Route path="/StoryList" element={<StoryList />} />
+                    {/*<Route path="/build" element={<Build />} />*/}
+                </Routes>
             </div>
         </div>
 

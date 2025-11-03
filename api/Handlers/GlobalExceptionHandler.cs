@@ -1,24 +1,31 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Diagnostics;
 
-namespace StoryGameMVC.Handlers;
+namespace api.Handlers;
 
 public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
 {
-    public ValueTask<bool> TryHandleAsync(
+    public async ValueTask<bool> TryHandleAsync(
         HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
-        logger.LogCritical(
-            exception,
-            "Unexpected exception: {Message}", exception.Message);
-        
-        /* If we want, we can pass data to HomeController/Error
-         * using httpContext.Items */
-
-        // httpContext.Items["errorMessage"] = "something useful...";
-        
-        /* Explicitly create ValueTask as doing nothing async.
-         * Return false to propagate exc and let default middleware display
-         * error page (Home/Error) */
-        return ValueTask.FromResult(false);
+        switch (exception)
+        {
+            case JsonException exc:
+                /* TODO! Should probably perform some custom
+                 * validation of incoming (polymorphic custom) json and
+                 * provide meaningful error messages for any errors relating to
+                 * non-standard json.
+                 */
+            
+            default:
+                logger.LogCritical(
+                    exception,
+                    "Unexpected exception - error msg: {msg}", exception.Message);
+                
+                httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
+                await httpContext.Response.WriteAsJsonAsync("Unexpected error", cancellationToken);
+                
+                return true;
+        }
     }
 }
