@@ -65,7 +65,8 @@ body {
 .chooser-card :is(h2, h5, p),
 .story-list .card :is(h2, h5, p),
 .choice-btn :is(.choice-text, .choice-key),
-.story-ending {
+.story-ending,
+.home-welcome :is(h1, p){
     text-shadow: var(--text-outline-shadow);
 }
 
