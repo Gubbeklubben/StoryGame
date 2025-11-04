@@ -19,15 +19,14 @@ public class StoryController(
     {
         // dto is auto validated
         var story = new Story
-        {
-            Title = dto.Title,
-            Description = dto.Description };
+        { Title = dto.Title, Description = dto.Description };
         
         await storyRepo.AddStory(story);
         logger.LogInformation("Created new story {storyId}", story.StoryId);
         
         return CreatedAtAction(
             nameof(GetStory),
+            new {storyId = story.StoryId},
             new StoryMinimalDto(story.StoryId, story.Title));
     }
     
@@ -36,9 +35,7 @@ public class StoryController(
     {
         var stories = await storyRepo.GetAllStories();
         var dto = stories.Select(story =>
-            new StoryMinimalDto(
-                story.StoryId,
-                story.Title));
+            new StoryMinimalDto(story.StoryId, story.Title));
         
         return Ok(dto);
     }
@@ -56,9 +53,7 @@ public class StoryController(
             story.Title,
             story.Description,
             story.StoryActs.Select(act =>
-                new StoryActMinimalDto(
-                    act.StoryActId,
-                    act.Title)),
+                new StoryActMinimalDto(act.StoryActId, act.Title)),
             story.RootStoryActId);
 
         return Ok(dto);
@@ -101,8 +96,9 @@ public class StoryController(
 
         if (storyAct.StoryId != storyId)
             return InvalidActForStory(storyId, rootStoryActId);
-        
-        await storyRepo.SetRootStoryAct(storyId, rootStoryActId);
+
+        story.RootStoryActId = rootStoryActId;
+        await storyRepo.UpdateStory(story);
         
         logger.LogInformation(
             "Set root act to {storyActId} for story {storyId}",
@@ -138,18 +134,19 @@ public class StoryController(
         var storyAct = new StoryAct
         {
             Title = dto.Title,
-            Description = dto.Description ?? string.Empty };
-
-        // Use atomic repository method that adds the act and sets root if empty.
-        var persistedAct = await storyRepo.AddStoryActAndSetRootIfEmpty(storyId, storyAct);
+            Description = dto.Description ?? string.Empty,
+            StoryId = storyId };
+        
+        await storyRepo.AddStoryAct(storyAct);
 
         logger.LogInformation(
             "Added new story act {storyActId} to story {storyId}",
-            persistedAct.StoryActId, storyId);
+            storyAct.StoryActId, storyId);
 
-        return CreatedAtAction(nameof(GetStoryAct), new StoryActMinimalDto(
-            storyAct.StoryActId,
-            storyAct.Title));
+        return CreatedAtAction(
+            nameof(GetStoryAct),
+            new { storyId, storyActId = storyAct.StoryActId},
+            new StoryActMinimalDto(storyAct.StoryActId, storyAct.Title));
     }
 
     [HttpGet("{storyId:int}/story-acts/{storyActId:int}")]
@@ -175,8 +172,8 @@ public class StoryController(
             storyAct.Choices.Select(choice => new ChoiceDto(
                 choice.ChoiceId,
                 choice.Text,
-                choice.Statements)).ToList()
-        );
+                choice.Statements)).ToList());
+        
         logger.LogInformation(
             "Successful GET story act {storyActId} for story {storyId}",
             storyActId, storyId);
@@ -290,16 +287,15 @@ public class StoryController(
             return InvalidActForStory(storyId, storyActId);
         
         var choice = new Choice
-        {
-            Text = dto.Text,
-            StoryAct = storyAct };
+        { Text = dto.Text, StoryAct = storyAct };
         
         await storyRepo.AddChoice(choice);
         
-        return CreatedAtAction(nameof(GetChoice), new ChoiceDto(
-                choice.ChoiceId,
-                choice.Text,
-                choice.Statements));
+        return CreatedAtAction(
+            nameof(GetChoice),
+            new
+            { storyId, storyActId, choiceId = choice.ChoiceId },
+            new ChoiceDto(choice.ChoiceId, choice.Text, choice.Statements));
     }
     
     [HttpGet("{storyId:int}/story-acts/{storyActId:int}/choices/{choiceId:int}")]
