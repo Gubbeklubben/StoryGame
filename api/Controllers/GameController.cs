@@ -39,7 +39,8 @@ public class GameController(
         if (story.RootStoryActId == null)
             throw new RootActNotSetException(storyId);
         
-        var rootAct = await storyRepo.FindStoryAct(story.RootStoryActId.Value);
+        var rootAct = await storyRepo.FindStoryAct(
+            story.RootStoryActId.Value, includeChoices: true);
         
         if (rootAct == null)
             throw new RootActNotFoundException(storyId);
