@@ -19,7 +19,7 @@ export default function RegisterPage() {
 
         try {
             await authService.register({ username, email, password });
-            navigate('/login', { state: { message: 'Registrering vellykket! Vennligst logg inn.' } });
+            navigate('/login', { state: { message: 'Registered successfully! Please log in.' } });
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Registration failed');
         } finally {
@@ -93,7 +93,7 @@ export default function RegisterPage() {
 
                 <div className="text-center mt-4">
                     <p className="mb-0">
-                        Already have an account? <Link to="/login" className="text-decoration-none">Login here</Link>
+                        Already have an account? <Link to="/login" className="text-decoration-none">Log in here</Link>
                     </p>
                 </div>
             </div>

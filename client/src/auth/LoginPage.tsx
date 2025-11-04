@@ -32,7 +32,7 @@ export default function LoginPage() {
     return (
         <div className="container">
             <div className="home-container rounded-3 py-4 px-5 mt-5">
-                <h1 className="text-center text-outline mb-4">Login</h1>
+                <h1 className="text-center text-outline mb-4">Log In</h1>
 
                 {successMessage && (
                     <div className="alert alert-success text-center" role="alert">
@@ -79,7 +79,7 @@ export default function LoginPage() {
 
                     <div className="d-grid gap-2">
                         <button type="submit" className="btn btn-primary btn-lg" disabled={loading}>
-                            {loading ? 'Logging in...' : 'Login'}
+                            {loading ? 'Logging in...' : 'Log In'}
                         </button>
                     </div>
                 </form>

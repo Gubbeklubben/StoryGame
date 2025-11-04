@@ -66,7 +66,7 @@ const Navbar = () => {
                                             style={{ border: 'none', background: 'none' }}
                                         >
                                             <i className="bi bi-box-arrow-right me-1" aria-hidden="true"></i>
-                                            Logout
+                                            Log Out
                                         </button>
                                     </li>
                                 </>
@@ -77,7 +77,7 @@ const Navbar = () => {
                                         className={({ isActive }) => "nav-link" + (isActive ? " active" : "")}
                                     >
                                         <i className="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>
-                                        Login
+                                        Log In
                                     </NavLink>
                                 </li>
                             )}
