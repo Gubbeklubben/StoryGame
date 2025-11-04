@@ -1,6 +1,6 @@
-using StoryGameMVC.Models.Validation;
+using api.Models.Validation;
 
-namespace StoryGameMVC.Tests;
+namespace api.Tests;
 
 public class DirectedGraphTests
 {

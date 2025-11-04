@@ -1,7 +1,4 @@
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-
-namespace StoryGameMVC.Models.Validation;
-
+namespace api.Models.Validation;
 
 public class DirectedGraph<T>
 {

@@ -1,4 +1,4 @@
-namespace StoryGameMVC.Models.Validation;
+namespace api.Models.Validation;
 
 public record ValidationReport(
     int StoryId,

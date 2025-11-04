@@ -1,9 +1,9 @@
 using System.Text;
-using StoryGameMVC.Models;
-using StoryGameMVC.Services;
+using api.Models;
+using api.Services;
 using Xunit.Abstractions;
 
-namespace StoryGameMVC.Tests;
+namespace api.Tests;
 
 public class CfgBuilderTests(ITestOutputHelper output)
 {

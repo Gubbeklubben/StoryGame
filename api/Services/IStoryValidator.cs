@@ -1,7 +1,7 @@
-using StoryGameMVC.Models;
-using StoryGameMVC.Models.Validation;
+using api.Models;
+using api.Models.Validation;
 
-namespace StoryGameMVC.Services;
+namespace api.Services;
 
 public interface IStoryValidator
 {

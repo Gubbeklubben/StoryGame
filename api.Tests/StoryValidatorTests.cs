@@ -1,9 +1,9 @@
-using StoryGameMVC.Models;
-using StoryGameMVC.Models.Validation;
-using StoryGameMVC.Services;
+using api.Models;
+using api.Models.Validation;
+using api.Services;
 using Xunit.Abstractions;
 
-namespace StoryGameMVC.Tests;
+namespace api.Tests;
 
 public class StoryValidatorTests(ITestOutputHelper output)
 {
