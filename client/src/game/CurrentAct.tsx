@@ -63,13 +63,9 @@ const CurrentAct = () => {
         return <div className="container text-center mt-5 alert alert-danger">{error}</div>;
     }
 
-    if (!act) {
-        return <div className="container text-center mt-5">Story act not found.</div>;
-    }
-
     return (
         <CurrentActDisplay
-            act={act}
+            act={act!}
             onChoiceSelected={handleChoiceSelected}
         />
     );
