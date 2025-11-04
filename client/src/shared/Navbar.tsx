@@ -1,6 +1,9 @@
 import { NavLink } from "react-router-dom"
+import { useAuth } from "../auth/AuthContext"
 
 const Navbar = () => {
+    const { user, logout } = useAuth();
+
     return (
         <header className="sticky-top">
             <nav className="navbar navbar-expand-md navbar-dark header-retro" role="navigation">
@@ -46,13 +49,44 @@ const Navbar = () => {
                                 </NavLink>
                             </li>
                         </ul>
+
+                        <ul className="navbar-nav ms-auto">
+                            {user ? (
+                                <>
+                                    <li className="nav-item">
+                                        <span className="nav-link">
+                                            <i className="bi bi-person-fill me-1" aria-hidden="true"></i>
+                                            {user.sub}
+                                        </span>
+                                    </li>
+                                    <li className="nav-item">
+                                        <button 
+                                            onClick={logout} 
+                                            className="nav-link btn btn-link"
+                                            style={{ border: 'none', background: 'none' }}
+                                        >
+                                            <i className="bi bi-box-arrow-right me-1" aria-hidden="true"></i>
+                                            Logout
+                                        </button>
+                                    </li>
+                                </>
+                            ) : (
+                                <li className="nav-item">
+                                    <NavLink
+                                    to="/login"
+                                    className={({ isActive }) => "nav-link" + (isActive ? " active" : "")}
+                                    >
+                                        <i className="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>
+                                        Login
+                                    </NavLink>
+                                </li>
+                            )}
+                        </ul>
                     </div>
                 </div>
             </nav>
         </header>
     );
-    // TODO: Add React Context to replace @section NavbarContent from Razor view
-    // @await RenderSectionAsync("NavbarContent", required: false)
 }
 
 export default Navbar;
