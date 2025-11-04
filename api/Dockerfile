@@ -3,11 +3,11 @@ FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 
 # Kopier .csproj og gjenopprett dependencies
-COPY api/*.csproj .
+COPY *.csproj .
 RUN dotnet restore "./api.csproj"
 
 # Kopier resten av kildekoden og publiser
-COPY api/. .
+COPY . .
 RUN dotnet publish "./api.csproj" -c Release -o /app/publish
 
 # ---
