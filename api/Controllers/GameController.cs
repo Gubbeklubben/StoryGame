@@ -21,7 +21,7 @@ public class GameController(
             gameState.CurrentAct.Title,
             gameState.CurrentAct.Description ?? "",
             gameState.CurrentAct.ImagePath,
-            gameState.CurrentAct.Choices.Select(c => new ChoiceDto(c.ChoiceId, c.Text, c.Statements))
+            gameState.CurrentAct.Choices.Select(c => new ChoiceMinimalDto(c.Text))
         );
     }
 
