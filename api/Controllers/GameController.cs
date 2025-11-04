@@ -1,5 +1,6 @@
 using api.DAL;
-using api.DTO;
+using api.DTO.Request;
+using api.DTO.Response;
 using api.Models;
 using api.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -20,7 +21,7 @@ public class GameController(
             gameState.CurrentAct.Title,
             gameState.CurrentAct.Description ?? "",
             gameState.CurrentAct.ImagePath,
-            gameState.CurrentAct.Choices.Select(c => new ChoiceResponseDto(c.ChoiceId, c.Text, c.Statements))
+            gameState.CurrentAct.Choices.Select(c => new ChoiceDto(c.ChoiceId, c.Text, c.Statements))
         );
     }
 
@@ -62,30 +63,30 @@ public class GameController(
     
 
     [HttpPost("execute-choice")]
-    public async Task<IActionResult> ExecuteChoice([FromBody] ChoiceRequestDto choiceDto)
+    public async Task<IActionResult> ExecuteChoice([FromBody] ExecuteChoiceDto dto)
     {
         var gameState = await gameStateRepository.GetGameState(includeStoryAct: true);
 
         if (gameState == null)
         {
-            logger.LogWarning("Choice '{text}' submitted, but no active game state found", choiceDto.Text);
+            logger.LogWarning("Choice '{text}' submitted, but no active game state found", dto.Text);
             return BadRequest();
         }
 
         var storyActId = gameState.CurrentAct.StoryActId;
         var choice = gameState.CurrentAct.Choices
-            .FirstOrDefault(choice => choice.Text == choiceDto.Text); // Use DTO text
+            .FirstOrDefault(choice => choice.Text == dto.Text);
 
         if (choice == null)
         {
-            logger.LogWarning("Invalid choice '{text}' submitted for storyActId {storyActId}", choiceDto.Text, storyActId);
+            logger.LogWarning("Invalid choice '{text}' submitted for storyActId {storyActId}", dto.Text, storyActId);
             return BadRequest();
         }
         
         gameEngine.ExecuteChoice(choice, gameState);
         await gameStateRepository.UpdateGameState(gameState);
 
-        logger.LogInformation("Choice '{text}' executed for storyActId {storyActId}", choiceDto.Text, storyActId);
+        logger.LogInformation("Choice '{text}' executed for storyActId {storyActId}", dto.Text, storyActId);
         return Ok(CreateResponseDto(gameState));
     }
 

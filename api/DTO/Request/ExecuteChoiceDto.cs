@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace api.DTO;
+namespace api.DTO.Request;
 
-public record ChoiceRequestDto(
+public record ExecuteChoiceDto(
     [Required]
     string Text);
