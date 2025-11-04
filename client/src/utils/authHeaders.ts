@@ -1,13 +1,13 @@
 export function getAuthHeaders(): HeadersInit {
-  const token = localStorage.getItem('token');
-  
-  const headers: HeadersInit = {
-    'Content-Type': 'application/json',
-  };
+    const token = localStorage.getItem('token');
 
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
+    const headers: HeadersInit = {
+        'Content-Type': 'application/json',
+    };
 
-  return headers;
+    if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    return headers;
 }

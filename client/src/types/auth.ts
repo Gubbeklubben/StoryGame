@@ -1,10 +1,10 @@
 export interface LoginDto {
-  username: string;
-  password: string;
+    username: string;
+    password: string;
 }
 
 export interface RegisterDto {
-  username: string;
-  email: string;
-  password: string;
+    username: string;
+    email: string;
+    password: string;
 }

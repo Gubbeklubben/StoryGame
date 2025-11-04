@@ -34,12 +34,12 @@ export const executeChoice = async (choice: Choice): Promise<Act> => {
     const res = await fetch(`${API_URL}/api/game/execute-choice`, {
         method: 'POST',
         headers: getAuthHeaders(),
-        body: JSON.stringify(choice) 
+        body: JSON.stringify(choice)
     });
 
     if (!res.ok) {
         throw new Error(`Failed to execute choice: ${res.statusText}`);
     }
-    
+
     return res.json();
 }
