@@ -10,7 +10,7 @@ const ChooserCards = () => {
                     className={({ isActive }) => `card chooser-card chooser-card-build ${isActive ? 'active' : ''}`}
                     aria-label="Go to Build page - Create and edit stories"
                 >
-                    <div className="card-body d-flex flex-column justify-content-center align-items-center p-3">
+                    <div className="card-body d-flex flex-column justify-content-center align-items-center p-3 text-center">
                         <h2>Build</h2>
                         <p>Create and edit stories</p>
                     </div>
@@ -23,7 +23,7 @@ const ChooserCards = () => {
                     className={({ isActive }) => `card chooser-card chooser-card-play ${isActive ? 'active' : ''}`}
                     aria-label="Go to Play page - Start a story and play"
                 >
-                    <div className="card-body d-flex flex-column justify-content-center align-items-center p-3">
+                    <div className="card-body d-flex flex-column justify-content-center align-items-center p-3 text-center">
                         <h2>Play</h2>
                         <p>Start a story and play</p>
                     </div>
