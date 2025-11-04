@@ -1,5 +1,3 @@
-import React from 'react';
-
 const ChooserCards = () => {
     return (
         // Reusable chooser cards (layout-agnostic)

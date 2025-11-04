@@ -29,21 +29,23 @@ builder.Services.AddScoped<IStoryRepository, StoryRepository>();
 builder.Services.AddScoped<IGameStateRepository, GameStateRepository>();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
+const string CorsPolicyName = "AllowReactApp";
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowReactApp",
+    options.AddPolicy(CorsPolicyName,
         policy =>
         {
-            policy.WithOrigins("http://localhost:5173")  // your React app URL
+            policy.WithOrigins("http://localhost:5173")
                   .AllowAnyHeader()
                   .AllowAnyMethod()
-                  .AllowCredentials(); // if using cookies or auth
+                  .AllowCredentials();
         });
 });
 
 var app = builder.Build();
 DbSeed.Seed(app);
-if (builder.Environment.IsDevelopment())
+
+if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
@@ -60,15 +62,9 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 
-app.UseRouting();
-
-app.UseAuthorization();
-
 // Use CORS before MapControllers or endpoints
-app.UseCors("AllowReactApp");
-
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+app.UseCors(CorsPolicyName);
+app.UseAuthorization();
+app.MapControllers();
 
 app.Run();

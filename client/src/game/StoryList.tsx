@@ -1,16 +1,18 @@
-import React, { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import ChooserCards from "../shared/ChooserCards";
 import type { Story } from "../types/game";
-import * as GameService from "./GameService";
-import StoryCard from "../shared/StoryCard";
+import * as GameService from "./GameService.tsx";
+import StoryCard from "../shared/StoryCard.tsx";
+import Loader from "../shared/Loader.tsx";
 
 const StoryList = () => {
-    const [stories, setStories] = React.useState<Story[]>([]);
-    const [loading, setLoading] = React.useState<boolean>(true);
-    const [error, setError] = React.useState<string | null>(null);
+    const [stories, setStories] = useState<Story[]>([]);
+    const [loading, setLoading] = useState<boolean>(true);
+    const [error, setError] = useState<string | null>(null);
     
     useEffect (() => {
-        const fetchStories = async () => {
+        const fetchStoriesData = async () => {
             try {
                 const data = await GameService.fetchStories();
                 setStories(data);
@@ -23,15 +25,15 @@ const StoryList = () => {
             }
         };
 
-        fetchStories();
-    })
+        fetchStoriesData();
+    }, [])
 
     if (loading) {
-        return <div>Loading stories...</div>;
+        return <Loader />;
     }
     
     if (error) {
-        return <div>Error: {error}</div>;
+        return <div className="container text-center mt-5 alert alert-danger">{error}</div>;
     }
 
     return (
@@ -47,9 +49,15 @@ const StoryList = () => {
                     :
                         stories.map((story) => {
                             return (
-                                <div key={story.storyId} className="col-md-6 story-list-card" role="listitem" data-title={story.title}>
+                                <Link 
+                                    key={story.storyId} 
+                                    to={`/game/${story.storyId}`} 
+                                    className="col-md-6 story-list-card text-decoration-none" 
+                                    role="listitem" 
+                                    data-title={story.title}
+                                >
                                     <StoryCard story={story} />
-                                </div>
+                                </Link>
                             );
                         })
                     }
@@ -59,4 +67,4 @@ const StoryList = () => {
     );
 }
 
-export default StoryList
+export default StoryList;
