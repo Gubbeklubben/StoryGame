@@ -5,6 +5,9 @@ import Home from './home/Home.tsx';
 import Game from './game/Game.tsx';
 import Build from './build/Build.tsx';
 import ChooserLayout from './layouts/ChooserLayout';
+import LoginPage from './auth/LoginPage.tsx';
+import RegisterPage from './auth/RegisterPage.tsx';
+import ProtectedRoute from './auth/ProtectedRoute.tsx';
 
 const AppLayout = () => {
     return (
@@ -26,7 +29,14 @@ const App = () => {
                     <Route path="game/*" element={<Game />} />
                 </Route>
 
-                <Route path="build/*" element={<Build />} />
+                {/* Auth Routes */}
+                <Route path="login" element={<LoginPage />} />
+                <Route path="register" element={<RegisterPage />} />
+
+                {/* Protected Build Route */}
+                <Route element={<ProtectedRoute role="admin" />}>
+                    <Route path="build/*" element={<Build />} />
+                </Route>
 
                 <Route path="*" element={
                     <div className="container mt-5 text-center">

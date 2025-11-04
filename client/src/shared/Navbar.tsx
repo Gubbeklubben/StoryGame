@@ -1,6 +1,9 @@
 import { NavLink } from "react-router-dom"
+import { useAuth } from "../auth/AuthContext"
 
 const Navbar = () => {
+    const { user, logout } = useAuth();
+
     return (
         <header className="sticky-top">
             <nav className="navbar navbar-expand-md navbar-dark header-retro" role="navigation">
@@ -10,7 +13,7 @@ const Navbar = () => {
                         <span className="navbar-brand-text">StoryGame</span>
                     </a>
                     <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar"
-                            aria-expanded="false" aria-label="Toggle navigation">
+                        aria-expanded="false" aria-label="Toggle navigation">
                         <span className="navbar-toggler-icon"></span>
                     </button>
 
@@ -18,8 +21,8 @@ const Navbar = () => {
                         <ul className="navbar-nav me-auto mb-2 mb-md-0">
                             <li className="nav-item">
                                 <NavLink
-                                to="/"
-                                className={({ isActive }) => "nav-link" + (isActive ? " active" : "")}
+                                    to="/"
+                                    className={({ isActive }) => "nav-link" + (isActive ? " active" : "")}
                                 >
                                     <i className="bi bi-house-door-fill me-1" aria-hidden="true"></i>
                                     Home
@@ -28,8 +31,8 @@ const Navbar = () => {
 
                             <li className="nav-item">
                                 <NavLink
-                                to="/build"
-                                className={({ isActive }) => "nav-link" + (isActive ? " active" : "")}
+                                    to="/build"
+                                    className={({ isActive }) => "nav-link" + (isActive ? " active" : "")}
                                 >
                                     <i className="bi bi-hand-index-fill me-1" aria-hidden="true"></i>
                                     Build
@@ -38,21 +41,52 @@ const Navbar = () => {
 
                             <li className="nav-item">
                                 <NavLink
-                                to="/game"
-                                className={({ isActive }) => "nav-link" + (isActive ? " active" : "")}
+                                    to="/game"
+                                    className={({ isActive }) => "nav-link" + (isActive ? " active" : "")}
                                 >
                                     <i className="bi bi-play-circle-fill me-1" aria-hidden="true"></i>
                                     Play
                                 </NavLink>
                             </li>
                         </ul>
+
+                        <ul className="navbar-nav ms-auto">
+                            {user ? (
+                                <>
+                                    <li className="nav-item">
+                                        <span className="nav-link">
+                                            <i className="bi bi-person-fill me-1" aria-hidden="true"></i>
+                                            {user.sub}
+                                        </span>
+                                    </li>
+                                    <li className="nav-item">
+                                        <button
+                                            onClick={logout}
+                                            className="nav-link btn btn-link"
+                                            style={{ border: 'none', background: 'none' }}
+                                        >
+                                            <i className="bi bi-box-arrow-right me-1" aria-hidden="true"></i>
+                                            Log Out
+                                        </button>
+                                    </li>
+                                </>
+                            ) : (
+                                <li className="nav-item">
+                                    <NavLink
+                                        to="/login"
+                                        className={({ isActive }) => "nav-link" + (isActive ? " active" : "")}
+                                    >
+                                        <i className="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>
+                                        Log In
+                                    </NavLink>
+                                </li>
+                            )}
+                        </ul>
                     </div>
                 </div>
             </nav>
         </header>
     );
-    // TODO: Add React Context to replace @section NavbarContent from Razor view
-    // @await RenderSectionAsync("NavbarContent", required: false)
 }
 
 export default Navbar;
