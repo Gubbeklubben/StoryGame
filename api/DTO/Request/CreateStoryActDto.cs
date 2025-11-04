@@ -1,11 +1,12 @@
 using System.ComponentModel.DataAnnotations;
 using api.DAL;
 
-namespace api.DTO;
+namespace api.DTO.Request;
 
-public record UpdateStoryDto(
+public record CreateStoryActDto(
+    [Required]
     [MaxLength(StoryDbContext.DefaultStringMaxLength)]
-    string? Title,
+    string Title,
     
     [MaxLength(StoryDbContext.DescriptionMaxLength)]
     string? Description);

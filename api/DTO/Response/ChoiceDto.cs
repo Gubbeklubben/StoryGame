@@ -1,8 +1,8 @@
 using api.Models;
 
-namespace api.DTO;
+namespace api.DTO.Response;
 
-public record ChoiceResponseDto(
+public record ChoiceDto(
     int ChoiceId,
     string Text,
     IList<Statement> Statements);

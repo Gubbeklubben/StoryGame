@@ -1,5 +1,6 @@
 using api.DAL;
-using api.DTO;
+using api.DTO.Request;
+using api.DTO.Response;
 using api.Models;
 using api.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -27,7 +28,7 @@ public class StoryController(
         
         return CreatedAtAction(
             nameof(GetStory),
-            new StoryMinimalResponseDto(story.StoryId, story.Title));
+            new StoryMinimalDto(story.StoryId, story.Title));
     }
     
     [HttpGet]
@@ -35,7 +36,7 @@ public class StoryController(
     {
         var stories = await storyRepo.GetAllStories();
         var dto = stories.Select(story =>
-            new StoryMinimalResponseDto(
+            new StoryMinimalDto(
                 story.StoryId,
                 story.Title));
         
@@ -50,12 +51,12 @@ public class StoryController(
         if (story == null)
             return StoryNotFound(storyId);
         
-        var dto = new StoryFullResponseDto(
+        var dto = new StoryFullDto(
             story.StoryId,
             story.Title,
             story.Description,
             story.StoryActs.Select(act =>
-                new StoryActMinimalResponseDto(
+                new StoryActMinimalDto(
                     act.StoryActId,
                     act.Title)),
             story.RootStoryActId);
@@ -146,7 +147,7 @@ public class StoryController(
             "Added new story act {storyActId} to story {storyId}",
             persistedAct.StoryActId, storyId);
 
-        return CreatedAtAction(nameof(GetStoryAct), new StoryActMinimalResponseDto(
+        return CreatedAtAction(nameof(GetStoryAct), new StoryActMinimalDto(
             storyAct.StoryActId,
             storyAct.Title));
     }
@@ -165,13 +166,13 @@ public class StoryController(
         if (storyAct.StoryId != storyId)
             return InvalidActForStory(storyId, storyActId);
         
-        var dto = new StoryActFullResponseDto(
+        var dto = new StoryActFullDto(
             storyAct.StoryId,
             storyAct.StoryActId,
             storyAct.Title,
             storyAct.Description ?? string.Empty,
             storyAct.ImagePath,
-            storyAct.Choices.Select(choice => new ChoiceResponseDto(
+            storyAct.Choices.Select(choice => new ChoiceDto(
                 choice.ChoiceId,
                 choice.Text,
                 choice.Statements)).ToList()
@@ -295,7 +296,7 @@ public class StoryController(
         
         await storyRepo.AddChoice(choice);
         
-        return CreatedAtAction(nameof(GetChoice), new ChoiceResponseDto(
+        return CreatedAtAction(nameof(GetChoice), new ChoiceDto(
                 choice.ChoiceId,
                 choice.Text,
                 choice.Statements));
@@ -325,7 +326,7 @@ public class StoryController(
         if (choice.StoryActId != storyActId)
             return InvalidChoiceForAct(storyId, choice.StoryActId);
 
-        return Ok(new ChoiceResponseDto(
+        return Ok(new ChoiceDto(
             choice.ChoiceId,
             choice.Text,
             choice.Statements));

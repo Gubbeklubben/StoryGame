@@ -1,9 +1,11 @@
 using System.ComponentModel.DataAnnotations;
 using api.DAL;
+using api.Models;
 
-namespace api.DTO;
+namespace api.DTO.Request;
 
-public record CreateChoiceDto(
+public record UpdateChoiceDto(
     [Required]
     [MaxLength(StoryDbContext.DefaultStringMaxLength)]
-    string Text);
+    string? Text,
+    IList<Statement>?  Statements);
