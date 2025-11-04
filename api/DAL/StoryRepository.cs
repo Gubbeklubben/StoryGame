@@ -7,6 +7,7 @@ public class StoryRepository(StoryDbContext context) : IStoryRepository
 {
     public async Task AddStory(Story story)
     {
+        ArgumentNullException.ThrowIfNull(story);
         await context.Stories.AddAsync(story);
         await context.SaveChangesAsync();
     }
@@ -30,18 +31,21 @@ public class StoryRepository(StoryDbContext context) : IStoryRepository
 
     public async Task UpdateStory(Story story)
     {
+        ArgumentNullException.ThrowIfNull(story);
         context.Stories.Update(story);
         await context.SaveChangesAsync();
     }
 
     public async Task DeleteStory(Story story)
     {
+        ArgumentNullException.ThrowIfNull(story);
         context.Stories.Remove(story);
         await context.SaveChangesAsync();
     }
 
     public async Task AddStoryAct(StoryAct storyAct)
     {
+        ArgumentNullException.ThrowIfNull(storyAct);
         context.StoryActs.Add(storyAct);
         await context.SaveChangesAsync();
     }
@@ -58,18 +62,21 @@ public class StoryRepository(StoryDbContext context) : IStoryRepository
 
     public async Task UpdateStoryAct(StoryAct storyAct)
     {
+        ArgumentNullException.ThrowIfNull(storyAct);
         context.StoryActs.Update(storyAct);
         await context.SaveChangesAsync();
     }
 
     public async Task DeleteStoryAct(StoryAct storyAct)
     {
+        ArgumentNullException.ThrowIfNull(storyAct);
         context.StoryActs.Remove(storyAct);
         await context.SaveChangesAsync();
     }
 
     public async Task AddChoice(Choice choice)
     {
+        ArgumentNullException.ThrowIfNull(choice);
         context.Choices.Add(choice);
         await context.SaveChangesAsync();
     }
@@ -86,12 +93,14 @@ public class StoryRepository(StoryDbContext context) : IStoryRepository
 
     public async Task UpdateChoice(Choice choice)
     {
+        ArgumentNullException.ThrowIfNull(choice);
         context.Choices.Update(choice);
         await context.SaveChangesAsync();
     }
 
     public async Task DeleteChoice(Choice choice)
     {
+        ArgumentNullException.ThrowIfNull(choice);
         context.Choices.Remove(choice);
         await context.SaveChangesAsync();
     }

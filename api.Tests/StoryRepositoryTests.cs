@@ -16,9 +16,38 @@ public sealed class StoryRepositoryTests : IDisposable
         _context = new StoryDbContext(builder.Options);
         _context.Database.EnsureCreated();
     }
+    
+    [Fact]
+    public async Task TestCreateStoryNull()
+    {
+        var repo = new StoryRepository(_context);
+        await Assert.ThrowsAsync<ArgumentNullException>(() => repo.AddStory(null!));
+    }
+    
+    [Fact]
+    public async Task TestFindNonExistentStory()
+    {
+        var repo = new StoryRepository(_context);
+        Assert.Null(await repo.FindStory(1));
+    }
+    
+    [Fact]
+    public async Task TestUpdateStoryNull()
+    {
+        var repo = new StoryRepository(_context);
+        await Assert.ThrowsAsync<ArgumentNullException>(() => repo.UpdateStory(null!));
+        Assert.Empty(_context.Stories);
+    }
+    
+    [Fact]
+    public async Task TestDeleteStoryNull()
+    {
+        var repo = new StoryRepository(_context);
+        await Assert.ThrowsAsync<ArgumentNullException>(() => repo.DeleteStory(null!));
+    }
 
     [Fact]
-    public async Task TestCreateStory()
+    public async Task TestCreateStoryValid()
     {
         var repo = new StoryRepository(_context);
         var story = new Story { Title = "TestStory" };
@@ -30,7 +59,7 @@ public sealed class StoryRepositoryTests : IDisposable
     }
     
     [Fact]
-    public async Task TestFindStory()
+    public async Task TestFindStoryValid()
     {
         var repo = new StoryRepository(_context);
         var story = new Story { Title = "TestStory" };
@@ -42,10 +71,9 @@ public sealed class StoryRepositoryTests : IDisposable
         Assert.Equal(story.StoryId, retrievedStory.StoryId);
         Assert.Equal(story.Title, retrievedStory.Title);
     }
-
-
+    
     [Fact]
-    public async Task TestUpdateStory()
+    public async Task TestUpdateStoryValid()
     {
         var repo = new StoryRepository(_context);
         var story = new Story { Title = "TestStory" };
@@ -60,9 +88,8 @@ public sealed class StoryRepositoryTests : IDisposable
         Assert.Equal(newTitle, retrievedStory.Title);
     }
 
-
     [Fact]
-    public async Task TestDeleteStory()
+    public async Task TestDeleteStoryValid()
     {
         var repo = new StoryRepository(_context);
         var story = new Story { Title = "TestStory" };
