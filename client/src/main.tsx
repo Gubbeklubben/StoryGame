@@ -4,8 +4,6 @@ import { BrowserRouter } from 'react-router-dom';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import 'bootstrap-icons/font/bootstrap-icons.css';
-import './js/site.js'
-// import './js/edit-story-act.js'
 import './site.css'
 import './site.retro.css'
 import App from './App.tsx'
