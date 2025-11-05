@@ -32,7 +32,11 @@ jobs:
           script: |
             # 1. Definer mapper
             PROJECT_DIR="/home/${{ secrets.SSH_USER }}/storygame"
-            COMPOSE_FILE="/home/${{ secrets.SSH_USER }}/kenremen.no/docker-compose.yml"
+            COMPOSE_FILE="$PROJECT_DIR/docker-compose.yml"
+            
+            # ENDRE DENNE HVIS NØDVENDIG: Stien til ditt *andre* compose-prosjekt
+            NGINX_PROJECT_DIR="/home/${{ secrets.SSH_USER }}/kenremen.no" 
+            NGINX_COMPOSE_FILE="$NGINX_PROJECT_DIR/docker-compose.yml"
 
             # 2. Naviger til storygame-mappen og hent koden
             echo "--- Navigating to $PROJECT_DIR ---"
@@ -45,15 +49,18 @@ jobs:
             
             # 3. Bygg de nye container-imagene
             echo "--- Building storygame images on Pi ---"
-            docker compose -f $COMPOSE_FILE build storygame-api storygame-client || { echo "ERROR: Failed to build images"; exit 1; }
+            # ENDRET: Bruker tjenestenavnene 'api' og 'client'
+            docker compose -f $COMPOSE_FILE build api client || { echo "ERROR: Failed to build images"; exit 1; }
 
             # 4. Start/oppdater de nye tjenestene
             echo "--- Starting new containers ---"
-            docker compose -f $COMPOSE_FILE up -d storygame-api storygame-client || { echo "ERROR: Failed to start containers"; exit 1; }
+            # ENDRET: Bruker tjenestenavnene 'api' og 'client'
+            docker compose -f $COMPOSE_FILE up -d api client || { echo "ERROR: Failed to start containers"; exit 1; }
 
-            # 5. Start Nginx-proxyen på nytt for å laste ny konfig
+            # 5. Start Nginx-proxyen på nytt
             echo "--- Restarting Nginx proxy ---"
-            docker compose -f $COMPOSE_FILE restart nginx
+            # ENDRET: Bruker riktig compose-fil ($NGINX_COMPOSE_FILE) og riktig tjenestenavn ('nginx')
+            docker compose -f $NGINX_COMPOSE_FILE restart nginx || { echo "ERROR: Failed to restart nginx"; exit 1; }
 
             # 6. Rydd opp i gamle images
             echo "--- Pruning unused Docker images ---"
