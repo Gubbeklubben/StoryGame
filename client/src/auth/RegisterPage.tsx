@@ -17,9 +17,9 @@ export default function RegisterPage() {
 
     const handleSubmit = async (event: FormEvent) => {
         event.preventDefault();
-    setLoading(true);
-    setError(null);
-    showLoader();
+        setLoading(true);
+        setError(null);
+        showLoader();
 
         try {
             await authService.register({ username, email, password });

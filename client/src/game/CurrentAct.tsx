@@ -45,9 +45,9 @@ const CurrentAct = () => {
      */
     const handleChoiceSelected = async (choice: Choice) => {
         if (!id) return;
-    setLoading(true);
-    setError(null);
-    showLoader();
+        setLoading(true);
+        setError(null);
+        showLoader();
 
         try {
             const nextAct = await executeChoice(choice);

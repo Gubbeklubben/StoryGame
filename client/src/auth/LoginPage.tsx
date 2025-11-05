@@ -19,9 +19,9 @@ export default function LoginPage() {
 
     const handleSubmit = async (event: FormEvent) => {
         event.preventDefault();
-    setLoading(true);
-    setError(null);
-    showLoader();
+        setLoading(true);
+        setError(null);
+        showLoader();
 
         try {
             await login({ username, password });

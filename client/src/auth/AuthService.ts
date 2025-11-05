@@ -12,7 +12,7 @@ const FAKE_USER_TOKEN =
 
 // If API_URL is not configured, keep mock behavior for local dev.
 export async function login(credentials: LoginDto): Promise<{ token: string }> {
-        if (!API_URL || FORCE_MOCK) {
+    if (!API_URL || FORCE_MOCK) {
         console.log('--- MOCK LOGIN ---');
         console.log('Brukernavn:', credentials.username);
 
@@ -38,7 +38,7 @@ export async function login(credentials: LoginDto): Promise<{ token: string }> {
 }
 
 export async function register(userData: RegisterDto): Promise<void> {
-        if (!API_URL || FORCE_MOCK) {
+    if (!API_URL || FORCE_MOCK) {
         console.log('--- MOCK REGISTER ---');
         return new Promise((resolve, reject) => {
             setTimeout(() => {

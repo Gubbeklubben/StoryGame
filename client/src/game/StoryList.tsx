@@ -10,10 +10,10 @@ const StoryList = () => {
     const [stories, setStories] = useState<Story[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
-    
+
     const { showLoader, hideLoader } = useLoader();
 
-    useEffect (() => {
+    useEffect(() => {
         const fetchStoriesData = async () => {
             setLoading(true);
             setError(null);
@@ -38,7 +38,7 @@ const StoryList = () => {
         // Global loader handles the overlay; return null to avoid duplicates
         return null;
     }
-    
+
     if (error) {
         return <div className="container text-center mt-5 alert alert-danger">{error}</div>;
     }
@@ -51,14 +51,14 @@ const StoryList = () => {
                 <div className="row justify-content-center g-3 mt-1 mb-3">
                     {stories.length === 0 ?
                         <p>No stories available.</p>
-                    :
+                        :
                         stories.map((story) => {
                             return (
-                                <Link 
-                                    key={story.storyId} 
-                                    to={`/game/${story.storyId}`} 
-                                    className="col-md-6 story-list-card text-decoration-none" 
-                                    role="listitem" 
+                                <Link
+                                    key={story.storyId}
+                                    to={`/game/${story.storyId}`}
+                                    className="col-md-6 story-list-card text-decoration-none"
+                                    role="listitem"
                                     data-title={story.title}
                                 >
                                     <StoryCard story={story} />
