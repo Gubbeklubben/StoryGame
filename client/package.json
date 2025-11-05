@@ -10,8 +10,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@types/jquery": "^3.5.33",
     "bootstrap": "^5.3.8",
     "bootstrap-icons": "^1.13.1",
+    "jquery": "^3.7.1",
+    "jquery-validation": "^1.19.5",
     "jwt-decode": "^4.0.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
