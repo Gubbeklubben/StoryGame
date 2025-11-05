@@ -2,7 +2,6 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from './AuthContext';
-import { useLoader } from '../loader/LoaderContext';
 
 export default function LoginPage() {
     const [username, setUsername] = useState('');
@@ -15,13 +14,10 @@ export default function LoginPage() {
     const location = useLocation();
     const successMessage = location.state?.message;
 
-    const { showLoader, hideLoader } = useLoader();
-
     const handleSubmit = async (event: FormEvent) => {
         event.preventDefault();
         setLoading(true);
         setError(null);
-        showLoader();
 
         try {
             await login({ username, password });
@@ -29,7 +25,6 @@ export default function LoginPage() {
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Login failed');
         } finally {
-            hideLoader();
             setLoading(false);
         }
     };

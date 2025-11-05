@@ -3,7 +3,6 @@ import { useParams } from 'react-router-dom';
 import type { Act, Choice } from '../types/act';
 import { startGame, executeChoice } from './GameService.tsx';
 import CurrentActDisplay from './CurrentActDisplay.tsx';
-import { useLoader } from '../loader/LoaderContext';
 
 /**
  * This is the "smart" container component for the game screen.
@@ -15,7 +14,6 @@ const CurrentAct = () => {
     const [act, setAct] = useState<Act | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
-    const { showLoader, hideLoader } = useLoader();
 
     useEffect(() => {
         if (!id) return;
@@ -23,7 +21,6 @@ const CurrentAct = () => {
         const load = async () => {
             setLoading(true);
             setError(null);
-            showLoader();
             try {
                 const data = await startGame(id);
                 setAct(data);
@@ -31,13 +28,12 @@ const CurrentAct = () => {
                 console.error(err);
                 setError('Failed to start game. Please try again.');
             } finally {
-                hideLoader();
                 setLoading(false);
             }
         };
 
         load();
-    }, [id, showLoader, hideLoader]);
+    }, [id]);
 
     /**
      * This function is passed down to CurrentActDisplay.
@@ -47,7 +43,6 @@ const CurrentAct = () => {
         if (!id) return;
         setLoading(true);
         setError(null);
-        showLoader();
 
         try {
             const nextAct = await executeChoice(choice);
@@ -56,7 +51,6 @@ const CurrentAct = () => {
             console.error(err);
             setError('Failed to make choice. Please reload and try again.');
         } finally {
-            hideLoader();
             setLoading(false);
         }
     };
