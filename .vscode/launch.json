@@ -2,52 +2,27 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": ".NET Core Launch (web)",
+      "name": ".NET API",
       "type": "coreclr",
       "request": "launch",
-      "preLaunchTask": "build",
+      "preLaunchTask": "build-api",
       "program": "${workspaceFolder}/api/bin/Debug/net8.0/api.dll",
-      "args": [],
       "cwd": "${workspaceFolder}/api",
-      "stopAtEntry": false,
-      "console": "internalConsole",
-      "serverReadyAction": {
-        "action": "openExternally",
-        "pattern": "\\bNow listening on:\\s+(https?://\\S+)"
-      },
-      "env": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
-      },
-      "sourceFileMap": {
-        "/Views": "${workspaceFolder}/api/Views"
-      }
     },
     {
-      "name": ".NET Core Launch (web with hot reload)",
-      "type": "coreclr",
+      "name": "React Dev Server",
+      "type": "node-terminal",
       "request": "launch",
-      "preLaunchTask": "build",
-      "program": "${workspaceFolder}/api/bin/Debug/net8.0/api.dll",
-      "args": [],
-      "cwd": "${workspaceFolder}/api",
-      "stopAtEntry": false,
-      "console": "internalConsole",
-      "serverReadyAction": {
-        "action": "openExternally",
-        "pattern": "\\bNow listening on:\\s+(https?://\\S+)"
-      },
-      "env": {
-        "ASPNETCORE_ENVIRONMENT": "Development",
-        "DOTNET_WATCH": "1"
-      },
-      "sourceFileMap": {
-        "/Views": "${workspaceFolder}/api/Views"
-      }
-    },
+      "preLaunchTask": "npm: install - client",
+      "command": "npm run dev",
+      "cwd": "${workspaceFolder}/client"
+    }
+  ],
+  "compounds": [
     {
-      "name": ".NET Core Attach",
-      "type": "coreclr",
-      "request": "attach"
+      "name": "API + React",
+      "configurations": [".NET API", "React Dev Server"],
+      "presentation": { "order": 1 }
     }
   ]
 }
