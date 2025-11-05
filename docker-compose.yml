@@ -12,8 +12,10 @@ services:
     expose:
       - "8080"               # Gjør port 8080 tilgjengelig for andre containere på nettverket
     networks:
-      - storygame-network    # Koble til sitt eget interne nettverk
-      - nginx-proxy          # Koble til det eksterne Nginx-nettverket
+    #  - storygame-network    # Koble til sitt eget interne nettverk
+    #- nginx-proxy          # Koble til det eksterne Nginx-nettverket
+    - shared
+
 
   # React Client-tjenesten
   client:
@@ -23,8 +25,10 @@ services:
     expose:
       - "80"                 # React-containeren serverer vanligvis på port 80
     networks:
-      - storygame-network
-      - nginx-proxy
+#      - storygame-network
+#      - nginx-proxy
+      - shared
+
     depends_on:
       - api                  # Sørger for at API-et starter før klienten
 
@@ -34,8 +38,7 @@ networks:
   storygame-network:
     driver: bridge
 
-  # Definer tilkoblingen til det EKSTERNE nettverket fra kenremen.no
-  nginx-proxy:
+  networks:
+  shared:
     external: true
-    # ENDRE DENNE: Bytt ut 'kenremenno_default' med navnet du fant i Steg 1
-    name: kenremenno_default
+    name: kenremen_shared
