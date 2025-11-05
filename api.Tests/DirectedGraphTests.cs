@@ -1,4 +1,4 @@
-using api.Services;
+using api.StaticAnalysis;
 
 namespace api.Tests;
 

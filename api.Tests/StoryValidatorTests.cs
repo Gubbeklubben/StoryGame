@@ -5,7 +5,7 @@ using Xunit.Abstractions;
 
 namespace api.Tests;
 
-public class SemanticValidatorTests(ITestOutputHelper output)
+public class StoryValidatorTests(ITestOutputHelper output)
 {
     private static Story CreateStory()
     {

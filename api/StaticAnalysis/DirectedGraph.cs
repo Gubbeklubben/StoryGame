@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 
-namespace api.Services;
+namespace api.StaticAnalysis;
 
 public class DirectedGraph<T>
 {

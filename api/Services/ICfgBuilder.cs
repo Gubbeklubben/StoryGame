@@ -1,5 +1,5 @@
 using api.Models;
-using api.Models.SemanticValidation;
+using api.StaticAnalysis;
 
 namespace api.Services;
 

@@ -1,6 +1,6 @@
-namespace api.Models.SemanticValidation;
+namespace api.StaticAnalysis;
 
-public enum ErrorCode
+public enum ErrorType
 {
     MissingRootStoryAct,
     UnusedStoryAct,
