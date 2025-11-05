@@ -4,15 +4,20 @@ import { Link } from "react-router-dom";
 import type { Story } from "../types/game";
 import * as GameService from "./GameService.tsx";
 import StoryCard from "../shared/StoryCard.tsx";
-import Loader from "../shared/Loader.tsx";
+import { useLoader } from '../loader/LoaderContext';
 
 const StoryList = () => {
     const [stories, setStories] = useState<Story[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
     
+    const { showLoader, hideLoader } = useLoader();
+
     useEffect (() => {
         const fetchStoriesData = async () => {
+            setLoading(true);
+            setError(null);
+            showLoader();
             try {
                 const data = await GameService.fetchStories();
                 setStories(data);
@@ -21,15 +26,17 @@ const StoryList = () => {
                 setError('Failed to fetch stories');
                 console.log(err);
             } finally {
+                hideLoader();
                 setLoading(false);
             }
         };
 
         fetchStoriesData();
-    }, [])
+    }, [showLoader, hideLoader])
 
     if (loading) {
-        return <Loader />;
+        // Global loader handles the overlay; return null to avoid duplicates
+        return null;
     }
     
     if (error) {
