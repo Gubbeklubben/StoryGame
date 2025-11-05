@@ -1,0 +1,41 @@
+# ~/storygame/docker-compose.yml
+
+services:
+  # .NET API-tjenesten
+  api:
+    build: ./api             # Forteller Compose å bygge fra Dockerfilen i ./api-mappen
+    container_name: storygame-api
+    restart: unless-stopped
+    environment:
+      # Fortell .NET API-et å lytte på port 8080 (eller den porten du bruker)
+      - ASPNETCORE_URLS=http://+:8080 
+    expose:
+      - "8080"               # Gjør port 8080 tilgjengelig for andre containere på nettverket
+    networks:
+      - storygame-network    # Koble til sitt eget interne nettverk
+      - nginx-proxy          # Koble til det eksterne Nginx-nettverket
+
+  # React Client-tjenesten
+  client:
+    build: ./client          # Forteller Compose å bygge fra Dockerfilen i ./client-mappen
+    container_name: storygame-client
+    restart: unless-stopped
+    expose:
+      - "80"                 # React-containeren serverer vanligvis på port 80
+    networks:
+      - storygame-network
+      - nginx-proxy
+    depends_on:
+      - api                  # Sørger for at API-et starter før klienten
+
+# Definer nettverkene
+networks:
+  # Et internt nettverk kun for dette prosjektet
+  storygame-network:
+    driver: bridge
+
+  # Definer tilkoblingen til det EKSTERNE nettverket fra kenremen.no
+  nginx-proxy:
+    external: true
+    # ENDRE DENNE: Bytt ut 'kenremenno_default' med navnet du fant i Steg 1
+    name: kenremenno_default
