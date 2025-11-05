@@ -1,5 +1,5 @@
 using api.Models;
-using api.Models.Validation;
+using api.Models.SemanticValidation;
 
 namespace api.Services;
 

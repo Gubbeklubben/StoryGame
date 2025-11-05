@@ -1,10 +1,10 @@
-using api.Models;
-using api.Models.Validation;
+/*using api.Models;
+using api.Models.SemanticValidation;
 
 namespace api.Services;
 
-public class StoryValidator :
-    IStoryValidator,
+public class SemanticValidator :
+    ISemanticValidator,
     Statement.IVoidVisitor,
     Expression.IVoidVisitor
 {
@@ -37,7 +37,12 @@ public class StoryValidator :
     private Block? _currBlock;
 
     public readonly List<string> Debug = [];
-    
+
+    public ValidationReport Validate(Choice choice)
+    {
+        throw new NotImplementedException();
+    }
+
     public ValidationReport Validate(Story story)
     {
         _rootStoryActId = story.RootStoryActId;
@@ -193,4 +198,4 @@ public class StoryValidator :
         }
         _variableStates[expr.Name] = VariableStates.Read;
     }
-}
+}*/

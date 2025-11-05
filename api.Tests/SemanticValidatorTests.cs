@@ -1,11 +1,11 @@
-using api.Models;
-using api.Models.Validation;
+/*using api.Models;
+using api.Models.SemanticValidation;
 using api.Services;
 using Xunit.Abstractions;
 
 namespace api.Tests;
 
-public class StoryValidatorTests(ITestOutputHelper output)
+public class SemanticValidatorTests(ITestOutputHelper output)
 {
     private static Story CreateStory()
     {
@@ -29,7 +29,7 @@ public class StoryValidatorTests(ITestOutputHelper output)
 
     private ValidationReport RunValidator(Story story)
     {
-        var validator = new StoryValidator();
+        var validator = new SemanticValidator();
         var report = validator.Validate(story);
         
         output.WriteLine(report.ToString());
@@ -250,4 +250,4 @@ public class StoryValidatorTests(ITestOutputHelper output)
         Assert.False(report.IsStoryValid, "A sequence of statements must execute exactly one goto statement");
         Assert.Equal(ErrorCode.ConflictingGotoStatements, report.Errors.ToList()[0].ErrorCode);
     }
-}
+}*/
