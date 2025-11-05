@@ -12,8 +12,5 @@
         <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="8.0.21" />
         <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
     </ItemGroup>
-
-    <!-- Frontend build target removed. This API project is backend-only and will not run npm during `dotnet build`.
-         If frontend asset copying is required in the future, re-add a BuildFrontend target or manage assets from the client project. -->
-
+    
 </Project>
