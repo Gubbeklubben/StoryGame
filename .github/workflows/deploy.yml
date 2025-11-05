@@ -1,5 +1,7 @@
 name: Deploy StoryGame to Raspberry Pi
 
+
+
 on:
   push:
     branches:
@@ -12,6 +14,14 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Validate required secrets
+        run: |
+          missing=0
+          if [ -z "${{ secrets.SSH_HOST }}" ]; then echo "ERROR: SSH_HOST secret is not set"; missing=1; fi
+          if [ -z "${{ secrets.SSH_USER }}" ]; then echo "ERROR: SSH_USER secret is not set"; missing=1; fi
+          if [ -z "${{ secrets.SSH_PRIVATE_KEY }}" ]; then echo "ERROR: SSH_PRIVATE_KEY secret is not set"; missing=1; fi
+          if [ $missing -eq 1 ]; then exit 1; fi
+
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.0.3
         with:
