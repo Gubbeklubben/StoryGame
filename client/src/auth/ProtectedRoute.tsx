@@ -1,7 +1,6 @@
 import type { FC } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from './AuthContext';
-import Loader from '../shared/Loader';
 
 interface ProtectedRouteProps {
     role?: string;
@@ -11,7 +10,8 @@ const ProtectedRoute: FC<ProtectedRouteProps> = ({ role }) => {
     const { token, isLoading, isAdmin } = useAuth();
 
     if (isLoading) {
-        return <Loader visible={true} message="Checking authentication..." />;
+        // Global loader is shown via LoaderProvider; avoid rendering a local loader
+        return null;
     }
 
     if (!token) {

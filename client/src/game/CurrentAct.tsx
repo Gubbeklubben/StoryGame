@@ -3,7 +3,6 @@ import { useParams } from 'react-router-dom';
 import type { Act, Choice } from '../types/act';
 import { startGame, executeChoice } from './GameService.tsx';
 import CurrentActDisplay from './CurrentActDisplay.tsx';
-import Loader from '../shared/Loader.tsx';
 
 /**
  * This is the "smart" container component for the game screen.
@@ -17,22 +16,23 @@ const CurrentAct = () => {
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        if (id) {
+        if (!id) return;
+
+        const load = async () => {
             setLoading(true);
             setError(null);
+            try {
+                const data = await startGame(id);
+                setAct(data);
+            } catch (err) {
+                console.error(err);
+                setError('Failed to start game. Please try again.');
+            } finally {
+                setLoading(false);
+            }
+        };
 
-            startGame(id)
-                .then(data => {
-                    setAct(data);
-                })
-                .catch(err => {
-                    console.error(err);
-                    setError('Failed to start game. Please try again.');
-                })
-                .finally(() => {
-                    setLoading(false);
-                });
-        }
+        load();
     }, [id]);
 
     /**
@@ -56,7 +56,8 @@ const CurrentAct = () => {
     };
 
     if (loading) {
-        return <Loader />;
+        // Global loader will be displayed by LoaderProvider; avoid duplicate local loader
+        return null;
     }
 
     if (error) {

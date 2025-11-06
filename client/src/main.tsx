@@ -9,15 +9,12 @@ import './site.retro.css'
 import App from './App.tsx'
 import { AuthProvider } from './auth/AuthContext';
 import { LoaderProvider } from './loader/LoaderContext';
-import RouteChangeHandler from './loader/RouteChangeHandler';
 
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
         <AuthProvider>
             <BrowserRouter>
                 <LoaderProvider>
-                    {/* null-render component that hides the loader on SPA route changes */}
-                    <RouteChangeHandler />
                     <App />
                 </LoaderProvider>
             </BrowserRouter>
