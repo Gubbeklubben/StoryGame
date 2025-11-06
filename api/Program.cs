@@ -1,7 +1,12 @@
+using System.Text;
 using api.DAL;
 using api.Handlers;
+using api.Models;
 using api.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using StoryGameMVC.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -21,6 +26,55 @@ builder.Services.AddDbContext<StoryDbContext>(options =>
     options.UseSqlite(
         builder.Configuration.GetConnectionString("AppDbContext"));
 });
+builder.Services.AddDbContext<AuthDbContext>(options =>
+{
+    options.UseSqlite(
+        builder.Configuration.GetConnectionString("AuthDbContext"));
+});
+builder.Services.AddIdentity<AuthUser, IdentityRole>()
+    .AddEntityFrameworkStores<AuthDbContext>()
+    .AddDefaultTokenProviders();
+
+builder.Services.AddAuthorization();
+builder.Services.AddAuthentication(options =>
+    {
+        options.DefaultAuthenticateScheme =
+            JwtBearerDefaults.AuthenticationScheme;
+        options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+        options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+    })
+    .AddJwtBearer(options =>
+    {
+        options.SaveToken = true;
+        options.RequireHttpsMetadata = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(
+                builder.Configuration["Jwt:Key"]
+                ?? throw new InvalidOperationException(
+                    "JWT key not found in configuration.")
+            ))
+        };
+    });
+
+const string corsPolicyName = "AllowReactApp";
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(corsPolicyName,
+        policy =>
+        {
+            policy.WithOrigins("http://localhost:5173")
+                .AllowAnyHeader()
+                .AllowAnyMethod()
+                .AllowCredentials();
+        });
+});
 
 // Application services
 builder.Services.AddScoped<IUploadService, UploadService>();
@@ -28,19 +82,6 @@ builder.Services.AddScoped<IGameEngine, GameEngine>();
 builder.Services.AddScoped<IStoryRepository, StoryRepository>();
 builder.Services.AddScoped<IGameStateRepository, GameStateRepository>();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
-
-const string CorsPolicyName = "AllowReactApp";
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy(CorsPolicyName,
-        policy =>
-        {
-            policy.WithOrigins("http://localhost:5173")
-                  .AllowAnyHeader()
-                  .AllowAnyMethod()
-                  .AllowCredentials();
-        });
-});
 
 var app = builder.Build();
 DbSeed.Seed(app);
@@ -63,7 +104,8 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 // Use CORS before MapControllers or endpoints
-app.UseCors(CorsPolicyName);
+app.UseCors(corsPolicyName);
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 

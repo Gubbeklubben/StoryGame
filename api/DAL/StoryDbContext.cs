@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace api.DAL;
 
-public class StoryDbContext(DbContextOptions options) : DbContext(options)
+public class StoryDbContext(DbContextOptions<StoryDbContext> options) : DbContext(options)
 {
     public const int DefaultStringMaxLength = 255;
     public const int DescriptionMaxLength = 2000;

@@ -7,14 +7,18 @@ public static class DbSeed
     public static void Seed(IApplicationBuilder app)
     {
         using var serviceScope = app.ApplicationServices.CreateScope();
+        
         var context = serviceScope.ServiceProvider
             .GetRequiredService<StoryDbContext>();
+        
+        var authContext = serviceScope.ServiceProvider
+            .GetRequiredService<AuthDbContext>();
 
         context.Database.EnsureDeleted(); // Start fresh
+        authContext.Database.EnsureDeleted();
+        
         context.Database.EnsureCreated();
-
-        if (context.Stories.Any())
-            return;
+        authContext.Database.EnsureCreated();
 
         // --- STORY: The Eye of the Serpent ---
 
