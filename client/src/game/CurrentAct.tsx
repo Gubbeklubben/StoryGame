@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
 import type { Act, Choice } from '../types/act';
-import { startGame, executeChoice } from './GameService.tsx';
+import { getCurrentGameState, executeChoice } from './GameService.tsx';
 import CurrentActDisplay from './CurrentActDisplay.tsx';
 
 /**
@@ -9,38 +8,31 @@ import CurrentActDisplay from './CurrentActDisplay.tsx';
  * It fetches data, manages state, and handles game logic.
  */
 const CurrentAct = () => {
-
-    const { id } = useParams<{ id: string }>();
     const [act, setAct] = useState<Act | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
-
+    
     useEffect(() => {
-        if (!id) return;
-
-        const load = async () => {
-            setLoading(true);
-            setError(null);
+        const getData = async () => {
             try {
-                const data = await startGame(id);
-                setAct(data);
+                const gameState = await getCurrentGameState();
+                setAct(gameState);
             } catch (err) {
-                console.error(err);
-                setError('Failed to start game. Please try again.');
+                setError('Failed to fetch current game state');
+                console.log(err);
             } finally {
                 setLoading(false);
             }
-        };
+        }
 
-        load();
-    }, [id]);
+        getData();
+    }, [])
 
     /**
      * This function is passed down to CurrentActDisplay.
      * It's called when a choice button is clicked.
      */
     const handleChoiceSelected = async (choice: Choice) => {
-        if (!id) return;
         setLoading(true);
         setError(null);
 
@@ -64,9 +56,13 @@ const CurrentAct = () => {
         return <div className="container text-center mt-5 alert alert-danger">{error}</div>;
     }
 
+    if (!act) {
+        return <div className="container text-center mt-5 alert alert-danger">No active game state found.</div>;
+    }
+
     return (
         <CurrentActDisplay
-            act={act!}
+            act={act}
             onChoiceSelected={handleChoiceSelected}
         />
     );

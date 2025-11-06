@@ -26,8 +26,8 @@ public class GameController(
         );
     }
 
-    [HttpPost("start/{storyId:int}")]
-    public async Task<IActionResult> StartGame(int storyId)
+    [HttpPost("start")]
+    public async Task<IActionResult> StartGame([FromBody] int storyId)
     {
         var story = await storyRepo.FindStory(storyId);
         if (story == null)

@@ -1,6 +1,4 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-// ChooserCards moved to AppLayout to avoid unmounting when navigating between Home and Game
 import type { Story } from "../types/game";
 import * as GameService from "./GameService.tsx";
 import StoryCard from "../shared/StoryCard.tsx";
@@ -49,15 +47,7 @@ const StoryList = () => {
                         :
                         stories.map((story) => {
                             return (
-                                <Link
-                                    key={story.storyId}
-                                    to={`/game/${story.storyId}`}
-                                    className="col-md-6 story-list-card text-decoration-none"
-                                    role="listitem"
-                                    data-title={story.title}
-                                >
-                                    <StoryCard story={story} />
-                                </Link>
+                                <StoryCard key={story.storyId} story={story} />
                             );
                         })
                     }
