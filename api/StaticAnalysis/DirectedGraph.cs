@@ -7,6 +7,9 @@ public class DirectedGraph<T>
     private readonly Dictionary<int, T> _nodes = new();
     private readonly Dictionary<int, List<int>> _edges = new();
     
+    public IReadOnlyDictionary<int, T> Nodes => _nodes;
+    public IReadOnlyDictionary<int, List<int>> Edges => _edges;
+    
     public int NodeCount => _nodes.Count;
 
     public void AddNode(int id, T value)
@@ -28,7 +31,7 @@ public class DirectedGraph<T>
         _edges[fromId].Add(toId);
     }
     
-    public ImmutableArray<ImmutableArray<T>> SimplePaths(
+    public IReadOnlyList<ImmutableArray<T>> SimplePaths(
         int fromId,
         int? toId = null)
     {
@@ -56,7 +59,7 @@ public class DirectedGraph<T>
             },
             onNodeExit: () => { currPath.RemoveAt(currPath.Count - 1); });
 
-        return [..paths];
+        return paths.AsReadOnly();
         
         // Local function
         bool IsDestination(int nodeId)
@@ -68,7 +71,7 @@ public class DirectedGraph<T>
         }
     }
 
-    public ImmutableHashSet<int> ReachableNodeIds(int fromId)
+    public IReadOnlySet<int> ReachableNodeIds(int fromId)
     {
         if (!_nodes.ContainsKey(fromId))
             throw NodeDoesNotExist(fromId);
@@ -85,10 +88,10 @@ public class DirectedGraph<T>
             },
             onNodeExit: () => {});
         
-        return result.ToImmutableHashSet();
+        return result;
     }
 
-    public ImmutableHashSet<T> ReachableNodes(int fromId)
+    public IReadOnlySet<T> ReachableNodes(int fromId)
     {
         if (!_nodes.ContainsKey(fromId))
             throw NodeDoesNotExist(fromId);
@@ -104,8 +107,8 @@ public class DirectedGraph<T>
                 return false;
             },
             onNodeExit: () => {});
-        
-        return result.ToImmutableHashSet();
+
+        return result;
     }
 
     private static ArgumentException NodeDoesNotExist(int nodeId)

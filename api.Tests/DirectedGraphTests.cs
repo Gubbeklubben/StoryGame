@@ -88,7 +88,7 @@ public class DirectedGraphTests
         
         var paths = graph.SimplePaths(0);
         
-        Assert.Equal(4, paths.Length);
+        Assert.Equal(4, paths.Count);
         AssertPathsEqual([0, 1, 3], paths[0]);
         AssertPathsEqual([0, 1, 4], paths[1]);
         AssertPathsEqual([0, 2, 5], paths[2]);
@@ -111,7 +111,7 @@ public class DirectedGraphTests
             [[1, 2, 3, 4, 5], [], [], [], [], []]);
         var paths = graph.SimplePaths(0);
         
-        Assert.Equal(5, paths.Length);
+        Assert.Equal(5, paths.Count);
         AssertPathsEqual([0, 1], paths[0]);
         AssertPathsEqual([0, 2], paths[1]);
         AssertPathsEqual([0, 3], paths[2]);
@@ -127,7 +127,7 @@ public class DirectedGraphTests
             [[1, 2], [3], [3], []]);
         var paths = graph.SimplePaths(0);
         
-        Assert.Equal(2, paths.Length);
+        Assert.Equal(2, paths.Count);
         AssertPathsEqual([0, 1, 3], paths[0]);
         AssertPathsEqual([0, 2, 3], paths[1]);
     }
@@ -163,7 +163,7 @@ public class DirectedGraphTests
             [0, 1], [[1, 1], []]);
         var paths = graph.SimplePaths(0);
         
-        Assert.Equal(2, paths.Length);
+        Assert.Equal(2, paths.Count);
         AssertPathsEqual([0, 1], paths[0]);
         AssertPathsEqual([0, 1], paths[1]);
     }
@@ -186,7 +186,6 @@ public class DirectedGraphTests
         ];
         var graph = BuildGraph(nodes, edges);
         var paths = graph.SimplePaths(0);
-        
         Assert.Single(paths);
         AssertPathsEqual(["A", "B", "C", "F"], paths[0]);
     }
@@ -204,7 +203,7 @@ public class DirectedGraphTests
         var graph = BuildGraph(nodes, edges);
         var paths = graph.SimplePaths(0, 1);
         
-        Assert.Equal(2, paths.Length);
+        Assert.Equal(2, paths.Count);
         AssertPathsEqual(["A", "B"], paths[0]);
         AssertPathsEqual(["A", "C", "B"], paths[1]);
     }

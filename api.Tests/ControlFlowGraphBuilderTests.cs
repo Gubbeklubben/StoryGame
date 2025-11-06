@@ -1,11 +1,11 @@
-/*using System.Text;
+using System.Text;
 using api.Models;
 using api.Services;
 using Xunit.Abstractions;
 
 namespace api.Tests;
 
-public class CfgBuilderTests(ITestOutputHelper output)
+public class ControlFlowGraphBuilderTests(ITestOutputHelper output)
 {
     private void OutputNodes(
         string header,
@@ -36,7 +36,7 @@ public class CfgBuilderTests(ITestOutputHelper output)
     [Fact]
     public void TestBuildForEmptyStmt()
     {
-        var graph = new CfgBuilder().BuildForStatements([]);
+        var graph = new ControlFlowGraphBuilder().BuildControlFlowGraph([]);
         Assert.Empty(graph.Nodes);
         // graph constructor would throw if not edges also empty
     }
@@ -46,7 +46,7 @@ public class CfgBuilderTests(ITestOutputHelper output)
     public void TestBuildForSingleNonBranchingStmt()
     {
         var stmt = new Statement.AssignVariable("testVar", true);
-        var graph = new CfgBuilder().BuildForStatements([stmt]);
+        var graph = new ControlFlowGraphBuilder().BuildControlFlowGraph([stmt]);
         
         Assert.Single(graph.Nodes);
         Assert.Equal([stmt],  graph.Nodes[0]);
@@ -64,7 +64,7 @@ public class CfgBuilderTests(ITestOutputHelper output)
                 new Statement.AssignVariable("testVar2", true),
                 new Statement.AssignVariable("testVar3", true)
             };
-        var graph = new CfgBuilder().BuildForStatements(statements);
+        var graph = new ControlFlowGraphBuilder().BuildControlFlowGraph(statements);
         
         Assert.Single(graph.Nodes);
         Assert.Equal(statements, graph.Nodes[0]);
@@ -81,8 +81,8 @@ public class CfgBuilderTests(ITestOutputHelper output)
                 new Statement.GotoStoryAct(0),
                 new Statement.AssignVariable("testVar2", true),
             };
-        var graph = new CfgBuilder().BuildForStatements(statements);
-        OutputNodes("Goto", graph.Nodes);
+        var graph = new ControlFlowGraphBuilder().BuildControlFlowGraph(statements);
+        OutputNodes("Goto", graph.Nodes.Values);
         
         Assert.Equal(2, graph.Nodes.Count);
         Assert.Equal([statements[0], statements[1]], graph.Nodes[0]);
@@ -107,8 +107,8 @@ public class CfgBuilderTests(ITestOutputHelper output)
         var statements = new List<Statement>
             { new Statement.IfElse(condition, ifBranch, elseBranch) };
         
-        var graph = new CfgBuilder().BuildForStatements(statements);
-        OutputNodes("IfElse", graph.Nodes);
+        var graph = new ControlFlowGraphBuilder().BuildControlFlowGraph(statements);
+        OutputNodes("IfElse", graph.Nodes.Values);
         
         Assert.Equal(4, graph.Nodes.Count);
         Assert.Equal([condition], graph.Nodes[0]);
@@ -138,8 +138,8 @@ public class CfgBuilderTests(ITestOutputHelper output)
             finalStmt
         };
         
-        var graph = new CfgBuilder().BuildForStatements(statements);
-        OutputNodes("IfElse+", graph.Nodes);
+        var graph = new ControlFlowGraphBuilder().BuildControlFlowGraph(statements);
+        OutputNodes("IfElse+", graph.Nodes.Values);
         
         Assert.Equal(4, graph.Nodes.Count);
         Assert.Equal(finalStmt, graph.Nodes[3][^1]);
@@ -178,8 +178,8 @@ public class CfgBuilderTests(ITestOutputHelper output)
             new Statement.AssignVariable("endVar", false)
         };
         
-        var graph = new CfgBuilder().BuildForStatements(statements);
-        OutputNodes("NestedIfElse", graph.Nodes);
+        var graph = new ControlFlowGraphBuilder().BuildControlFlowGraph(statements);
+        OutputNodes("NestedIfElse", graph.Nodes.Values);
         
         Assert.Equal(7, graph.Nodes.Count);
         Assert.Equal(condition1, graph.Nodes[0][^1]);
@@ -215,8 +215,8 @@ public class CfgBuilderTests(ITestOutputHelper output)
             [midIf],
             [new Statement.AssignVariable("outerElseVar", true)]
         );
-        var graph = new CfgBuilder().BuildForStatements([outerIf]);
-        OutputNodes("DoublyNested", graph.Nodes);
+        var graph = new ControlFlowGraphBuilder().BuildControlFlowGraph([outerIf]);
+        OutputNodes("DoublyNested", graph.Nodes.Values);
         
         Assert.Equal(10, graph.Nodes.Count);
         Assert.Equal([1, 8], graph.Edges[0]);
@@ -247,8 +247,8 @@ public class CfgBuilderTests(ITestOutputHelper output)
             ),
             subsequentGoto
         };
-        var graph = new CfgBuilder().BuildForStatements(statements);
-        OutputNodes("IfGotoElseEmptyGoto", graph.Nodes);
+        var graph = new ControlFlowGraphBuilder().BuildControlFlowGraph(statements);
+        OutputNodes("IfGotoElseEmptyGoto", graph.Nodes.Values);
         
         Assert.Equal(6, graph.Nodes.Count);
         Assert.Equal([1, 3], graph.Edges[0]);
@@ -257,4 +257,4 @@ public class CfgBuilderTests(ITestOutputHelper output)
         Assert.Equal([4],  graph.Edges[3]);
         Assert.Empty(graph.Edges[4]);
     }
-}*/
+}
