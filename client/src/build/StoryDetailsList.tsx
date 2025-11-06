@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { apiFetch } from '../utils/apiFetch';
-import type { StoryFull, StoryActMinimal } from '../types';
-
-const API_URL = import.meta.env.VITE_API_URL || '';
+import type { StoryActMinimal } from '../types';
+import { addNewStoryAct, fetchStoryFull } from './BuildService';
 
 interface StoryDetailsListProps {
     storyId: number;
@@ -17,13 +15,10 @@ const StoryDetailsList = ({ storyId, activeStoryActId }: StoryDetailsListProps) 
     const navigate = useNavigate();
 
     const fetchStoryActs = async () => {
+        setLoading(true);
+        setError(null);
         try {
-            setLoading(true);
-            setError(null);
-            const data = await apiFetch<StoryFull>(
-                `${API_URL}/api/stories/${storyId}`,
-                { method: 'GET' }
-            );
+            const data = await fetchStoryFull(storyId);
             setStoryActs(data.storyActs);
         } catch (err) {
             console.error('Failed to fetch story acts:', err);
@@ -39,18 +34,11 @@ const StoryDetailsList = ({ storyId, activeStoryActId }: StoryDetailsListProps) 
 
     const handleAddStoryAct = async () => {
         try {
-            const response = await apiFetch<StoryActMinimal>(
-                `${API_URL}/api/stories/${storyId}/story-acts`,
-                {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ title: 'New Act', description: '' })
-                }
-            );
+            const newAct = await addNewStoryAct(storyId);
             // Refresh the list after adding
             await fetchStoryActs();
             // Navigate to the newly created act
-            navigate(`/build/stories/${storyId}/acts/${response.storyActId}`);
+            navigate(`/build/stories/${storyId}/acts/${newAct.storyActId}`);
         } catch (err) {
             console.error('Failed to create story act:', err);
             setError(err instanceof Error ? err.message : 'Failed to create story act');
@@ -66,11 +54,7 @@ const StoryDetailsList = ({ storyId, activeStoryActId }: StoryDetailsListProps) 
     };
 
     if (loading) {
-        return (
-            <div className="d-grid gap-2">
-                <div className="text-center text-muted">Loading...</div>
-            </div>
-        );
+        return null; // handled by global loader component triggered by apiFetch
     }
 
     if (error) {
@@ -86,8 +70,8 @@ const StoryDetailsList = ({ storyId, activeStoryActId }: StoryDetailsListProps) 
     return (
         <div className="d-grid gap-2">
             <div>
-                <button 
-                    type="button" 
+                <button
+                    type="button"
                     className="btn btn-primary w-100"
                     onClick={handleNavigateToStorySettings}
                 >
@@ -96,8 +80,8 @@ const StoryDetailsList = ({ storyId, activeStoryActId }: StoryDetailsListProps) 
             </div>
 
             <div>
-                <button 
-                    type="button" 
+                <button
+                    type="button"
                     className="btn btn-primary w-100"
                     onClick={handleAddStoryAct}
                 >
@@ -121,9 +105,8 @@ const StoryDetailsList = ({ storyId, activeStoryActId }: StoryDetailsListProps) 
                                 >
                                     <button
                                         type="button"
-                                        className={`d-block w-100 px-3 py-2 text-start border-0 bg-transparent ${
-                                            isActive ? 'text-white' : 'text-dark'
-                                        }`}
+                                        className={`d-block w-100 px-3 py-2 text-start border-0 bg-transparent
+                                            ${isActive ? 'text-white' : 'text-dark'}`}
                                         onClick={() => handleNavigateToStoryAct(act.storyActId)}
                                         style={{ textDecoration: 'none' }}
                                     >
