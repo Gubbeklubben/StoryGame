@@ -28,8 +28,6 @@ bld/
 .vs/
 **/wwwroot/lib
 **/wwwroot/uploads/*
-!**/wwwroot/uploads/.gitkeep
-# **/wwwroot/uploads
 
 # Visual Studio 2017 auto generated files
 Generated\ Files/
@@ -477,4 +475,5 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 
-.github/workflows/deploy-to-monsterasp.yml
+# Keep this near the bottom to ensure .gitkeep files are always tracked
+!.gitkeep
