@@ -265,10 +265,9 @@ ServiceFabricBackup/
 *.ndf
 
 # Ignore local SQLite DB(s) created by the app
-AppDatabase.db
-AppDatabase.db-shm
-AppDatabase.db-wal
 *.db
+*.db-shm
+*.db-wal
 *.sqlite
 *.sqlite3
 

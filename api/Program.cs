@@ -83,7 +83,7 @@ builder.Services.AddScoped<IGameStateRepository, GameStateRepository>();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 var app = builder.Build();
-DbSeed.Seed(app);
+await DbSeed.Seed(app);
 
 if (app.Environment.IsDevelopment())
 {

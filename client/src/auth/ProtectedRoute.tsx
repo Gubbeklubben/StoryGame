@@ -18,7 +18,9 @@ const ProtectedRoute: FC<ProtectedRouteProps> = ({ role }) => {
         return <Navigate to="/login" replace />;
     }
 
-    if (role === 'admin' && !isAdmin) {
+    // If route requires role 'Admin' and user is not admin, then redirect to home
+    // TODO: Can we show some kind of 'Access denied' error instead of silently redirecting?
+    if (role === 'Admin' && !isAdmin) {
         return <Navigate to="/" replace />;
     }
 

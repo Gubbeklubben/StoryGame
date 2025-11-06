@@ -36,7 +36,7 @@ public class AuthController(
         // ReSharper disable once InvertIf
         if (user != null && await userManager.CheckPasswordAsync(user, dto.Password))
         {
-            var token = GenerateJwtToken(user);
+            var token = await GenerateJwtToken(user);
             return Ok(new {Token = token});
         }
         logger.LogWarning("Login not authorized for {username}", dto.Username);
@@ -50,7 +50,7 @@ public class AuthController(
         return Ok();
     }
 
-    private string GenerateJwtToken(AuthUser user)
+    private async Task<string> GenerateJwtToken(AuthUser user)
     {
         var jwtKey = config["Jwt:Key"];
         
@@ -60,20 +60,24 @@ public class AuthController(
         var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
         var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
-        var claims = new[]
-        {
-            new Claim(JwtRegisteredClaimNames.Sub, user.UserName!),
-            new Claim(JwtRegisteredClaimNames.Email, user.Email!),
-            new Claim(ClaimTypes.NameIdentifier, user.Id),
-            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-            new Claim(JwtRegisteredClaimNames.Iat, DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString())
-        };
+        var roles = await userManager.GetRolesAsync(user);
+
+        Claim[] claims = [
+            new(JwtRegisteredClaimNames.Sub, user.UserName!),
+            new(JwtRegisteredClaimNames.Email, user.Email!),
+            new(ClaimTypes.NameIdentifier, user.Id),
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+            new(JwtRegisteredClaimNames.Iat, DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString()),
+            .. roles.Select(r => new Claim("role", r))
+        ];
+
         var token = new JwtSecurityToken(
             issuer: config["Jwt:Issuer"],
             audience: config["Jwt:Audience"],
             claims: claims,
-            expires: DateTime.Now.AddMinutes(120),
-            signingCredentials: credentials);
+            expires: DateTime.UtcNow.AddMinutes(120),
+            signingCredentials: credentials
+        );
 
         logger.LogInformation("[AuthAPIController] JWT token created for {@username}", user.UserName);
         return new JwtSecurityTokenHandler().WriteToken(token);

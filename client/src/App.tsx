@@ -34,7 +34,7 @@ const App = () => {
                 <Route path="register" element={<RegisterPage />} />
 
                 {/* Protected Build Route */}
-                <Route element={<ProtectedRoute role="admin" />}>
+                <Route element={<ProtectedRoute role="Admin" />}>
                     <Route path="build/*" element={<Build />} />
                 </Route>
 
