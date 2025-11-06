@@ -193,23 +193,36 @@ function ensureLoader() {
  * Show loading overlay
  */
 function showLoader() {
-	safeExecute(() => {
-		const loader = ensureLoader();
-		loader.classList.add(CLASSES.SHOW);
-		loader.setAttribute('aria-busy', 'true');
-	});
+  try {
+    if (window.showLoader) {
+      window.showLoader();
+      return;
+    }
+  } catch (e) {}
+  // fallback to existing DOM implementation if no window API
+  safeExecute(() => {
+    const loader = ensureLoader();
+    loader.classList.add(CLASSES.SHOW);
+    loader.setAttribute('aria-busy', 'true');
+  });
 }
 
 /**
  * Hide loading overlay
  */
 function hideLoader() {
-	safeExecute(() => {
-		const loader = document.getElementById(SELECTORS.LOADER);
-		if (!loader) return;
-		loader.classList.remove(CLASSES.SHOW);
-		loader.setAttribute('aria-busy', 'false');
-	});
+  try {
+    if (window.hideLoader) {
+      window.hideLoader();
+      return;
+    }
+  } catch (e) {}
+  safeExecute(() => {
+    const loader = document.getElementById(SELECTORS.LOADER);
+    if (!loader) return;
+    loader.classList.remove(CLASSES.SHOW);
+    loader.setAttribute('aria-busy', 'false');
+  });
 }
 
 /**

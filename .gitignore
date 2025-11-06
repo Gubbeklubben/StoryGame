@@ -296,6 +296,9 @@ FakesAssemblies/
 .ntvs_analysis.dat
 node_modules/
 
+# Vite / client build output
+client/dist/
+
 # Visual Studio 6 build log
 *.plg
 
