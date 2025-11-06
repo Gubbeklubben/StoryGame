@@ -4,6 +4,7 @@ using api.DTO.Response;
 using api.Exceptions;
 using api.Models;
 using api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace api.Controllers;
@@ -26,6 +27,7 @@ public class GameController(
         );
     }
 
+    [Authorize]
     [HttpPost("start")]
     public async Task<IActionResult> StartGame([FromBody] int storyId)
     {
@@ -64,7 +66,7 @@ public class GameController(
         return Created("game", CreateResponseDto(gameState));
     }
     
-
+    [Authorize]
     [HttpPost("execute-choice")]
     public async Task<IActionResult> ExecuteChoice([FromBody] ExecuteChoiceDto dto)
     {
@@ -93,6 +95,7 @@ public class GameController(
         return Ok(CreateResponseDto(gameState));
     }
 
+    [Authorize]
     [HttpGet("game-state")]
     public async Task<IActionResult> GetCurrentGameState()
     {
