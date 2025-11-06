@@ -1,6 +1,6 @@
-import type { StoryActMinimal, StoryFull } from '../types';
-import apiFetch from '../utils/apiFetch';
-import { getAuthHeaders } from '../utils/authHeaders';
+import type { StoryFull, StoryActMinimal, StoryActFull } from "../types";
+import apiFetch from "../utils/apiFetch";
+import { getAuthHeaders } from "../utils/authHeaders";
 
 const API_URL = import.meta.env.VITE_API_URL || '';
 
@@ -11,6 +11,19 @@ export const fetchStoryFull = async (storyId: number): Promise<StoryFull> => {
             method: 'GET',
             headers: getAuthHeaders()
         });
+}
+
+export const getStoryAct = async (
+    storyId: number | string,
+    storyActId: number | string
+): Promise<StoryActFull> => {
+    
+    const url = `${API_URL}/api/stories/${storyId}/story-acts/${storyActId}`;
+    
+    return await apiFetch<StoryActFull>(url, {
+        method: 'GET',
+        headers: getAuthHeaders()
+    });
 }
 
 export const addNewStoryAct = async (storyId: number): Promise<StoryActMinimal> => {
