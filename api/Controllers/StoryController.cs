@@ -3,6 +3,7 @@ using api.DTO.Request;
 using api.DTO.Response;
 using api.Models;
 using api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace api.Controllers;
@@ -14,6 +15,7 @@ public class StoryController(
     IUploadService uploadService,
     ILogger<StoryController> logger) : ControllerBase
 {
+    [Authorize]
     [HttpPost]
     public async Task<IActionResult> CreateStory(CreateStoryDto dto)
     {
@@ -59,8 +61,8 @@ public class StoryController(
         return Ok(dto);
     }
     
-    // PATCH for partial update
-    [HttpPatch("{storyId:int}")]
+    [Authorize]
+    [HttpPatch("{storyId:int}")]  // PATCH for partial update
     public async Task<IActionResult> UpdateStory(int storyId, UpdateStoryDto dto)
     {
         var story = await storyRepo.FindStory(storyId);
@@ -83,6 +85,7 @@ public class StoryController(
         return NoContent();
     }
     
+    [Authorize]
     [HttpPatch("{storyId:int}/root-story-act")]
     public async Task<IActionResult> SetRootStoryAct(int storyId, [FromBody] int rootStoryActId)
     {
@@ -109,6 +112,7 @@ public class StoryController(
         return NoContent();
     }
 
+    [Authorize]
     [HttpDelete("{storyId:int}")]
     public async Task<IActionResult> DeleteStory(int storyId)
     {
@@ -123,6 +127,7 @@ public class StoryController(
         return NoContent();
     }
 
+    [Authorize]
     [HttpPost("{storyId:int}/story-acts")]
     public async Task<IActionResult> AddStoryAct(int storyId, CreateStoryActDto dto)
     {
@@ -181,7 +186,7 @@ public class StoryController(
         return Ok(dto);
     }
 
-    // PATCH for partial update
+    [Authorize]
     [HttpPatch("{storyId:int}/story-acts/{storyActId:int}")]
     public async Task<IActionResult> UpdateStoryAct(
         int storyId,
@@ -214,6 +219,7 @@ public class StoryController(
         return NoContent();
     }
 
+    [Authorize]
     [HttpPatch("{storyId:int}/story-acts/{storyActId:int}/image")]
     public async Task<IActionResult> UploadImage(
         int storyId,
@@ -248,6 +254,7 @@ public class StoryController(
         return Ok(new { filePath = fileUrl });
     }
     
+    [Authorize]
     [HttpDelete("{storyId:int}/story-acts/{storyActId:int}")]
     public async Task<IActionResult> DeleteStoryAct(int storyId, int storyActId)
     {
@@ -269,6 +276,7 @@ public class StoryController(
         return NoContent();
     }
 
+    [Authorize]
     [HttpPost("{storyId:int}/story-acts/{storyActId:int}/choices")]
     public async Task<IActionResult> AddChoice(
         int storyId,
@@ -328,6 +336,7 @@ public class StoryController(
             choice.Statements));
     }
     
+    [Authorize]
     [HttpPut("{storyId:int}/story-acts/{storyActId:int}/choices/{choiceId:int}")]
     public async Task<IActionResult> UpdateChoice(
         int storyId,
@@ -365,6 +374,7 @@ public class StoryController(
         return NoContent();
     }
     
+    [Authorize]
     [HttpDelete("{storyId:int}/story-acts/{storyActId:int}/choices/{choiceId:int}")]
     public async Task<IActionResult> DeleteChoice(
         int storyId,

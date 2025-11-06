@@ -23,6 +23,7 @@ export default function LoginPage() {
             await login({ username, password });
             navigate('/');
         } catch (err) {
+            console.error(err);
             setError(err instanceof Error ? err.message : 'Login failed');
         } finally {
             setLoading(false);

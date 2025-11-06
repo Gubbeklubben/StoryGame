@@ -1,6 +1,4 @@
-using api.Services;
-
-namespace StoryGameMVC.Services;
+namespace api.Services;
 
 public class UploadService : IUploadService
 {

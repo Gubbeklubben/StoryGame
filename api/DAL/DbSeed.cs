@@ -1,20 +1,53 @@
 using api.Models;
+using Microsoft.AspNetCore.Identity;
 
 namespace api.DAL;
 
 public static class DbSeed
 {
-    public static void Seed(IApplicationBuilder app)
+    public static async Task Seed(IApplicationBuilder app)
     {
         using var serviceScope = app.ApplicationServices.CreateScope();
+        
         var context = serviceScope.ServiceProvider
             .GetRequiredService<StoryDbContext>();
+        
+        var authContext = serviceScope.ServiceProvider
+            .GetRequiredService<AuthDbContext>();
 
-        context.Database.EnsureDeleted(); // Start fresh
+        context.Database.EnsureDeleted();
+        authContext.Database.EnsureDeleted();
+        
         context.Database.EnsureCreated();
+        authContext.Database.EnsureCreated();
 
-        if (context.Stories.Any())
-            return;
+        var userManager = serviceScope.ServiceProvider
+            .GetRequiredService<UserManager<AuthUser>>();
+        var roleManager = serviceScope.ServiceProvider
+            .GetRequiredService<RoleManager<IdentityRole>>();
+
+        await roleManager.CreateAsync(new IdentityRole("Admin"));
+        await roleManager.CreateAsync(new IdentityRole("User"));
+
+        var admin = new AuthUser
+        {
+            UserName = "admin",
+            Email = "admin@example.com",
+            EmailConfirmed = true
+        };
+
+        var user = new AuthUser
+        {
+            UserName = "user",
+            Email = "user@example.com",
+            EmailConfirmed = true
+        };
+
+        await userManager.CreateAsync(admin, "Admin1!");
+        await userManager.CreateAsync(user, "User1!");
+
+        await userManager.AddToRoleAsync(admin, "Admin");
+        await userManager.AddToRoleAsync(user, "User");
 
         // --- STORY: The Eye of the Serpent ---
 

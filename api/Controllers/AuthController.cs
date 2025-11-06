@@ -1,0 +1,85 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+using api.DTO.Request;
+using api.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
+
+namespace api.Controllers;
+
+[ApiController]
+[Route("api/auth")]
+public class AuthController(
+    UserManager<AuthUser> userManager,
+    IConfiguration config,
+    ILogger<AuthController> logger) : ControllerBase
+{
+    [HttpPost("register")]
+    public async Task<IActionResult> Register([FromBody] RegisterDto dto)
+    {
+        var user = new AuthUser { UserName = dto.Username, Email = dto.Email, };
+        var result = await userManager.CreateAsync(user, dto.Password);
+
+        if (result.Succeeded)
+            return Created();
+        
+        return BadRequest(result.Errors);
+    }
+
+    [HttpPost("login")]
+    public async Task<IActionResult> Login([FromBody] LoginDto dto)
+    {
+        var user = await userManager.FindByNameAsync(dto.Username);
+        // ReSharper disable once InvertIf
+        if (user != null && await userManager.CheckPasswordAsync(user, dto.Password))
+        {
+            var token = await GenerateJwtToken(user);
+            return Ok(new {Token = token});
+        }
+        logger.LogWarning("Login not authorized for {username}", dto.Username);
+        return Unauthorized();
+    }
+
+    [Authorize]
+    [HttpPost("logout")]
+    public IActionResult Logout()
+    {
+        return Ok();
+    }
+
+    private async Task<string> GenerateJwtToken(AuthUser user)
+    {
+        var jwtKey = config["Jwt:Key"];
+        
+        if (string.IsNullOrEmpty(jwtKey))
+            throw new InvalidOperationException("JWT key is missing from configuration.");
+        
+        var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
+        var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
+
+        var roles = await userManager.GetRolesAsync(user);
+
+        Claim[] claims = [
+            new(JwtRegisteredClaimNames.Sub, user.UserName!),
+            new(JwtRegisteredClaimNames.Email, user.Email!),
+            new(ClaimTypes.NameIdentifier, user.Id),
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+            new(JwtRegisteredClaimNames.Iat, DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString()),
+            .. roles.Select(r => new Claim("role", r))
+        ];
+
+        var token = new JwtSecurityToken(
+            issuer: config["Jwt:Issuer"],
+            audience: config["Jwt:Audience"],
+            claims: claims,
+            expires: DateTime.UtcNow.AddMinutes(120),
+            signingCredentials: credentials
+        );
+
+        logger.LogInformation("[AuthAPIController] JWT token created for {@username}", user.UserName);
+        return new JwtSecurityTokenHandler().WriteToken(token);
+    }
+}
