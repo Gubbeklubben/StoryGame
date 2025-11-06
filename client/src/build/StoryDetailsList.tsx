@@ -40,7 +40,7 @@ const StoryDetailsList = ({ storyId, activeStoryActId }: StoryDetailsListProps) 
     const handleAddStoryAct = async () => {
         try {
             const response = await apiFetch<StoryActMinimal>(
-                `${API_URL}/api/stories/${storyId}/acts`,
+                `${API_URL}/api/stories/${storyId}/story-acts`,
                 {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
