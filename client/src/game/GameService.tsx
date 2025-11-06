@@ -13,9 +13,20 @@ export const fetchStories = async (): Promise<Story[]> => {
 /**
  * Starts a new game (or restarts an old one) and returns the first act.
  */
-export const startGame = async (storyId: string): Promise<Act> => {
-    return apiFetch<Act>(`${API_URL}/api/game/start/${storyId}`, {
+export const startGame = async (storyId: number): Promise<Act> => {
+    return apiFetch<Act>(`${API_URL}/api/game/start`, {
         method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(storyId)
+    });
+}
+
+/**
+ * Fetches the game state (i.e. the current act) from the server.
+ */
+export const getCurrentGameState = async (): Promise<Act> => {
+    return apiFetch<Act>(`${API_URL}/api/game/game-state`, {
+        method: 'GET',
         headers: getAuthHeaders()
     });
 }
