@@ -2,7 +2,6 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import * as authService from './AuthService';
-import { useLoader } from '../loader/LoaderContext';
 
 export default function RegisterPage() {
     const [username, setUsername] = useState('');
@@ -13,13 +12,10 @@ export default function RegisterPage() {
 
     const navigate = useNavigate();
 
-    const { showLoader, hideLoader } = useLoader();
-
     const handleSubmit = async (event: FormEvent) => {
         event.preventDefault();
         setLoading(true);
         setError(null);
-        showLoader();
 
         try {
             await authService.register({ username, email, password });
@@ -27,7 +23,6 @@ export default function RegisterPage() {
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Registration failed');
         } finally {
-            hideLoader();
             setLoading(false);
         }
     };
