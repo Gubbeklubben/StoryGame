@@ -16,24 +16,24 @@ const StoryDetailsList = ({ storyId, activeStoryActId }: StoryDetailsListProps) 
     const [error, setError] = useState<string | null>(null);
     const navigate = useNavigate();
 
-    useEffect(() => {
-        const fetchStoryActs = async () => {
-            try {
-                setLoading(true);
-                setError(null);
-                const data = await apiFetch<StoryFull>(
-                    `${API_URL}/api/stories/${storyId}`,
-                    { method: 'GET' }
-                );
-                setStoryActs(data.storyActs);
-            } catch (err) {
-                console.error('Failed to fetch story acts:', err);
-                setError(err instanceof Error ? err.message : 'Failed to load story acts');
-            } finally {
-                setLoading(false);
-            }
-        };
+    const fetchStoryActs = async () => {
+        try {
+            setLoading(true);
+            setError(null);
+            const data = await apiFetch<StoryFull>(
+                `${API_URL}/api/stories/${storyId}`,
+                { method: 'GET' }
+            );
+            setStoryActs(data.storyActs);
+        } catch (err) {
+            console.error('Failed to fetch story acts:', err);
+            setError(err instanceof Error ? err.message : 'Failed to load story acts');
+        } finally {
+            setLoading(false);
+        }
+    };
 
+    useEffect(() => {
         fetchStoryActs();
     }, [storyId]);
 
@@ -47,7 +47,8 @@ const StoryDetailsList = ({ storyId, activeStoryActId }: StoryDetailsListProps) 
                     body: JSON.stringify({ title: 'New Act', description: '' })
                 }
             );
-            
+            // Refresh the list after adding
+            await fetchStoryActs();
             // Navigate to the newly created act
             navigate(`/build/stories/${storyId}/acts/${response.storyActId}`);
         } catch (err) {
