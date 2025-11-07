@@ -29,7 +29,7 @@ const BuildLayout = () => {
 const Build = () => {
     return (
         <Routes>
-            <Route element={<BuildLayout />}>        
+            <Route element={<BuildLayout />}>
                 {/* Edit story settings */}
                 <Route path="stories/:storyId" element={<EditStory />} />
                 {/* Placeholder route for future EditStoryAct component */}
