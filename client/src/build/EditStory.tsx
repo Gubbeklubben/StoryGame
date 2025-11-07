@@ -33,11 +33,6 @@ const EditStory = () => {
                 setLoading(false);
             }
         };
-        if (!Number.isFinite(storyId)) {
-            setError('Invalid story id');
-            setLoading(false);
-            return;
-        }
         load();
         return () => { ignore = true; };
     }, [storyId]);
