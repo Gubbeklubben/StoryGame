@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import StoryDetailsList from './StoryDetailsList';
 import { fetchStoryFull, updateStory, deleteStory, setRootStoryAct } from './BuildService';
 import type { StoryActMinimal, StoryFull } from '../types';
 
@@ -88,65 +87,56 @@ const EditStory = () => {
 
     if (!story) return null;
 
-    return (
-        <div className="container-fluid">
-            <div className="row">
-                <aside className="col-md-3 mb-3">
-                    <StoryDetailsList storyId={storyId} />
-                </aside>
-                <div className="col-md-9">
-                    <div className="d-flex gap-3 align-items-center mb-3">
-                        <h1 className="h3 mb-0">Story Settings</h1>
-                        <button type="button" onClick={handleDelete} className="btn btn-sm btn-danger">Delete Story</button>
-                    </div>
+    return <>
+        <div className="d-flex gap-3 align-items-center mb-3">
+            <h1 className="h3 mb-0">Story Settings</h1>
+            <button type="button" onClick={handleDelete} className="btn btn-sm btn-danger">Delete Story</button>
+        </div>
 
-                    <form onSubmit={handleSave} className="mb-3">
-                        <div className="d-grid gap-2">
-                            <div>
-                                <label className="form-label">Title</label>
-                                <input
-                                    value={title}
-                                    onChange={e => setTitle(e.target.value)}
-                                    className="form-control"
-                                    required
-                                />
-                            </div>
-                            <div>
-                                <label className="form-label">Description</label>
-                                <textarea
-                                    value={description ?? ''}
-                                    onChange={e => setDescription(e.target.value)}
-                                    className="form-control"
-                                    maxLength={2000}
-                                />
-                                <div className="form-text">Max 2000 characters.</div>
-                            </div>
-                            <div>
-                                <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Saving…' : 'Save Changes'}</button>
-                            </div>
-                        </div>
-                    </form>
-
-                    <div className="mt-3">
-                        <label className="form-label" htmlFor="rootSelect">Root Act</label>
-                        {story.storyActs.length === 0 ? (
-                            <select id="rootSelect" className="form-select" disabled>
-                                <option>No acts yet</option>
-                            </select>
-                        ) : (
-                            <select id="rootSelect" className="form-select" value={rootStoryActId ?? ''} onChange={handleRootChange}>
-                                <option value="" disabled>Select root act…</option>
-                                {story.storyActs.map((act: StoryActMinimal) => (
-                                    <option key={act.storyActId} value={act.storyActId}>{act.title}</option>
-                                ))}
-                            </select>
-                        )}
-                        <div className="form-text">Select the starting act for this story.</div>
-                    </div>
+        <form onSubmit={handleSave} className="mb-3">
+            <div className="d-grid gap-2">
+                <div>
+                    <label className="form-label">Title</label>
+                    <input
+                        value={title}
+                        onChange={e => setTitle(e.target.value)}
+                        className="form-control"
+                        required
+                    />
+                </div>
+                <div>
+                    <label className="form-label">Description</label>
+                    <textarea
+                        value={description ?? ''}
+                        onChange={e => setDescription(e.target.value)}
+                        className="form-control"
+                        maxLength={2000}
+                    />
+                    <div className="form-text">Max 2000 characters.</div>
+                </div>
+                <div>
+                    <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Saving…' : 'Save Changes'}</button>
                 </div>
             </div>
+        </form>
+
+        <div className="mt-3">
+            <label className="form-label" htmlFor="rootSelect">Root Act</label>
+            {story.storyActs.length === 0 ? (
+                <select id="rootSelect" className="form-select" disabled>
+                    <option>No acts yet</option>
+                </select>
+            ) : (
+                <select id="rootSelect" className="form-select" value={rootStoryActId ?? ''} onChange={handleRootChange}>
+                    <option value="" disabled>Select root act…</option>
+                    {story.storyActs.map((act: StoryActMinimal) => (
+                        <option key={act.storyActId} value={act.storyActId}>{act.title}</option>
+                    ))}
+                </select>
+            )}
+            <div className="form-text">Select the starting act for this story.</div>
         </div>
-    );
+    </>;
 };
 
 export default EditStory;

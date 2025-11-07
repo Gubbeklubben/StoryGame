@@ -1,26 +1,26 @@
-import { Routes, Route, Outlet, useParams } from 'react-router-dom';
+import { Routes, Route, Outlet, useParams, Link } from 'react-router-dom';
 import EditStory from './EditStory';
 import StoryDetailsList from './StoryDetailsList';
 
 // Layout for build section with sidebar. Shows StoryDetailsList when a storyId is present.
 const BuildLayout = () => {
-    const { storyId, storyActId } = useParams();
-    const parsedStoryId = storyId ? Number(storyId) : null;
-    const parsedActId = storyActId ? Number(storyActId) : null;
+    const params = useParams();
+    const storyId = Number(params.storyId);
+    const storyActId = Number(params.storyActId);
 
     return (
         <div className="container-fluid mt-3">
             <div className="row">
-                <aside className="col-md-3 mb-3">
-                    {parsedStoryId ? (
-                        <StoryDetailsList storyId={parsedStoryId} activeStoryActId={parsedActId ?? undefined} />
-                    ) : (
-                        <div className="text-muted small">Select a story to begin.</div>
-                    )}
-                </aside>
-                <div className="col-md-9">
+                {storyId ? <>
+                    <aside className="col-md-3 mb-3">
+                        <StoryDetailsList storyId={storyId} activeStoryActId={storyActId} />
+                    </aside>
+                    <div className="col-md-9">
+                        <Outlet />
+                    </div>
+                </> : (
                     <Outlet />
-                </div>
+                )}
             </div>
         </div>
     );
@@ -38,8 +38,9 @@ const Build = () => {
                 <Route index element={
                     <div className="container">
                         <h2>Story Builder</h2>
+                        <p>TODO: implement this page</p>
                         <p>Test EditStory component by navigating to /build/stories/1</p>
-                        <a href="/build/stories/1" className="btn btn-primary">Test Edit Story (ID: 1)</a>
+                        <Link to="/build/stories/1" className="btn btn-primary">Test Edit Story (ID: 1)</Link>
                     </div>
                 } />
             </Route>

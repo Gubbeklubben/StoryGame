@@ -5,7 +5,7 @@ import { addNewStoryAct, fetchStoryFull } from './BuildService';
 
 interface StoryDetailsListProps {
     storyId: number;
-    activeStoryActId?: number | null;
+    activeStoryActId?: number;
 }
 
 const StoryDetailsList = ({ storyId, activeStoryActId }: StoryDetailsListProps) => {
