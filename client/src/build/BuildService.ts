@@ -1,9 +1,18 @@
-import type { StoryFull, StoryActMinimal, StoryActFull } from "../types";
+// Importerer alle typene vi trenger fra barrel-filen
+import type { 
+    StoryActMinimal, 
+    StoryFull, 
+    StoryActFull, 
+    UpdateStoryDto 
+} from "../types";
 import apiFetch from "../utils/apiFetch";
 import { getAuthHeaders } from "../utils/authHeaders";
 
 const API_URL = import.meta.env.VITE_API_URL || '';
 
+/**
+ * Henter 'StoryFull' (tittel, beskrivelse, liste over akter)
+ */
 export const fetchStoryFull = async (storyId: number): Promise<StoryFull> => {
     return await apiFetch<StoryFull>(
         `${API_URL}/api/stories/${storyId}`,
@@ -13,10 +22,13 @@ export const fetchStoryFull = async (storyId: number): Promise<StoryFull> => {
         });
 }
 
+/**
+ * Henter 'StoryActFull' (detaljert info om én akt, inkl. valg og statements)
+ */
 export const getStoryAct = async (
     storyId: number | string,
     storyActId: number | string
-): Promise<StoryActFull> => {
+): Promise<StoryActFull> => { // Bruker 'StoryActFull' fra build.ts
     
     const url = `${API_URL}/api/stories/${storyId}/story-acts/${storyActId}`;
     
@@ -26,6 +38,9 @@ export const getStoryAct = async (
     });
 }
 
+/**
+ * Legger til en ny, tom akt i en historie
+ */
 export const addNewStoryAct = async (storyId: number): Promise<StoryActMinimal> => {
     return await apiFetch<StoryActMinimal>(
         `${API_URL}/api/stories/${storyId}/story-acts`,
@@ -37,7 +52,10 @@ export const addNewStoryAct = async (storyId: number): Promise<StoryActMinimal> 
     );
 }
 
-export const updateStory = async (storyId: number, data: { title?: string; description?: string | null; }): Promise<void> => {
+/**
+ * Oppdaterer en histories tittel/beskrivelse
+ */
+export const updateStory = async (storyId: number, data: UpdateStoryDto): Promise<void> => {
     await apiFetch(`${API_URL}/api/stories/${storyId}`,
         {
             method: 'PATCH',
@@ -49,6 +67,9 @@ export const updateStory = async (storyId: number, data: { title?: string; descr
         });
 }
 
+/**
+ * Sletter en hel historie
+ */
 export const deleteStory = async (storyId: number): Promise<void> => {
     await apiFetch(`${API_URL}/api/stories/${storyId}`,
         {
@@ -57,6 +78,9 @@ export const deleteStory = async (storyId: number): Promise<void> => {
         });
 }
 
+/**
+ * Setter hvilken akt som er start-akten
+ */
 export const setRootStoryAct = async (storyId: number, storyActId: number): Promise<void> => {
     await apiFetch(`${API_URL}/api/stories/${storyId}/root-story-act`,
         {

@@ -1,42 +1,33 @@
-// --- STATEMENT TYPES ---
-// (Based on your Razor files)
-
+// Basert på dine C# DTO-er og Razor-filer
 export interface AssignVariableStatement {
-    id: number; // Added 'id' to each sub-type
+    id: number;
     type: 'AssignVariable';
     variableName: string;
     variableValue: 'true' | 'false';
 }
 
 export interface GotoStoryActStatement {
-    id: number; // Added 'id' to each sub-type
+    id: number;
     type: 'GotoStoryAct';
     targetStoryActId: number;
 }
 
 export interface IfElseStatement {
-    id: number; // Added 'id' to each sub-type
+    id: number;
     type: 'IfElse';
     conditionVariable: string;
-    ifBranch: Statement[]; // Recursive type
+    ifBranch: Statement[];
     elseBranch: Statement[];
 }
 
-/**
- * A 'Union Type' for all possible Statements.
- * This is a clean discriminated union.
- */
+// Union Type for alle Statements
 export type Statement = 
     | AssignVariableStatement
     | GotoStoryActStatement
     | IfElseStatement;
 
-
-// --- MAIN TYPES ---
-// (Based on your C# DTOs)
-
 /**
- * Corresponds to your C# 'ChoiceDto' (DTO/Response/ChoiceDto.cs)
+ * Tilsvarer C# 'ChoiceDto' (DTO/Response/ChoiceDto.cs)
  */
 export interface EditChoice {
     choiceId: number;
@@ -45,7 +36,7 @@ export interface EditChoice {
 }
 
 /**
- * Corresponds to your C# 'StoryActFullDto' (DTO/Response/StoryActFullDto.cs)
+ * Tilsvarer C# 'StoryActFullDto' (DTO/Response/StoryActFullDto.cs)
  */
 export interface StoryActFull {
     storyId: number;
@@ -54,4 +45,14 @@ export interface StoryActFull {
     description: string;
     imagePath: string | null;
     choices: EditChoice[];
+}
+
+// --- HER ER DEN MANGLENDE TYPEN ---
+/**
+ * Tilsvarer dataene som BuildService.updateStory forventer.
+ * Basert på C# UpdateStoryDto.cs
+ */
+export interface UpdateStoryDto {
+    title?: string;
+    description?: string | null;
 }
