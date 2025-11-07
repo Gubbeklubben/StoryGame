@@ -5,6 +5,7 @@ using api.Exceptions;
 using api.Models;
 using api.Services;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace api.Controllers;
@@ -14,29 +15,21 @@ namespace api.Controllers;
 public class GameController(
     IStoryRepository storyRepo,
     IGameStateRepository gameStateRepo,
+    UserManager<AuthUser> userManager,
     IGameEngine gameEngine,
     ILogger<GameController> logger) : ControllerBase
 {
-    private static GameStateDto CreateResponseDto(GameState gameState)
-    {
-        return new GameStateDto(
-            gameState.CurrentAct.Title,
-            gameState.CurrentAct.Description ?? "",
-            gameState.CurrentAct.ImagePath,
-            gameState.CurrentAct.Choices.Select(c => new ChoiceMinimalDto(c.Text))
-        );
-    }
-
     [Authorize]
     [HttpPost("start")]
     public async Task<IActionResult> StartGame([FromBody] int storyId)
     {
+        var user = await userManager.GetUserAsync(HttpContext.User);
+        if (user == null)
+            return Unauthorized();
+        
         var story = await storyRepo.FindStory(storyId);
         if (story == null)
-        {
-            logger.LogWarning("Story not found for storyId {storyId}", storyId);
-            return NotFound();
-        }
+            return StoryNotFound(storyId);
         
         if (story.RootStoryActId == null)
             throw new RootActNotSetException(storyId);
@@ -47,66 +40,104 @@ public class GameController(
         if (rootAct == null)
             throw new RootActNotFoundException(storyId);
         
-        var gameState = await gameStateRepo.GetGameState();
-        
-        if (gameState == null)
-        {
-            logger.LogInformation("No existing game state found for user, creating new game state");
-            gameState = new GameState(rootAct);
-            await gameStateRepo.AddGameState(gameState);
-        }
-        else
-        {
-            logger.LogInformation("Existing game state found for user, starting new game with rootActId {rootActId}", rootAct.StoryActId);
-            gameState.CurrentAct = rootAct;
-            gameState.Environment.Clear();
-            await gameStateRepo.UpdateGameState(gameState);
-        }
-        logger.LogInformation("Game started for storyId {storyId}", storyId);
-        return Created("game", CreateResponseDto(gameState));
+        var gameState = await gameStateRepo.FindByAuthUserId(user.Id);
+        return gameState != null
+            ? await ResetGameState(gameState, rootAct, user)
+            : await CreateGameState(rootAct, user);
     }
     
     [Authorize]
     [HttpPost("execute-choice")]
     public async Task<IActionResult> ExecuteChoice([FromBody] ExecuteChoiceDto dto)
     {
-        var gameState = await gameStateRepo.GetGameState(includeStoryAct: true);
-
+        var user = await userManager.GetUserAsync(HttpContext.User);
+        if (user == null)
+            return Unauthorized();
+        
+        var gameState = await gameStateRepo.FindByAuthUserId(user.Id, includeStoryAct: true);
         if (gameState == null)
-        {
-            logger.LogWarning("Choice '{text}' submitted, but no active game state found", dto.Text);
-            return BadRequest();
-        }
-
-        var storyActId = gameState.CurrentAct.StoryActId;
+            return HasNoGameState(user);
+        
         var choice = gameState.CurrentAct.Choices
             .FirstOrDefault(choice => choice.Text == dto.Text);
 
         if (choice == null)
-        {
-            logger.LogWarning("Invalid choice '{text}' submitted for storyActId {storyActId}", dto.Text, storyActId);
-            return BadRequest();
-        }
-        
+            return InvalidChoice(user, gameState.CurrentAct.StoryActId);
+                
         gameEngine.ExecuteChoice(choice, gameState);
         await gameStateRepo.UpdateGameState(gameState);
-
-        logger.LogInformation("Choice '{text}' executed for storyActId {storyActId}", dto.Text, storyActId);
+        
         return Ok(CreateResponseDto(gameState));
     }
 
     [Authorize]
     [HttpGet("game-state")]
-    public async Task<IActionResult> GetCurrentGameState()
+    public async Task<IActionResult> GetGameState()
     {
-        var gameState = await gameStateRepo.GetGameState(includeStoryAct: true);
+        var user = await userManager.GetUserAsync(HttpContext.User);
+        if (user == null)
+            return Unauthorized();
+        
+        var gameState = await gameStateRepo.FindByAuthUserId(user.Id, includeStoryAct: true);
+        if (gameState != null)
+            return Ok(CreateResponseDto(gameState));
+        
+        logger.LogWarning("Could not find game state for user {user}", user.UserName);
+        return NotFound();
+    }
 
-        if (gameState == null)
-        {
-            logger.LogWarning("Attempt to get game state, but no active game state found");
-            return NotFound();
-        }
-        logger.LogInformation("Current StoryActId {storyActId} retrieved for game", gameState.CurrentAct.StoryActId);
+    private async Task<OkObjectResult> CreateGameState(
+        StoryAct rootAct,
+        AuthUser user)
+    {
+        var gameState = new GameState(rootAct, user.Id);
+        await gameStateRepo.AddGameState(gameState);
+        logger.LogInformation("Created game state for user {user}", user.UserName);
         return Ok(CreateResponseDto(gameState));
+    }
+
+    private async Task<OkObjectResult> ResetGameState(
+        GameState gameState,
+        StoryAct rootAct,
+        AuthUser user)
+    {
+        gameState.CurrentAct = rootAct;
+        gameState.Environment.Clear();
+        await gameStateRepo.UpdateGameState(gameState);
+        logger.LogInformation("Reset game state for user {user}", user.UserName);
+        return Ok(CreateResponseDto(gameState));
+    }
+    
+    private static GameStateDto CreateResponseDto(GameState gameState)
+    {
+        return new GameStateDto(
+            gameState.CurrentAct.Title,
+            gameState.CurrentAct.Description ?? "",
+            gameState.CurrentAct.ImagePath,
+            gameState.CurrentAct.Choices.Select(c => new ChoiceMinimalDto(c.Text))
+        );
+    }
+
+    private NotFoundResult StoryNotFound(int storyId)
+    {
+        logger.LogWarning(
+            "Attempt to start game for non-existent story {storyId}", storyId);
+        return NotFound();
+    }
+
+    private BadRequestResult HasNoGameState(AuthUser user)
+    {
+        logger.LogWarning(
+            "Attempt to execute choice for {user} without existing game state",
+            user.UserName);
+        return BadRequest();
+    }
+
+    private BadRequestResult InvalidChoice(AuthUser user, int storyActId)
+    {
+        logger.LogWarning(
+            "Invalid choice submitted for user: {user}, storyAct: {storyActId}",
+            user.UserName, storyActId);
+        return BadRequest();
     }
 }

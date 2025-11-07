@@ -26,20 +26,7 @@ public class StoryDbContext(DbContextOptions<StoryDbContext> options) : DbContex
         ConfigureStory(modelBuilder);
         ConfigureStoryAct(modelBuilder);
         ConfigureChoice(modelBuilder);
-        
-        modelBuilder.Entity<GameState>()
-            .HasOne(gs => gs.CurrentAct)
-            .WithMany()
-            .HasForeignKey("CurrentActId");
-        
-        modelBuilder.Entity<GameState>()
-            .Property(gs => gs.Environment)
-            .HasColumnType("text")
-            .HasConversion(
-                v => JsonSerializer.Serialize(v, JsonOptions),
-                v => JsonSerializer.Deserialize<Dictionary<string, bool>>(v, JsonOptions)
-                     ?? new Dictionary<string, bool>()
-            );
+        ConfigureGameState(modelBuilder);
     }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
@@ -87,5 +74,26 @@ public class StoryDbContext(DbContextOptions<StoryDbContext> options) : DbContex
                 v => JsonSerializer.Serialize(v, JsonOptions),
                 v => JsonSerializer.Deserialize<IList<Statement>>(v, JsonOptions)
                      ?? Array.Empty<Statement>());
+    }
+
+    private static void ConfigureGameState(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<GameState>()
+            .HasOne(gs => gs.CurrentAct)
+            .WithMany()
+            .HasForeignKey("CurrentActId");
+        
+        modelBuilder.Entity<GameState>()
+            .HasIndex(gs => gs.AuthUserId);
+        
+        // TODO: There is a warning on startup relating to blw configuration
+        modelBuilder.Entity<GameState>()
+            .Property(gs => gs.Environment)
+            .HasColumnType("text")
+            .HasConversion(
+                v => JsonSerializer.Serialize(v, JsonOptions),
+                v => JsonSerializer.Deserialize<Dictionary<string, bool>>(v, JsonOptions)
+                     ?? new Dictionary<string, bool>()
+            );
     }
 }
