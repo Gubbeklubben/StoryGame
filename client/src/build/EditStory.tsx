@@ -47,9 +47,6 @@ const EditStory = () => {
         try {
             setSaving(true);
             await updateStory(storyId, { title, description });
-            // refetch minimal fields
-            const data = await fetchStoryFull(storyId);
-            setStory(data);
         } catch (e) {
             setError(e instanceof Error ? e.message : 'Failed to save story');
         } finally {
