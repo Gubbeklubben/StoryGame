@@ -5,7 +5,7 @@ import { addNewStoryAct, fetchStoryFull } from './BuildService';
 
 interface StoryDetailsListProps {
     storyId: number;
-    activeStoryActId?: number | null;
+    activeStoryActId?: number;
 }
 
 const StoryDetailsList = ({ storyId, activeStoryActId }: StoryDetailsListProps) => {
@@ -35,8 +35,8 @@ const StoryDetailsList = ({ storyId, activeStoryActId }: StoryDetailsListProps) 
     const handleAddStoryAct = async () => {
         try {
             const newAct = await addNewStoryAct(storyId);
-            // Refresh the list after adding
-            await fetchStoryActs();
+            // Add the new act to the end of the list
+            setStoryActs([...storyActs, newAct]);
             // Navigate to the newly created act
             navigate(`/build/stories/${storyId}/acts/${newAct.storyActId}`);
         } catch (err) {

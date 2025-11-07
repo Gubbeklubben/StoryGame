@@ -23,3 +23,32 @@ export const addNewStoryAct = async (storyId: number): Promise<StoryActMinimal> 
         }
     );
 }
+
+export const updateStory = async (storyId: number, data: { title?: string; description?: string | null; }): Promise<void> => {
+    await apiFetch(`${API_URL}/api/stories/${storyId}`,
+        {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+            body: JSON.stringify({
+                title: data.title ?? null,
+                description: data.description ?? null
+            })
+        });
+}
+
+export const deleteStory = async (storyId: number): Promise<void> => {
+    await apiFetch(`${API_URL}/api/stories/${storyId}`,
+        {
+            method: 'DELETE',
+            headers: getAuthHeaders()
+        });
+}
+
+export const setRootStoryAct = async (storyId: number, storyActId: number): Promise<void> => {
+    await apiFetch(`${API_URL}/api/stories/${storyId}/root-story-act`,
+        {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+            body: JSON.stringify(storyActId)
+        });
+}
