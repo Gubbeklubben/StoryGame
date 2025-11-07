@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Act, Choice } from '../types/act';
-import { getCurrentGameState, executeChoice } from './GameService.tsx';
-import CurrentActDisplay from './CurrentActDisplay.tsx';
+import { getCurrentGameState, executeChoice } from './GameService';
+import CurrentActDisplay from './CurrentActDisplay';
 
 /**
  * This is the "smart" container component for the game screen.

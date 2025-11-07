@@ -1,7 +1,7 @@
-import type { Story } from "../types/game";
-import type { Act, Choice } from "../types/act";
-import { getAuthHeaders } from "../utils/authHeaders";
-import apiFetch from "../utils/apiFetch";
+import type { Story } from '../types/game';
+import type { Act, Choice } from '../types/act';
+import { getAuthHeaders } from '../utils/authHeaders';
+import apiFetch from '../utils/apiFetch';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
 
