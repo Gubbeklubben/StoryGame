@@ -3,7 +3,6 @@ using System.Security.Claims;
 using System.Text;
 using api.DTO.Request;
 using api.Models;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
@@ -45,13 +44,6 @@ public class AuthController(
         }
         logger.LogWarning("Login not authorized for {username}", dto.Username);
         return Unauthorized("Invalid username or password specified.");
-    }
-
-    [Authorize]
-    [HttpPost("logout")]
-    public IActionResult Logout()
-    {
-        return Ok();
     }
 
     private async Task<string> GenerateJwtToken(AuthUser user)
