@@ -2,7 +2,9 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using api.DTO.Request;
+using api.DTO.Response;
 using api.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
@@ -24,7 +26,7 @@ public class AuthController(
 
         if (result.Succeeded)
             return Created();
-
+        
         return BadRequest(new
         {
             title = "Account creation failed.",
@@ -39,14 +41,31 @@ public class AuthController(
         // ReSharper disable once InvertIf
         if (user != null && await userManager.CheckPasswordAsync(user, dto.Password))
         {
-            var token = await GenerateJwtToken(user);
-            return Ok(new { Token = token });
+            var token = GenerateJwtToken(user);
+            return Ok(token);
         }
         logger.LogWarning("Login not authorized for {username}", dto.Username);
-        return Unauthorized("Invalid username or password specified.");
+        return Unauthorized();
     }
 
-    private async Task<string> GenerateJwtToken(AuthUser user)
+    [Authorize]
+    [HttpGet("userinfo")]
+    public async Task<IActionResult> UserInfo()
+    {
+        var user = await userManager.GetUserAsync(HttpContext.User);
+        if (user is null)
+            return Unauthorized();
+
+        var roles = await userManager.GetRolesAsync(user);
+
+        var userDto = new UserInfoDto(
+            user.UserName!,
+            roles);
+
+        return Ok(userDto);
+    }
+
+    private string GenerateJwtToken(AuthUser user)
     {
         var jwtKey = config["Jwt:Key"];
 
@@ -56,14 +75,11 @@ public class AuthController(
         var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
         var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
-        var roles = await userManager.GetRolesAsync(user);
-
         Claim[] claims = [
             new(JwtRegisteredClaimNames.Sub, user.Id),
             new(JwtRegisteredClaimNames.Email, user.Email!),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             new(JwtRegisteredClaimNames.Iat, DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString()),
-            .. roles.Select(r => new Claim("role", r))
         ];
 
         var token = new JwtSecurityToken(

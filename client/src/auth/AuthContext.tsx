@@ -6,12 +6,12 @@ import type { User } from '../types/user';
 import * as authService from './AuthService';
 
 interface AuthContextType {
-    user: User | null;
-    token: string | null;
     login: (credentials: LoginDto) => Promise<void>;
     logout: () => void;
     isLoading: boolean;
-    isAdmin: boolean;
+    isLoggedIn: boolean;
+    username: string | null;
+    roles: string[];
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -21,47 +21,58 @@ interface AuthProviderProps {
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
-    const [user, setUser] = useState<User | null>(null);
-    const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
     const [isLoading, setIsLoading] = useState(true);
+    const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [username, setUsername] = useState<string | null>(null);
+    const [roles, setRoles] = useState<string[]>([]);
 
     useEffect(() => {
-        const storedToken = localStorage.getItem('token');
-        if (storedToken) {
-            try {
-                const decodedUser = jwtDecode<User>(storedToken);
-                if (decodedUser.exp * 1000 > Date.now()) {
-                    setUser(decodedUser);
-                    setToken(storedToken);
-                } else {
+        async function load() {
+            const storedToken = localStorage.getItem('token');
+            if (storedToken) {
+                try {
+                    const decodedUser = jwtDecode<User>(storedToken);
+                    if (decodedUser.exp * 1000 > Date.now()) {
+                        await refreshUserInfo();
+                        setIsLoggedIn(true);
+                    } else {
+                        localStorage.removeItem('token');
+                    }
+                } catch (error) {
                     localStorage.removeItem('token');
                 }
-            } catch (error) {
-                localStorage.removeItem('token');
             }
+            setIsLoading(false);
         }
-        setIsLoading(false);
+
+        load();
     }, []);
 
     const login = async (credentials: LoginDto) => {
-        const response = await authService.login(credentials);
-        const { token: newToken } = response;
+        const newToken = await authService.login(credentials);
         localStorage.setItem('token', newToken);
         const decodedUser = jwtDecode<User>(newToken);
-        setUser(decodedUser);
-        setToken(newToken);
+        console.log(decodedUser);
+        await refreshUserInfo();
+        setIsLoggedIn(true);
     };
 
     const logout = () => {
         localStorage.removeItem('token');
-        setUser(null);
-        setToken(null);
+        setIsLoggedIn(false);
+        setUsername(null);
+        setRoles([]);
     };
 
-    const isAdmin = user?.role === 'Admin' || (Array.isArray(user?.role) && user.role.includes('Admin'));
+    const refreshUserInfo = async () => {
+        const userInfo = await authService.getUserInfo();
+        setUsername(userInfo.username);
+        setRoles(userInfo.roles);
+        console.log('UserInfo:', userInfo);
+    }
 
     return (
-        <AuthContext.Provider value={{ user, token, login, logout, isLoading, isAdmin }}>
+        <AuthContext.Provider value={{ login, logout, isLoading, isLoggedIn, username, roles }}>
             {!isLoading && children}
         </AuthContext.Provider>
     );
