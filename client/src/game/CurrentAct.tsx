@@ -18,8 +18,8 @@ const CurrentAct = () => {
                 const gameState = await getCurrentGameState();
                 setAct(gameState);
             } catch (err) {
-                setError('Failed to fetch current game state');
-                console.log(err);
+                console.error(err);
+                setError(`Failed to get current game state: ${err instanceof Error ? err.message : err}`);
             } finally {
                 setLoading(false);
             }
@@ -41,7 +41,7 @@ const CurrentAct = () => {
             setAct(nextAct);
         } catch (err) {
             console.error(err);
-            setError('Failed to make choice. Please reload and try again.');
+            setError(`Failed to execute choice: ${err instanceof Error ? err.message : err}`);
         } finally {
             setLoading(false);
         }

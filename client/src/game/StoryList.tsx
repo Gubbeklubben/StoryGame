@@ -17,8 +17,8 @@ const StoryList = () => {
                 setStories(data);
                 console.log('Fetched stories:', data);
             } catch (err) {
-                setError('Failed to fetch stories');
-                console.log(err);
+                console.error(err);
+                setError(`Failed to get stories: ${err instanceof Error ? err.message : err}`);
             } finally {
                 setLoading(false);
             }

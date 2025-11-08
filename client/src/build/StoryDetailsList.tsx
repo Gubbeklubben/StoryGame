@@ -21,8 +21,8 @@ const StoryDetailsList = ({ storyId, activeStoryActId }: StoryDetailsListProps) 
             const data = await fetchStoryFull(storyId);
             setStoryActs(data.storyActs);
         } catch (err) {
-            console.error('Failed to fetch story acts:', err);
-            setError(err instanceof Error ? err.message : 'Failed to load story acts');
+            console.error('Failed to get story acts:', err);
+            setError(`Failed to get story acts: ${err instanceof Error ? err.message : err}`);
         } finally {
             setLoading(false);
         }
@@ -41,7 +41,7 @@ const StoryDetailsList = ({ storyId, activeStoryActId }: StoryDetailsListProps) 
             navigate(`/build/stories/${storyId}/acts/${newAct.storyActId}`);
         } catch (err) {
             console.error('Failed to create story act:', err);
-            setError(err instanceof Error ? err.message : 'Failed to create story act');
+            setError(`Failed to create story act: ${err instanceof Error ? err.message : err}`);
         }
     };
 

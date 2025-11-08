@@ -21,7 +21,8 @@ export default function RegisterPage() {
             await authService.register({ username, email, password });
             navigate('/login', { state: { message: 'Registered successfully! Please log in.' } });
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Registration failed');
+            console.error(err);
+            setError(`Registration failed: ${err instanceof Error ? err.message : err}`);
         } finally {
             setLoading(false);
         }
@@ -33,7 +34,7 @@ export default function RegisterPage() {
                 <h1 className="text-center text-outline mb-4">Register</h1>
 
                 {error && (
-                    <div className="alert alert-danger text-center" role="alert">
+                    <div className="alert alert-danger text-center" role="alert" style={{ whiteSpace: 'pre-line' }}>
                         {error}
                     </div>
                 )}

@@ -26,8 +26,9 @@ const EditStory = () => {
                 setTitle(data.title);
                 setDescription(data.description);
                 setRootStoryActId(data.rootStoryActId ?? null);
-            } catch (e) {
-                setError(e instanceof Error ? e.message : 'Failed to load story');
+            } catch (err) {
+                console.error(err);
+                setError(`Failed to get story: ${err instanceof Error ? err.message : err}`);
             } finally {
                 setLoading(false);
             }
@@ -41,8 +42,9 @@ const EditStory = () => {
         try {
             setSaving(true);
             await updateStory(storyId, { title, description });
-        } catch (e) {
-            setError(e instanceof Error ? e.message : 'Failed to save story');
+        } catch (err) {
+            console.error(err);
+            setError(`Failed to save story: ${err instanceof Error ? err.message : err}`);
         } finally {
             setSaving(false);
         }
@@ -53,8 +55,9 @@ const EditStory = () => {
         try {
             await deleteStory(storyId);
             navigate('/build');
-        } catch (e) {
-            setError(e instanceof Error ? e.message : 'Failed to delete story');
+        } catch (err) {
+            console.error(err);
+            setError(`Failed to delete story: ${err instanceof Error ? err.message : err}`);
         }
     };
 
@@ -63,8 +66,9 @@ const EditStory = () => {
         try {
             await setRootStoryAct(storyId, newRootId);
             setRootStoryActId(newRootId);
-        } catch (e) {
-            setError(e instanceof Error ? e.message : 'Failed to set root act');
+        } catch (err) {
+            console.error(err);
+            setError(`Failed to set root act: ${err instanceof Error ? err.message : err}`);
         }
     };
 
