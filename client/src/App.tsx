@@ -7,6 +7,7 @@ import Build from './build/Build.tsx';
 import ChooserLayout from './layouts/ChooserLayout';
 import LoginPage from './auth/LoginPage.tsx';
 import RegisterPage from './auth/RegisterPage.tsx';
+import Logout from './auth/Logout';
 import ProtectedRoute from './auth/ProtectedRoute.tsx';
 
 const AppLayout = () => {
@@ -32,6 +33,7 @@ const App = () => {
                 {/* Auth Routes */}
                 <Route path="login" element={<LoginPage />} />
                 <Route path="register" element={<RegisterPage />} />
+                <Route path="logout" element={<Logout />} />
 
                 {/* Protected Build Route */}
                 <Route element={<ProtectedRoute role="Admin" />}>

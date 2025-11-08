@@ -2,7 +2,7 @@ import { NavLink } from "react-router-dom"
 import { useAuth } from "../auth/AuthContext"
 
 const Navbar = () => {
-    const { user, logout } = useAuth();
+    const { user } = useAuth();
 
     return (
         <header className="sticky-top">
@@ -60,14 +60,13 @@ const Navbar = () => {
                                         </span>
                                     </li>
                                     <li className="nav-item">
-                                        <button
-                                            onClick={logout}
-                                            className="nav-link btn btn-link"
-                                            style={{ border: 'none', background: 'none' }}
+                                        <NavLink
+                                            to="/logout"
+                                            className="nav-link"
                                         >
                                             <i className="bi bi-box-arrow-right me-1" aria-hidden="true"></i>
                                             Log Out
-                                        </button>
+                                        </NavLink>
                                     </li>
                                 </>
                             ) : (
