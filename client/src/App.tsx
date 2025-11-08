@@ -1,14 +1,14 @@
 import { Routes, Route, Outlet } from 'react-router-dom';
 
-import Navbar from './shared/Navbar.tsx';
-import Home from './home/Home.tsx';
-import Game from './game/Game.tsx';
-import Build from './build/Build.tsx';
+import Navbar from './shared/Navbar';
+import Home from './home/Home';
+import Game from './game/Game';
+import Build from './build/Build';
 import ChooserLayout from './layouts/ChooserLayout';
-import LoginPage from './auth/LoginPage.tsx';
-import RegisterPage from './auth/RegisterPage.tsx';
+import LoginPage from './auth/LoginPage';
+import RegisterPage from './auth/RegisterPage';
 import Logout from './auth/Logout';
-import ProtectedRoute from './auth/ProtectedRoute.tsx';
+import ProtectedRoute from './auth/ProtectedRoute';
 
 const AppLayout = () => {
     return (
@@ -34,7 +34,7 @@ const App = () => {
                 <Route path="login" element={<LoginPage />} />
                 <Route path="register" element={<RegisterPage />} />
                 <Route path="logout" element={<Logout />} />
-
+                
                 {/* Protected Build Route */}
                 <Route element={<ProtectedRoute role="Admin" />}>
                     <Route path="build/*" element={<Build />} />

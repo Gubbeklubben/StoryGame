@@ -1,6 +1,6 @@
-import type { StoryActMinimal, StoryFull } from "../types";
-import apiFetch from "../utils/apiFetch";
-import { getAuthHeaders } from "../utils/authHeaders";
+import type { StoryActMinimal, StoryFull } from '../types';
+import apiFetch from '../utils/apiFetch';
+import { getAuthHeaders } from '../utils/authHeaders';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
 

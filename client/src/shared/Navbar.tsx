@@ -1,5 +1,5 @@
-import { NavLink } from "react-router-dom"
-import { useAuth } from "../auth/AuthContext"
+import { NavLink } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext';
 
 const Navbar = () => {
     const { user } = useAuth();

@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
-import type { Story } from "../types/game";
-import * as GameService from "./GameService.tsx";
-import StoryCard from "../shared/StoryCard.tsx";
+import { useEffect, useState } from 'react';
+import type { Story } from '../types/game';
+import * as GameService from './GameService';
+import StoryCard from '../shared/StoryCard';
 
 const StoryList = () => {
     const [stories, setStories] = useState<Story[]>([]);
