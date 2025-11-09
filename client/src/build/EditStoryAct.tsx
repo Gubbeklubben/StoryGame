@@ -1,10 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { getStoryAct } from './BuildService.ts';
+import { getStoryAct } from './BuildService';
 import type { StoryActFull } from '../types';
-import Loader from '../shared/Loader.tsx';
-import StoryActEditorDisplay from './StoryActEditorDisplay.tsx';
-
+import StoryActEditorDisplay from './StoryActEditorDisplay';
 
 /**
  * "Container"-component for EditStoryAct page.
@@ -19,35 +17,30 @@ const EditStoryAct = () => {
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
-        if (storyId && storyActId) {
+    const fetchStoryAct = async () => {
+        try {
             setLoading(true);
-            getStoryAct(storyId, storyActId)
-                .then(data => {
-                    setAct(data);
-                    setError(null);
-                })
-                .catch(err => {
-                    console.error(err);
-                    setError('Failed to load story act.');
-                })
-                .finally(() => {
-                    setLoading(false);
-                });
+            const data = await getStoryAct(storyId, storyActId);
+            setAct(data);
+        } catch (err: any) {
+            setError(`Failed to fetch story act: ${err instanceof Error ? err.message : err}`);
+        } finally {
+            setLoading(false);
         }
-    }, [storyId, storyActId]); 
+    };
 
-    if (loading) {
-        return <Loader />;
-    }
+    useEffect(() => {
+        fetchStoryAct();
+    }, [storyId, storyActId]);
 
-    if (error) {
+    if (loading)
+        return;
+
+    if (error)
         return <div className="alert alert-danger">{error}</div>;
-    }
 
-    if (!act) {
+    if (!act)
         return <div>Story Act not found.</div>;
-    }
 
     return (
         <StoryActEditorDisplay act={act} />

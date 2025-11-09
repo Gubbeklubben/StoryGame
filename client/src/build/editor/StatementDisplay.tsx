@@ -1,72 +1,70 @@
 import React from 'react';
-import type { Statement, AssignVariableStatement, GotoStoryActStatement, IfElseStatement } from '../../types/build';
-import { StatementListDisplay } from './StatementListDisplay.tsx'; 
+import type { Statement } from '../../types/build';
+import AssignVariable from './statements/AssignVariable';
+import GotoStoryAct from './statements/GotoStoryAct';
+import IfElse from './statements/IfElse';
+
+const statementTypes = [
+    { label: "", value: "" },
+    { label: "Assign Variable", value: "assign_variable" },
+    { label: "Go to Story Act", value: "goto_story_act" },
+    { label: "Check Variable", value: "if_else" },
+];
 
 interface StatementProps {
     statement: Statement;
 }
 
-
-const AssignVariable: React.FC<{ s: AssignVariableStatement }> = ({ s }) => (
-    <span>
-        SET <strong>{s.variableName}</strong> = <strong>{s.variableValue}</strong>
-    </span>
-);
-
-const GotoStoryAct: React.FC<{ s: GotoStoryActStatement }> = ({ s }) => (
-    <span>
-        GOTO Act (ID: <strong>{s.targetStoryActId}</strong>)
-    </span>
-);
-
-const IfElse: React.FC<{ s: IfElseStatement }> = ({ s }) => (
-    <div className="w-100 d-grid gap-2">
-        <div>
-            IF ( <strong>{s.conditionVariable}</strong> )
-        </div>
-        <div className="ps-2">
-            <div className="text-muted small">THEN:</div>
-            <StatementListDisplay statements={s.ifBranch} />
-        </div>
-        <div className="ps-2">
-            <div className="text-muted small">ELSE:</div>
-            <StatementListDisplay statements={s.elseBranch} />
-        </div>
-    </div>
-);
-
 /**
- * Corresponds to StatementViewModel.cshtml (read-only).
  * Uses a 'switch' to decide which partial to render.
  */
 export const StatementDisplay: React.FC<StatementProps> = ({ statement }) => {
-    
+
+    const type = statement.stmt_type;
+
     const renderStatement = () => {
         if (!statement) {
             return <span className="text-danger">Invalid Statement data</span>;
         }
 
-        switch (statement.type) {
-            case 'AssignVariable':
-                return <AssignVariable s={statement as AssignVariableStatement} />;
-            case 'GotoStoryAct':
-                return <GotoStoryAct s={statement as GotoStoryActStatement} />;
-            case 'IfElse':
-                return <IfElse s={statement as IfElseStatement} />;
-            
+        console.log(statement);
+
+        switch (type) {
+            case 'assign_variable':
+                return <AssignVariable statement={statement} />;
+            case 'goto_story_act':
+                return <GotoStoryAct statement={statement} />;
+            case 'if_else':
+                return <IfElse statement={statement} />;
+
             default:
                 return <span className="text-danger">Unknown statement type</span>;
         }
     };
 
-    return (
-        <div className="row g-2 statement alert alert-light p-2">
+    return <>
+        {/* Use Bootstrap rows and columns to fit multiple form components on the same row.
+        By default, they fill the entire viewport width, but col-auto tells them to use only the space they need. */}
+        <div className="row g-2">
             <div className="col-auto">
-                <span className="badge bg-primary me-2">{statement ? statement.type : '...'}</span>
+                <div className="d-flex gap-2">
+                    <button type="button" className="btn btn-danger btn-sm" title="Delete Statement">
+                        <i className="bi bi-trash"></i>
+                    </button>
+                    <select
+                        className="form-select form-select-sm w-auto"
+                        value={type}
+                    >
+                        {statementTypes.map((st) => (
+                            <option key={st.value} value={st.value}>
+                                {st.label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
             </div>
-            <div className="col-auto">
-                {renderStatement()}
-            </div>
+            {/* Most Statement components simply continue the current row, but some (currently IfElse) explicitly start a new row. */}
+            {renderStatement()}
         </div>
-    );
+    </>;
 };

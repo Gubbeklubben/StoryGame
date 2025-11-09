@@ -13,16 +13,11 @@ export const fetchStoryFull = async (storyId: number): Promise<StoryFull> => {
         });
 }
 
-export const getStoryAct = async (
-    storyId: number | string,
-    storyActId: number | string
-): Promise<StoryActFull> => {
-    
+export const getStoryAct = async (storyId: number, storyActId: number): Promise<StoryActFull> => {
     const url = `${API_URL}/api/stories/${storyId}/story-acts/${storyActId}`;
-    
-    return await apiFetch<StoryActFull>(url, {
+    return apiFetch<StoryActFull>(url, {
         method: 'GET',
-        headers: getAuthHeaders()
+        headers: getAuthHeaders(),
     });
 }
 
@@ -37,7 +32,7 @@ export const addNewStoryAct = async (storyId: number): Promise<StoryActMinimal> 
     );
 }
 
-export const updateStory = async (storyId: number, data: { title?: string; description?: string | null; }): Promise<void> => {
+export const updateStory = async (storyId: number, data: UpdateStoryDto): Promise<void> => {
     await apiFetch(`${API_URL}/api/stories/${storyId}`,
         {
             method: 'PATCH',

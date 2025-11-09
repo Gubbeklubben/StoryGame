@@ -1,34 +1,31 @@
 import React from 'react';
 import type { EditChoice } from '../../types/build';
-import { StatementListDisplay } from './StatementListDisplay.tsx';
+import { StatementListDisplay } from './StatementListDisplay';
 
 interface ChoiceProps {
     choice: EditChoice;
+    index: number;
 }
 
-/**
- * Corresponds to ChoiceViewModel.cshtml (read-only)
- */
-export const ChoiceDisplay: React.FC<ChoiceProps> = ({ choice }) => {
+export const ChoiceDisplay: React.FC<ChoiceProps> = ({ choice, index }) => {
     return (
-        <div className="choice border p-3 rounded d-flex flex-column gap-2 mb-3">
-            <div className="d-flex justify-content-between align-items-center">
-                <label className="fw-bold">Choice Text:</label>
-                {/* Delete button is disabled for "read-only" */}
-                <button type="button" className="btn btn-danger btn-sm" disabled>Delete Choice</button>
+        <div className="choice border p-3 rounded d-flex flex-column gap-2">
+            <div className="d-grid gap-1">
+                <div className="d-flex justify-content-between align-items-center">
+                    <label>Choice {index + 1}</label>
+                    <button type="button" className="btn btn-danger btn-sm">Delete Choice</button>
+                </div>
+                <input
+                    value={choice.text}
+                    className="form-control"
+                />
             </div>
 
-            {/* Display the text in a read-only box, instead of <input> */}
-            <p className="form-control bg-light">{choice.text}</p>
-
-            {/* Corresponds to @Html.EditorFor(m => m.Statements, ...) */}
-            <div className="row ms-1 gx-2">
-                <div className="col-12 d-flex align-items-end mb-1">
-                    <strong>Effects:</strong>
+            <div className="row ms-5 gx-2">
+                <div className="col-auto d-flex align-items-end">
+                    Effects:
                 </div>
-                <div className="col-12">
-                    <StatementListDisplay statements={choice.statements} />
-                </div>
+                <StatementListDisplay statements={choice.statements} />
             </div>
         </div>
     );
