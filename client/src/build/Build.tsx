@@ -33,10 +33,7 @@ const Build = () => {
             <Route element={<BuildLayout />}>
                 {/* Edit story settings */}
                 <Route path="stories/:storyId" element={<EditStory />} />
-                <Route 
-                    path="stories/:storyId/acts/:storyActId" 
-                    element={<EditStoryAct />}
-                />
+                <Route path="stories/:storyId/acts/:storyActId" element={<EditStoryAct />} />
                 {/* Index route - test EditStory with story ID 1 */}
                 <Route index element={
                     <div className="container">
