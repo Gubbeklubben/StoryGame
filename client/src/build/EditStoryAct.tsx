@@ -11,8 +11,10 @@ import StoryActEditorDisplay from './StoryActEditorDisplay.tsx';
  * Fetches data and passes into <Outlet /> in BuildLayout.
  */
 const EditStoryAct = () => {
-    const { storyId, storyActId } = useParams<{ storyId: string, storyActId: string }>();
-    
+    const params = useParams();
+    const storyId = Number(params.storyId);
+    const storyActId = Number(params.storyActId);
+
     const [act, setAct] = useState<StoryActFull | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);

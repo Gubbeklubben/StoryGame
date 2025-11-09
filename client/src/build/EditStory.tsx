@@ -4,8 +4,7 @@ import { fetchStoryFull, updateStory, deleteStory, setRootStoryAct } from './Bui
 import type { StoryActMinimal, StoryFull } from '../types';
 
 const EditStory = () => {
-    const { storyId: storyIdParam } = useParams();
-    const storyId = Number(storyIdParam);
+    const storyId = Number(useParams().storyId);
     const navigate = useNavigate();
 
     const [story, setStory] = useState<StoryFull | null>(null);
