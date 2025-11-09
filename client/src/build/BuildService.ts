@@ -1,4 +1,4 @@
-import type { StoryActMinimal, StoryFull } from '../types';
+import type { StoryActMinimal, StoryFull, StoryActFull, UpdateStoryDto } from '../types';
 import apiFetch from '../utils/apiFetch';
 import { getAuthHeaders } from '../utils/authHeaders';
 
@@ -13,6 +13,14 @@ export const fetchStoryFull = async (storyId: number): Promise<StoryFull> => {
         });
 }
 
+export const getStoryAct = async (storyId: number, storyActId: number): Promise<StoryActFull> => {
+    const url = `${API_URL}/api/stories/${storyId}/story-acts/${storyActId}`;
+    return apiFetch<StoryActFull>(url, {
+        method: 'GET',
+        headers: getAuthHeaders(),
+    });
+}
+
 export const addNewStoryAct = async (storyId: number): Promise<StoryActMinimal> => {
     return await apiFetch<StoryActMinimal>(
         `${API_URL}/api/stories/${storyId}/story-acts`,
@@ -24,7 +32,7 @@ export const addNewStoryAct = async (storyId: number): Promise<StoryActMinimal> 
     );
 }
 
-export const updateStory = async (storyId: number, data: { title?: string; description?: string | null; }): Promise<void> => {
+export const updateStory = async (storyId: number, data: UpdateStoryDto): Promise<void> => {
     await apiFetch(`${API_URL}/api/stories/${storyId}`,
         {
             method: 'PATCH',

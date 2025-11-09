@@ -1,5 +1,6 @@
 import { Routes, Route, Outlet, useParams, Link } from 'react-router-dom';
 import EditStory from './EditStory';
+import EditStoryAct from './EditStoryAct';
 import StoryDetailsList from './StoryDetailsList';
 
 // Layout for build section with sidebar. Shows StoryDetailsList when a storyId is present.
@@ -32,8 +33,7 @@ const Build = () => {
             <Route element={<BuildLayout />}>
                 {/* Edit story settings */}
                 <Route path="stories/:storyId" element={<EditStory />} />
-                {/* Placeholder route for future EditStoryAct component */}
-                <Route path="stories/:storyId/acts/:storyActId" element={<div>Select and edit act (WIP)</div>} />
+                <Route path="stories/:storyId/acts/:storyActId" element={<EditStoryAct />} />
                 {/* Index route - test EditStory with story ID 1 */}
                 <Route index element={
                     <div className="container">
