@@ -93,11 +93,16 @@ if (app.Environment.IsDevelopment())
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
-{
-    app.UseExceptionHandler("/Error");
+{ 
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
+/* The middleware is required for invoking the global IExceptionHandler.
+ * We do not want the middleware to do anything other than delegate, but
+ * UseExceptionHandler requires an argument.
+ * https://stackoverflow.com/questions/38630076/asp-net-core-web-api-exception-handling
+ */
+app.UseExceptionHandler(_ => {});
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
