@@ -1,15 +1,11 @@
 import React from 'react';
-// Importerer de eksisterende typene fra build.ts
 import type { Statement, AssignVariableStatement, GotoStoryActStatement, IfElseStatement } from '../../types/build';
-// Importerer StatementListDisplay (som vi lager i neste fil) for rekursjon
 import { StatementListDisplay } from './StatementListDisplay.tsx'; 
 
 interface StatementProps {
     statement: Statement;
 }
 
-// --- Interne komponenter for hver statement-type ---
-// (Disse er uendret)
 
 const AssignVariable: React.FC<{ s: AssignVariableStatement }> = ({ s }) => (
     <span>
@@ -66,7 +62,6 @@ export const StatementDisplay: React.FC<StatementProps> = ({ statement }) => {
     return (
         <div className="row g-2 statement alert alert-light p-2">
             <div className="col-auto">
-                {/* Denne linjen er OK, fordi 'statement' her er fortsatt den fulle 'Statement'-unionen */}
                 <span className="badge bg-primary me-2">{statement ? statement.type : '...'}</span>
             </div>
             <div className="col-auto">

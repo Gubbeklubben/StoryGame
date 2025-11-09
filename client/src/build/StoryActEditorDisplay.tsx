@@ -9,8 +9,8 @@ interface DisplayProps {
 }
 
 /**
- * Tilsvarer EditStoryAct.cshtml (read-only).
- * Viser all story act-dataen.
+ * Corresponds to EditStoryAct.cshtml (read-only).
+ * Shows all story act data.
  */
 const StoryActEditorDisplay: React.FC<DisplayProps> = ({ act }) => {
     return (

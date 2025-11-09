@@ -1,6 +1,6 @@
 import React from 'react';
 import type { EditChoice } from '../../types/build';
-import { StatementListDisplay } from './StatementListDisplay.tsx'; // Import the list from Step 3b
+import { StatementListDisplay } from './StatementListDisplay.tsx';
 
 interface ChoiceProps {
     choice: EditChoice;
@@ -11,7 +11,6 @@ interface ChoiceProps {
  */
 export const ChoiceDisplay: React.FC<ChoiceProps> = ({ choice }) => {
     return (
-        // Corresponds to 'div.choice'
         <div className="choice border p-3 rounded d-flex flex-column gap-2 mb-3">
             <div className="d-flex justify-content-between align-items-center">
                 <label className="fw-bold">Choice Text:</label>
