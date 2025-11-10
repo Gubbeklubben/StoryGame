@@ -2,16 +2,12 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from './AuthContext';
-import PasswordHelp from './PasswordHelp';
-import { validateUserLogin } from './userValidator';
 
 export default function LoginPage() {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [fieldErrors, setFieldErrors] = useState<{ username?: string; password?: string }>({});
-    const [showPwdHelp, setShowPwdHelp] = useState(false);
 
     const { login } = useAuth();
     const navigate = useNavigate();
@@ -24,16 +20,6 @@ export default function LoginPage() {
         event.preventDefault();
         setLoading(true);
         setError(null);
-        setFieldErrors({});
-
-        const errors = validateUserLogin({ username, password });
-        if (errors.password) setShowPwdHelp(true);
-
-        if (Object.keys(errors).length > 0) {
-            setFieldErrors(errors);
-            setLoading(false);
-            return;
-        }
 
         try {
             await login({ username, password });
@@ -77,25 +63,11 @@ export default function LoginPage() {
                             required
                             disabled={loading}
                         />
-                        {fieldErrors.username && (
-                            <div className="invalid-feedback d-block">{fieldErrors.username}</div>
-                        )}
                     </div>
 
                     <div className="mb-4">
                         <label htmlFor="password" className="form-label">
                             Password
-                            <button
-                                type="button"
-                                className="btn btn-link btn-sm p-0 ms-2 password-info-btn"
-                                aria-controls="passwordHelp"
-                                aria-expanded={showPwdHelp}
-                                onClick={() => setShowPwdHelp(s => !s)}
-                                title="Show password requirements"
-                            >
-                                <i className="bi bi-info-circle" aria-hidden="true" />
-                                <span className="visually-hidden">Show password requirements</span>
-                            </button>
                         </label>
                         <input
                             type="password"
@@ -103,14 +75,9 @@ export default function LoginPage() {
                             id="password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            aria-describedby={showPwdHelp || !!fieldErrors.password ? 'passwordHelp' : undefined}
                             required
                             disabled={loading}
                         />
-                        {fieldErrors.password && (
-                            <div className="invalid-feedback d-block">{fieldErrors.password}</div>
-                        )}
-                        <PasswordHelp id="passwordHelp" visible={showPwdHelp || !!fieldErrors.password} />
                     </div>
 
                     <div className="d-grid gap-2">
