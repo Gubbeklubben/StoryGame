@@ -4,13 +4,14 @@
  * - Hides the loader on completion or error.
  * - Returns parsed JSON when content-type is JSON, otherwise text.
  */
-export type ApiFetchOptions = RequestInit & {
+export type ApiFetchOptions = {
     showLoader?: boolean; // default: true
     loaderDelay?: number; // ms to wait before showing loader, default 150
 };
 
-export async function apiFetch<T = any>(input: RequestInfo, init?: RequestInit, opts?: { showLoader?: boolean; loaderDelay?: number }): Promise<T> {
-    const finalOpts: Required<Pick<ApiFetchOptions, 'showLoader' | 'loaderDelay'>> = {
+export async function apiFetch<T = any>(input: RequestInfo, init?: RequestInit, opts?: ApiFetchOptions): Promise<T> {
+    // Clone argument object and set defaults if not specified
+    opts = {
         showLoader: opts?.showLoader ?? true,
         loaderDelay: opts?.loaderDelay ?? 150,
     };
@@ -19,48 +20,47 @@ export async function apiFetch<T = any>(input: RequestInfo, init?: RequestInit, 
     const winShow = w?.showLoader ?? (() => { });
     const winHide = w?.hideLoader ?? (() => { });
 
-    let timer: number | undefined;
-    if (finalOpts.showLoader) {
-        timer = window.setTimeout(() => {
-            try {
-                winShow();
-            } catch (e) {
-                // swallow
-            }
-        }, finalOpts.loaderDelay);
-    }
-
+    let timer, res;
     try {
-        const res = await fetch(input, init);
-        if (timer !== undefined) {
-            clearTimeout(timer);
-            timer = undefined;
-        }
-        if (finalOpts.showLoader) {
-            try { winHide(); } catch (e) { }
+        if (opts.showLoader) {
+            timer = window.setTimeout(() => {
+                try { winShow(); } catch (e) { }
+            }, opts.loaderDelay);
         }
 
-        if (!res.ok) {
-            const body = await res.text().catch(() => '');
-            throw new Error(`Request failed ${res.status} ${res.statusText} ${body}`.trim());
-        }
-
-        const contentType = res.headers.get('content-type') || '';
-        if (contentType.includes('application/json')) {
-            return res.json();
-        }
-
-        return (await res.text()) as unknown as T;
-    } catch (err) {
-        if (timer !== undefined) {
-            clearTimeout(timer);
-            timer = undefined;
-        }
-        if (finalOpts.showLoader) {
-            try { winHide(); } catch (e) { }
-        }
-        throw err;
+        res = await fetch(input, init);
     }
+    finally {
+        if (opts.showLoader) {
+            clearTimeout(timer);
+            try { winHide(); } catch (e) { }
+        }
+    }
+
+    // Check if Content-Type contains application/json, application/problem+json or other json types
+    const contentType = res.headers.get('Content-Type');
+    const isJson = contentType && /application\/([a-z0-9.+-]+\+)?json/i.test(contentType);
+    const body = isJson ?
+        await res.json() :
+        await res.text();
+
+    if (!res.ok) {
+        console.error('Fetch failed:');
+        console.error('init:', init);
+        console.error('response body:', body);
+        if (isJson) {
+            let message = body.title;
+            if (body.detail)
+                message += '\n' + body.detail;
+            if (body.errors)
+                message += '\n' + body.errors.join('\n');
+            throw new Error(message)
+        } else {
+            throw new Error(body);
+        }
+    }
+
+    return body;
 }
 
 export default apiFetch;

@@ -25,8 +25,12 @@ public class AuthController(
 
         if (result.Succeeded)
             return Created();
-        
-        return BadRequest(result.Errors);
+
+        return BadRequest(new
+        {
+            title = "Account creation failed.",
+            errors = result.Errors.Select(e => e.Description).ToArray(),
+        });
     }
 
     [HttpPost("login")]
@@ -37,10 +41,10 @@ public class AuthController(
         if (user != null && await userManager.CheckPasswordAsync(user, dto.Password))
         {
             var token = await GenerateJwtToken(user);
-            return Ok(new {Token = token});
+            return Ok(new { Token = token });
         }
         logger.LogWarning("Login not authorized for {username}", dto.Username);
-        return Unauthorized();
+        return Unauthorized("Invalid username or password specified.");
     }
 
     [Authorize]
@@ -53,10 +57,10 @@ public class AuthController(
     private async Task<string> GenerateJwtToken(AuthUser user)
     {
         var jwtKey = config["Jwt:Key"];
-        
+
         if (string.IsNullOrEmpty(jwtKey))
             throw new InvalidOperationException("JWT key is missing from configuration.");
-        
+
         var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
         var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 

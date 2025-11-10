@@ -24,7 +24,7 @@ export default function LoginPage() {
             navigate('/');
         } catch (err) {
             console.error(err);
-            setError(err instanceof Error ? err.message : 'Login failed');
+            setError(`Login failed: ${err instanceof Error ? err.message : err}`);
         } finally {
             setLoading(false);
         }
