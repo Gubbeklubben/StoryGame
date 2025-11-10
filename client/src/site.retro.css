@@ -45,6 +45,7 @@ body.theme-retro {
 .theme-retro .story-card,
 .theme-retro .chooser-card,
 .theme-retro .home-container,
+.theme-retro .story-list .card,
 .theme-retro .story-list-card .card {
     border: var(--retro-border-width) var(--retro-border-style) var(--retro-border-color);
     box-shadow: var(--retro-glow-large), var(--retro-shadow);
