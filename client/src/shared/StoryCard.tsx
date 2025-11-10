@@ -17,6 +17,13 @@ const StoryCard: React.FC<Props> = ({ story }) => {
             navigate('/game/current-act');
         } catch (error) {
             console.error(error);
+            // If user not authenticated, redirect to login page
+            const e: any = error;
+            if (e && e.status === 401) {
+                navigate('/login', { state: { error: 'You must log in to play.' } });
+                return;
+            }
+
             alert('Unable to start game. Please try again.');
         }
     };

@@ -54,9 +54,15 @@ export async function apiFetch<T = any>(input: RequestInfo, init?: RequestInit, 
                 message += '\n' + body.detail;
             if (body.errors)
                 message += '\n' + body.errors.join('\n');
-            throw new Error(message)
+            const err: any = new Error(message);
+            err.status = res.status;
+            err.body = body;
+            throw err;
         } else {
-            throw new Error(body);
+            const err: any = new Error(body);
+            err.status = res.status;
+            err.body = body;
+            throw err;
         }
     }
 
