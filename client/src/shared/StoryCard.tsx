@@ -1,13 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { Story } from '../types';
 import { useNavigate } from 'react-router-dom';
 import { startGame } from '../game/GameService';
+import { ApiError } from '../utils/apiFetch';
 
 type Props = {
     story: Story;
 };
 
 const StoryCard: React.FC<Props> = ({ story }) => {
+    const [error, setError] = useState<string | null>(null);
     const { storyId, title, description } = story;
     const navigate = useNavigate();
 
@@ -15,16 +17,14 @@ const StoryCard: React.FC<Props> = ({ story }) => {
         try {
             await startGame(storyId);
             navigate('/game/current-act');
-        } catch (error) {
-            console.error(error);
-            // If user not authenticated, redirect to login page
-            const e: any = error;
-            if (e && e.status === 401) {
-                navigate('/login', { state: { error: 'You must log in to play.' } });
-                return;
-            }
+        } catch (err) {
+            console.error(err);
+            setError(`Failed to start game: ${err instanceof Error ? err.message : err}`);
 
-            alert('Unable to start game. Please try again.');
+            // If user not authenticated, redirect to login page            
+            if (err instanceof ApiError && err.status === 401) {
+                navigate('/login', { state: { error: 'You must log in to play.' } });
+            }
         }
     };
 
@@ -36,6 +36,7 @@ const StoryCard: React.FC<Props> = ({ story }) => {
             data-story-id={storyId}
         >
             <div className="card-body d-flex flex-column text-center">
+                {error && <div className="alert alert-danger text-center" role="alert">{error}</div>}
                 <h5 id={`story-${storyId}-title`}>{title}</h5>
                 <p id={`story-${storyId}-desc`} className="small">{description}</p>
                 <div className="mt-auto text-center">

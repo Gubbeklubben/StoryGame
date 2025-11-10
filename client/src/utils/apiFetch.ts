@@ -9,6 +9,17 @@ export type ApiFetchOptions = {
     loaderDelay?: number; // ms to wait before showing loader, default 150
 };
 
+export class ApiError extends Error {
+    public status: number;
+
+    constructor(message: string, status: number) {
+        super(message || `HTTP status ${status}`);
+        this.status = status;
+        this.name = 'ApiError';
+    }
+}
+
+
 export async function apiFetch<T = any>(input: RequestInfo, init?: RequestInit, opts?: ApiFetchOptions): Promise<T> {
     // Clone argument object and set defaults if not specified
     opts = {
@@ -54,15 +65,9 @@ export async function apiFetch<T = any>(input: RequestInfo, init?: RequestInit, 
                 message += '\n' + body.detail;
             if (body.errors)
                 message += '\n' + body.errors.join('\n');
-            const err: any = new Error(message);
-            err.status = res.status;
-            err.body = body;
-            throw err;
+            throw new ApiError(message, res.status);
         } else {
-            const err: any = new Error(body);
-            err.status = res.status;
-            err.body = body;
-            throw err;
+            throw new ApiError(body, res.status);
         }
     }
 
