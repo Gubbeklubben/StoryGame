@@ -672,3 +672,13 @@ button:focus {
         overflow: visible;
     }
 }
+
+/* Small password help layout & info button tweaks */
+#passwordHelp, .password-help {
+    font-size: 0.7rem;
+    color: var(--muted);
+}
+
+.password-info-btn {
+    transform: translateY(-0.3rem);
+}
