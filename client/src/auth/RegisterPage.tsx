@@ -2,6 +2,8 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import * as authService from './AuthService';
+import { validateUserRegistration } from './userValidator';
+import PasswordHelp from './PasswordHelp';
 
 export default function RegisterPage() {
     const [username, setUsername] = useState('');
@@ -9,6 +11,8 @@ export default function RegisterPage() {
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [fieldErrors, setFieldErrors] = useState<{ username?: string; email?: string; password?: string }>({});
+    const [showPwdHelp, setShowPwdHelp] = useState(false);
 
     const navigate = useNavigate();
 
@@ -16,6 +20,15 @@ export default function RegisterPage() {
         event.preventDefault();
         setLoading(true);
         setError(null);
+
+        const errors = validateUserRegistration({ username, email, password });
+        if (errors.password) setShowPwdHelp(true);
+        if (Object.keys(errors).length > 0) {
+            setFieldErrors(errors);
+            setLoading(false);
+            return;
+        }
+        setFieldErrors({});
 
         try {
             await authService.register({ username, email, password });
@@ -53,6 +66,9 @@ export default function RegisterPage() {
                             required
                             disabled={loading}
                         />
+                        {fieldErrors.username && (
+                            <div className="invalid-feedback d-block">{fieldErrors.username}</div>
+                        )}
                     </div>
 
                     <div className="mb-4">
@@ -68,11 +84,26 @@ export default function RegisterPage() {
                             required
                             disabled={loading}
                         />
+                        {fieldErrors.email && (
+                            <div className="invalid-feedback d-block">{fieldErrors.email}</div>
+                        )}
                     </div>
 
                     <div className="mb-4">
                         <label htmlFor="password" className="form-label">
                             Password
+                            <button
+                                type="button"
+                                className="btn btn-link btn-sm p-0 ms-2 password-info-btn"
+                                aria-controls="passwordHelp"
+                                aria-expanded={showPwdHelp}
+                                onClick={() => setShowPwdHelp(s => !s)}
+                                title="Show password requirements"
+                            >
+                                {/* Use Bootstrap Icons for crisper rendering */}
+                                <i className="bi bi-info-circle" aria-hidden="true" />
+                                <span className="visually-hidden">Show password requirements</span>
+                            </button>
                         </label>
                         <input
                             type="password"
@@ -80,9 +111,14 @@ export default function RegisterPage() {
                             id="password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
+                            aria-describedby={showPwdHelp || !!fieldErrors.password ? 'passwordHelp' : undefined}
                             required
                             disabled={loading}
                         />
+                        {fieldErrors.password && (
+                            <div className="invalid-feedback d-block">{fieldErrors.password}</div>
+                        )}
+                        <PasswordHelp id="passwordHelp" visible={showPwdHelp || !!fieldErrors.password} />
                     </div>
 
                     <div className="d-grid gap-2">
