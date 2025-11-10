@@ -9,6 +9,7 @@ import LoginPage from './auth/LoginPage';
 import RegisterPage from './auth/RegisterPage';
 import Logout from './auth/Logout';
 import ProtectedRoute from './auth/ProtectedRoute';
+import PageNotFound from './shared/PageNotFound';
 
 const AppLayout = () => {
     return (
@@ -40,11 +41,7 @@ const App = () => {
                     <Route path="build/*" element={<Build />} />
                 </Route>
 
-                <Route path="*" element={
-                    <div className="container mt-5 text-center">
-                        <h2>404 - Page Not Found</h2>
-                    </div>
-                } />
+                <Route path="*" element={<PageNotFound />} />
             </Route>
         </Routes>
     );
