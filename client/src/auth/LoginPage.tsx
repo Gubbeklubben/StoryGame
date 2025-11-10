@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from './AuthContext';
@@ -13,6 +13,8 @@ export default function LoginPage() {
     const navigate = useNavigate();
     const location = useLocation();
     const successMessage = location.state?.message;
+    const errorMessage = location.state?.error;
+    useEffect(() => setError(errorMessage), []);
 
     const handleSubmit = async (event: FormEvent) => {
         event.preventDefault();

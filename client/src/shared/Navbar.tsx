@@ -1,17 +1,17 @@
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 
 const Navbar = () => {
-    const { user } = useAuth();
+    const { isLoggedIn, username } = useAuth();
 
     return (
         <header className="sticky-top">
             <nav className="navbar navbar-expand-md navbar-dark header-retro" role="navigation">
                 <div className="container-fluid">
-                    <a className="navbar-brand d-flex align-items-center" asp-area="" asp-controller="Home" asp-action="Index">
+                    <Link to="/" className="navbar-brand d-flex align-items-center">
                         <img src="/img/pixel-avatar.svg" alt="logo" width="32" height="32" className="me-2 rounded" />
                         <span className="navbar-brand-text">StoryGame</span>
-                    </a>
+                    </Link>
                     <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar"
                         aria-expanded="false" aria-label="Toggle navigation">
                         <span className="navbar-toggler-icon"></span>
@@ -51,12 +51,12 @@ const Navbar = () => {
                         </ul>
 
                         <ul className="navbar-nav ms-auto">
-                            {user ? (
+                            {isLoggedIn ? (
                                 <>
                                     <li className="nav-item">
                                         <span className="nav-link">
                                             <i className="bi bi-person-fill me-1" aria-hidden="true"></i>
-                                            {user.sub}
+                                            {username}
                                         </span>
                                     </li>
                                     <li className="nav-item">

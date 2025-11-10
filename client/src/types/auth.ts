@@ -8,3 +8,8 @@ export interface RegisterDto {
     email: string;
     password: string;
 }
+
+export interface UserInfoDto {
+    username: string;
+    roles: string[];
+}
