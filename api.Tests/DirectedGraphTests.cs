@@ -221,9 +221,9 @@ public class DirectedGraphTests
     public void TestReachableLinkedListConnected()
     {
         var graph = BuildGraph([0, 1, 2], [[1], [2], []]);
-        var reachable0 = graph.ReachableNodes(0);
-        var reachable1 = graph.ReachableNodes(1);
-        var reachable2 = graph.ReachableNodes(2);
+        var reachable0 = graph.ReachableNodes(0).ToHashSet();
+        var reachable1 = graph.ReachableNodes(1).ToHashSet();
+        var reachable2 = graph.ReachableNodes(2).ToHashSet();
         
         Assert.Contains(0, reachable0);
         Assert.Contains(1, reachable0);
