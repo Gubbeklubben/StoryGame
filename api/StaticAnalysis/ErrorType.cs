@@ -6,7 +6,6 @@ public enum ErrorType
     UnusedStoryAct,
     UnreachableStoryAct,
     MissingGotoStoryActStatement,
-    UnreachableStatements,
-    VariableReadNotAssigned,
-    VariableAssignedNotRead,
+    InvalidGotoStoryActStatement,
+    UnreachableStatements
 }

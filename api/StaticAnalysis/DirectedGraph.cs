@@ -4,8 +4,8 @@ namespace api.StaticAnalysis;
 
 public class DirectedGraph<T>
 {
-    private readonly Dictionary<int, T> _nodes = new();
-    private readonly Dictionary<int, List<int>> _edges = new();
+    private readonly Dictionary<int, T> _nodes = [];
+    private readonly Dictionary<int, List<int>> _edges = [];
     
     public IReadOnlyDictionary<int, T> Nodes => _nodes;
     public IReadOnlyDictionary<int, List<int>> Edges => _edges;
@@ -71,32 +71,12 @@ public class DirectedGraph<T>
         }
     }
 
-    public IReadOnlySet<int> ReachableNodeIds(int fromId)
+    public IEnumerable<T> ReachableNodes(int fromId)
     {
         if (!_nodes.ContainsKey(fromId))
             throw NodeDoesNotExist(fromId);
         
-        HashSet<int> result = [];
-        
-        ExplicitStackDfs(
-            fromId: fromId,
-            backtrack: false,
-            onNodeEntry: nodeId =>
-            {
-                result.Add(nodeId);
-                return false;
-            },
-            onNodeExit: () => {});
-        
-        return result;
-    }
-
-    public IReadOnlySet<T> ReachableNodes(int fromId)
-    {
-        if (!_nodes.ContainsKey(fromId))
-            throw NodeDoesNotExist(fromId);
-        
-        HashSet<T> result = [];
+        List<T> result = [];
         
         ExplicitStackDfs(
             fromId: fromId,
@@ -109,6 +89,15 @@ public class DirectedGraph<T>
             onNodeExit: () => {});
 
         return result;
+    }
+
+    public IEnumerable<T> UnreachableNodes(int fromId)
+    {
+        if (!_nodes.ContainsKey(fromId))
+            throw NodeDoesNotExist(fromId);
+        
+        return _nodes.Values
+            .Where(node => !ReachableNodes(fromId).Contains(node));
     }
 
     private static ArgumentException NodeDoesNotExist(int nodeId)

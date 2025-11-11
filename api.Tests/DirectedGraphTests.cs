@@ -38,8 +38,8 @@ public class DirectedGraphTests
         var graph = new DirectedGraph<int>();
         Assert.Equal(0, graph.NodeCount);
         Assert.Throws<ArgumentException>(() => graph.SimplePaths(0));
-        Assert.Throws<ArgumentException>(() => graph.ReachableNodeIds(0));
         Assert.Throws<ArgumentException>(() => graph.ReachableNodes(0));
+        Assert.Throws<ArgumentException>(() => graph.UnreachableNodes(0));
     }
     
     [Fact]

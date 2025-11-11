@@ -1,202 +1,216 @@
-/*using api.Models;
-using api.Models.SemanticValidation;
+using api.DAL;
+using api.Models;
 using api.Services;
+using api.StaticAnalysis;
+using Microsoft.EntityFrameworkCore;
 using Xunit.Abstractions;
 
 namespace api.Tests;
 
-public class StoryValidatorTests(ITestOutputHelper output)
+public sealed class StoryValidatorTests : IDisposable
 {
-    private static Story CreateStory()
+    private readonly ITestOutputHelper _output;
+    private readonly StoryDbContext _context;
+
+    // Constructor runs once per test method
+    public StoryValidatorTests(ITestOutputHelper output)
     {
-        return new Story
+        _output = output;
+        var builder = new DbContextOptionsBuilder<StoryDbContext>();
+        builder.UseInMemoryDatabase(Guid.NewGuid().ToString());
+        
+        // Context used to generate valid primary keys
+        _context = new StoryDbContext(builder.Options);
+        _context.Database.EnsureCreated();
+    }
+    
+    private Story CreateStory()
+    {
+        var story = new Story
         {
-            StoryId = 0,
             Title = "Test Story",
-            Description = "Test Story Description",
+            Description = "Description",
         };
+        _context.Stories.Add(story);
+        _context.SaveChanges();
+        return story;
     }
 
-    private static StoryAct CreateStoryAct(int storyActId)
+    private StoryAct CreateStoryAct(string title = "Test Story Act")
     {
-        return new StoryAct
+        var storyAct = new StoryAct
         {
-            StoryActId = storyActId,
-            Title = "Test StoryAct",
-            Description = "Test StoryAct Description",
+            Title = title,
+            Description = "Description",
         };
+        _context.StoryActs.Add(storyAct);
+        _context.SaveChanges();
+        return storyAct;
+    }
+    
+    private Choice CreateChoice(string text)
+    {
+        var choice = new Choice
+        {
+            Text = text
+        };
+        _context.Choices.Add(choice);
+        _context.SaveChanges();
+        return choice;
     }
 
-    private ValidationReport RunValidator(Story story)
+    private Result RunValidator(Story story)
     {
-        var validator = new SemanticValidator();
-        var report = validator.Validate(story);
+        var validator = new StoryValidator(new ChoiceCfgBuilder());
+        var result = validator.Validate(story);
         
-        output.WriteLine(report.ToString());
-
-        foreach (var line in validator.Debug)
-        {
-            output.WriteLine(line);
-        }
-        foreach (var err in report.Errors)
-            output.WriteLine(err.ToString());
+        _output.WriteLine(result.ToString());
         
-        return report;
+        foreach (var err in result.Errors)
+            _output.WriteLine(err.ToString());
+        
+        return result;
     }
 
     [Fact]
     public void TestEmptyMissingGotoInvalid()
     {
         var story = CreateStory();
-        var act = CreateStoryAct(0);
+        var act = CreateStoryAct();
+        var choice = CreateChoice("Test");
         
-        act.Choices.Add(new Choice {Text = "Test"});
+        act.Choices.Add(choice);
         story.StoryActs.Add(act);
-        
         story.RootStoryActId = act.StoryActId;
+        _context.SaveChanges();
 
-        var report = RunValidator(story);
+        var result = RunValidator(story);
         
-        Assert.Single(report.Errors);
-        Assert.False(report.IsStoryValid, "Empty sequence of statements is not valid");
-        Assert.Equal(ErrorCode.MissingGotoStatement, report.Errors.ToList()[0].ErrorCode);
+        Assert.Single(result.Errors);
+        Assert.False(result.IsValid);
+        Assert.Equal(ErrorType.MissingGotoStoryActStatement, result.Errors.ToList()[0].ErrorType);
     }
     
     [Fact]
     public void TestNonEmptyMissingGotoInvalid()
     {
         var story = CreateStory();
-        var act = CreateStoryAct(0); 
+        var act = CreateStoryAct();
+        var choice = CreateChoice("Test");
         
-        var choice = new Choice {Text = "Test"};
-        // Avoid VariableAssignedNotRead error
-        choice.Statements.Add(new Statement.AssignVariable("TestVar", new Expression.Variable("TestVar")));
-        
-        act.Choices.Add(choice);
-        story.StoryActs.Add(act);
-        
-        story.RootStoryActId = act.StoryActId;
-
-        var report = RunValidator(story);
-        
-        Assert.Single(report.Errors);
-        Assert.False(report.IsStoryValid, "A sequence of statements must have exactly one goto statement");
-        Assert.Equal(ErrorCode.MissingGotoStatement, report.Errors.ToList()[0].ErrorCode);
-    }
-
-
-    [Fact]
-    public void TestConflictingGotoStatementsInvalid()
-    {
-        var story = CreateStory();
-        var root = CreateStoryAct(0);
-        var child1 = CreateStoryAct(1);
-        var child2 = CreateStoryAct(2);
-        
-        var choice = new Choice {Text = "Test"};
-        choice.Statements.Add(new Statement.GotoStoryAct(child1.StoryActId));
-        choice.Statements.Add(new Statement.GotoStoryAct(child2.StoryActId));
-
-        root.Choices.Add(choice);
-        
-        story.StoryActs.Add(root);
-        story.StoryActs.Add(child1);
-        story.StoryActs.Add(child2);
-        
-        story.RootStoryActId = root.StoryActId;
-        
-        var report = RunValidator(story);
-
-        Assert.Single(report.Errors);
-        Assert.False(report.IsStoryValid, "A sequence of statements must execute exactly one goto statement");
-        Assert.Equal(ErrorCode.ConflictingGotoStatements,  report.Errors.ToList()[0].ErrorCode);
-    }
-
-
-    [Fact]
-    public void TestVarAssignNotReadInvalid()
-    {
-        var story = CreateStory();
-        var act = CreateStoryAct(0);
-        var choice = new Choice {Text = "Test"};
-        
-        // Go to self is the explicit way of not having a goto act, and is valid
-        choice.Statements.Add(new Statement.GotoStoryAct(act.StoryActId));
         choice.Statements.Add(new Statement.AssignVariable("TestVar", true));
-        
         act.Choices.Add(choice);
         story.StoryActs.Add(act);
-        
         story.RootStoryActId = act.StoryActId;
+        _context.SaveChanges();
+
+        var result = RunValidator(story);
         
-        var report = RunValidator(story);
-        
-        Assert.Single(report.Errors);
-        Assert.False(report.IsStoryValid, "Any variable assigned must be read at least once");
-        Assert.Equal(ErrorCode.VariableAssignedNotRead, report.Errors.ToList()[0].ErrorCode);
+        Assert.Single(result.Errors);
+        Assert.Equal(ErrorType.MissingGotoStoryActStatement, result.Errors.ToList()[0].ErrorType);
     }
 
     [Fact]
-    public void TestVarReadNotAssignedInvalid()
+    public void TestSelfPointingGotoInvalid()
     {
         var story = CreateStory();
-        var act = CreateStoryAct(0);
-        var choice = new Choice {Text = "Test"};
+        var storyAct = CreateStoryAct();
+        var choice = CreateChoice("Self pointing choice");
         
-        // Go to self is the explicit way of not having a goto act, and is valid
-        choice.Statements.Add(new Statement.GotoStoryAct(act.StoryActId));
-        // Avoid VariableAssignedNotRead error
-        choice.Statements.Add(new Statement.AssignVariable("TestVar", new Expression.Variable("TestVar")));
-        // Provoke VariableReadNotAssigned error
-        choice.Statements.Add(new Statement.AssignVariable("TestVar", new Expression.Variable("Undefined")));
+        choice.Statements.Add(new Statement.GotoStoryAct(storyAct.StoryActId));
+        storyAct.Choices.Add(choice);
+        story.StoryActs.Add(storyAct);
+        story.RootStoryActId = storyAct.StoryActId;
+        _context.SaveChanges();
 
-        act.Choices.Add(choice);
-        story.StoryActs.Add(act);
-        
-        story.RootStoryActId = act.StoryActId;
-        
-        var report = RunValidator(story);
-        
-        Assert.Single(report.Errors);
-        Assert.False(report.IsStoryValid, "Any variable read must be assigned at least once");
-        Assert.Equal(ErrorCode.VariableReadNotAssigned, report.Errors.ToList()[0].ErrorCode);
+        var result = RunValidator(story);
+
+        Assert.Single(result.Errors);
+        Assert.Equal(ErrorType.InvalidGotoStoryActStatement, result.Errors.ToList()[0].ErrorType);
     }
 
-
     [Fact]
-    public void TestIsolatedStoryActInvalid()
+    public void TestMissingRootActInvalid()
     {
         var story = CreateStory();
-        var root = CreateStoryAct(0);
-        var isolatedChild = CreateStoryAct(1);
+        var storyAct = CreateStoryAct();
         
-        var choice = new Choice {Text = "Test"};
+        story.StoryActs.Add(storyAct);
+        _context.SaveChanges();
+
+        var result = RunValidator(story);
+        var errorTypes = result.Errors.Select(error => error.ErrorType).ToHashSet();
+        
+        Assert.Equal(2, result.Errors.Count());
+        Assert.Contains(ErrorType.MissingRootStoryAct, errorTypes);
+        Assert.Contains(ErrorType.UnusedStoryAct, errorTypes);
+    }
+    
+    [Fact]
+    public void TestUnusedStoryActInvalid()
+    {
+        var story = CreateStory();
+        var root = CreateStoryAct();
+        var usedChild = CreateStoryAct("Used child");
+        var unusedChild = CreateStoryAct("Abused child");
+        var choice = CreateChoice("Used Child");
+        
         // Go to self
-        choice.Statements.Add(new Statement.GotoStoryAct(root.StoryActId));
+        choice.Statements.Add(new Statement.GotoStoryAct(usedChild.StoryActId));
         root.Choices.Add(choice);
-        
         story.StoryActs.Add(root);
-        story.StoryActs.Add(isolatedChild);
-        
+        story.StoryActs.Add(usedChild);
+        story.StoryActs.Add(unusedChild);
         story.RootStoryActId = root.StoryActId;
+        _context.SaveChanges();
         
-        var report =  RunValidator(story);
+        var result =  RunValidator(story);
         
-        Assert.Single(report.Errors);
-        Assert.False(report.IsStoryValid, "Any story act must be reachable");
-        Assert.Equal(ErrorCode.IsolatedStoryAct, report.Errors.ToList()[0].ErrorCode);
+        Assert.Single(result.Errors);
+        Assert.Equal(ErrorType.UnusedStoryAct, result.Errors.ToList()[0].ErrorType);
+        Assert.Equal(unusedChild.StoryActId, result.Errors.ToList()[0].StoryActId);
     }
 
+    [Fact]
+    public void TestUnreachableStoryAct()
+    {
+        var story = CreateStory();
+        var root = CreateStoryAct("Root");
+        var child = CreateStoryAct("Child");
+        var grandChild = CreateStoryAct("Grandchild");
+        var childChoice = CreateChoice("Goto Grandchild");
+        
+        childChoice.Statements.Add(new Statement.GotoStoryAct(grandChild.StoryActId));
+        child.Choices.Add(childChoice);
+        story.StoryActs.Add(root);
+        story.StoryActs.Add(child);
+        story.StoryActs.Add(grandChild);
+        story.RootStoryActId = root.StoryActId;
+        _context.SaveChanges();
+
+        var result = RunValidator(story);
+        var errorTypes = result.Errors.Select(error => error.ErrorType).ToHashSet();
+        
+        Assert.Equal(2, result.Errors.Count());
+        Assert.Contains(ErrorType.UnusedStoryAct, errorTypes);
+        Assert.Contains(ErrorType.UnreachableStoryAct, errorTypes);
+        
+        var unreachableId = result.Errors
+            .FirstOrDefault(error =>
+                error.ErrorType == ErrorType.UnreachableStoryAct)!.StoryActId;
+        
+        Assert.Equal(grandChild.StoryActId, unreachableId);
+    }
 
     [Fact]
     public void TestConditionalBranchMissingGotoInvalid()
     {
         var story = CreateStory();
-        var root = CreateStoryAct(0);
-        var child1 = CreateStoryAct(1);
-        var child2 = CreateStoryAct(2);
+        var root = CreateStoryAct();
+        var child1 = CreateStoryAct();
+        var child2 = CreateStoryAct();
+        var choice1 = CreateChoice("Child1");
         
-        var choice1 = new Choice {Text = "Child1"};
         choice1.Statements.Add(new Statement.AssignVariable("TestVar", true));
         choice1.Statements.Add(
             new Statement.IfElse(
@@ -204,50 +218,53 @@ public class StoryValidatorTests(ITestOutputHelper output)
                 [new Statement.GotoStoryAct(child1.StoryActId)],
                 [new Statement.AssignVariable("Oops", new Expression.Variable("Oops"))])
             );
-        
-        var choice2 = new  Choice {Text = "Child2"};
+
+        var choice2 = CreateChoice("Child2");
         choice2.Statements.Add(new Statement.GotoStoryAct(child2.StoryActId));
         
         root.Choices.Add(choice1);
         root.Choices.Add(choice2);
-        
         story.StoryActs.Add(root);
         story.StoryActs.Add(child1);
         story.StoryActs.Add(child2);
-        
         story.RootStoryActId = root.StoryActId;
+        _context.SaveChanges();
         
-        var report =  RunValidator(story);
+        var result =  RunValidator(story);
         
-        Assert.Single(report.Errors);
-        Assert.False(report.IsStoryValid, "Any conditional branch must have a goto act");
-        Assert.Equal(ErrorCode.MissingGotoStatement, report.Errors.ToList()[0].ErrorCode);
+        Assert.Single(result.Errors);
+        Assert.Equal(ErrorType.MissingGotoStoryActStatement, result.Errors.ToList()[0].ErrorType);
+        Assert.Equal(root.StoryActId, result.Errors.ToList()[0].StoryActId);
     }
-
-
+    
     [Fact]
-    public void TestOuterGotoPlusConditionalGotoInvalid()
+    public void TestUnreachableStatementsInvalid()
     {
-        var story = CreateStory();
-        var root = CreateStoryAct(0);
+        var story =  CreateStory();
+        var root = CreateStoryAct("Root");
+        var child = CreateStoryAct("Child");
+        var choice =  CreateChoice("Choice");
         
-        var choice = new Choice {Text = "Test"};
-        choice.Statements.Add(new Statement.AssignVariable("TestVar", true));
-        choice.Statements.Add(new Statement.GotoStoryAct(root.StoryActId));
-        choice.Statements.Add(
-            new Statement.IfElse(
-                new Expression.Variable("TestVar"),
-                [new Statement.GotoStoryAct(root.StoryActId)],
-                [new Statement.GotoStoryAct(root.StoryActId)]));
+        choice.Statements.Add(new Statement.GotoStoryAct(child.StoryActId));
+        choice.Statements.Add(new Statement.AssignVariable("x", true));
         
         root.Choices.Add(choice);
         story.StoryActs.Add(root);
+        story.StoryActs.Add(child);
         story.RootStoryActId = root.StoryActId;
+        _context.SaveChanges();
         
-        var report =   RunValidator(story);
-        
-        Assert.Equal(2, report.Errors.Count());  // Error in both branches
-        Assert.False(report.IsStoryValid, "A sequence of statements must execute exactly one goto statement");
-        Assert.Equal(ErrorCode.ConflictingGotoStatements, report.Errors.ToList()[0].ErrorCode);
+        var result = RunValidator(story);
+
+        Assert.Single(result.Errors);
+        Assert.Equal(ErrorType.UnreachableStatements, result.Errors.ToList()[0].ErrorType);
+        Assert.Equal([1], result.Errors.ToList()[0].Path ?? []);
     }
-}*/
+    
+    // Dispose runs once per test method
+    public void Dispose()
+    {
+        _context.Database.EnsureDeleted();
+        _context.Dispose();
+    }
+}
