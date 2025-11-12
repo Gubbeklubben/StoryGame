@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "generate:types:win": "powershell -Command \"$env:NODE_TLS_REJECT_UNAUTHORIZED=0; npx openapi-typescript-codegen --input https://localhost:7228/swagger/v1/swagger.json --output src/api/generated --exportServices false --exportModels true --exportSchemas false --exportCore false\"",
+    "generate:types:nix":                        "env NODE_TLS_REJECT_UNAUTHORIZED=0  npx openapi-typescript-codegen --input https://localhost:7228/swagger/v1/swagger.json --output src/api/generated --exportServices false --exportModels true --exportSchemas false --exportCore false"
   },
   "dependencies": {
     "@types/jquery": "^3.5.33",
@@ -31,6 +33,7 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.22",
     "globals": "^16.4.0",
+    "openapi-typescript-codegen": "^0.29.0",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.45.0",
     "vite": "^7.1.7"

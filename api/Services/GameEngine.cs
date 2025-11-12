@@ -47,27 +47,27 @@ public class GameEngine :
         return expr.Accept(this);
     }
 
-    public void VisitAssignVariable(Statement.AssignVariable stmt)
+    public void VisitAssignVariable(AssignVariableStatement stmt)
     {
         _gameState!.Environment[stmt.Name] = Evaluate(stmt.Value);
     }
 
-    public void VisitGotoStoryAct(Statement.GotoStoryAct stmt)
+    public void VisitGotoStoryAct(GotoStoryActStatement stmt)
     {
         _gameState!.CurrentActId = stmt.StoryActId;
     }
 
-    public void VisitIfElse(Statement.IfElse stmt)
+    public void VisitIfElse(IfElseStatement stmt)
     {
         Execute(Evaluate(stmt.Condition) ? stmt.IfBranch : stmt.ElseBranch);
     }
 
-    public bool VisitLiteral(Expression.Literal expr)
+    public bool VisitLiteral(Literal expr)
     {
         return expr.Value;
     }
 
-    public bool VisitVariable(Expression.Variable expr)
+    public bool VisitVariable(Variable expr)
     {
         try { return _gameState!.Environment[expr.Name]; }
         catch (KeyNotFoundException) { return false; }

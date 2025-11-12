@@ -5,20 +5,20 @@ export interface Variable {
 
 export interface AssignVariableStatement {
     id: number;
-    stmt_type: 'assign_variable';
+    StatementType: 'AssignVariable';
     name: string;
     value: Variable;
 }
 
 export interface GotoStoryActStatement {
     id: number;
-    stmt_type: 'goto_story_act';
+    StatementType: 'GotoStoryAct';
     targetStoryActId: number;
 }
 
 export interface IfElseStatement {
     id: number;
-    stmt_type: 'if_else';
+    StatementType: 'IfElse';
     condition: Variable;
     ifBranch: Statement[];
     elseBranch: Statement[];

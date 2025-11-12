@@ -17,7 +17,7 @@ public class StoryController(
 {
     [Authorize]
     [HttpPost]
-    public async Task<IActionResult> CreateStory(CreateStoryDto dto)
+    public async Task<ActionResult<StoryMinimalDto>> CreateStory(CreateStoryDto dto)
     {
         // dto is auto validated
         var story = new Story
@@ -33,7 +33,7 @@ public class StoryController(
     }
     
     [HttpGet]
-    public async Task<IActionResult> GetAllStories()
+    public async Task<ActionResult<StoryMinimalDto>> GetAllStories()
     {
         var stories = await storyRepo.GetAllStories();
         var dto = stories.Select(story =>
@@ -43,7 +43,7 @@ public class StoryController(
     }
 
     [HttpGet("{storyId:int}")]
-    public async Task<IActionResult> GetStory(int storyId)
+    public async Task<ActionResult<StoryFullDto>> GetStory(int storyId)
     {
         var story = await storyRepo.FindStory(storyId, includeStoryActs: true);
 
@@ -129,7 +129,7 @@ public class StoryController(
 
     [Authorize]
     [HttpPost("{storyId:int}/story-acts")]
-    public async Task<IActionResult> AddStoryAct(int storyId, CreateStoryActDto dto)
+    public async Task<ActionResult<StoryActMinimalDto>> AddStoryAct(int storyId, CreateStoryActDto dto)
     {
         var story = await storyRepo.FindStory(storyId);
         
@@ -155,7 +155,7 @@ public class StoryController(
     }
 
     [HttpGet("{storyId:int}/story-acts/{storyActId:int}")]
-    public async Task<IActionResult> GetStoryAct(int storyId, int storyActId)
+    public async Task<ActionResult<StoryActFullDto>> GetStoryAct(int storyId, int storyActId)
     {
         var story = await storyRepo.FindStory(storyId);
         if (story == null)
@@ -221,6 +221,7 @@ public class StoryController(
 
     [Authorize]
     [HttpPatch("{storyId:int}/story-acts/{storyActId:int}/image")]
+    // TODO: Return a DTO, and update method type to Task<ActionResult<NameOfDto>>
     public async Task<IActionResult> UploadImage(
         int storyId,
         int storyActId,
@@ -278,7 +279,7 @@ public class StoryController(
 
     [Authorize]
     [HttpPost("{storyId:int}/story-acts/{storyActId:int}/choices")]
-    public async Task<IActionResult> AddChoice(
+    public async Task<ActionResult<ChoiceDto>> AddChoice(
         int storyId,
         int storyActId,
         CreateChoiceDto dto)
@@ -307,7 +308,7 @@ public class StoryController(
     }
     
     [HttpGet("{storyId:int}/story-acts/{storyActId:int}/choices/{choiceId:int}")]
-    public async Task<IActionResult> GetChoice(
+    public async Task<ActionResult<ChoiceDto>> GetChoice(
         int storyId,
         int storyActId,
         int choiceId)
