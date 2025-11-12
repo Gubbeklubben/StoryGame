@@ -4,7 +4,6 @@ import Navbar from './shared/Navbar';
 import Home from './home/Home';
 import Game from './game/Game';
 import Build from './build/Build';
-import ChooserLayout from './layouts/ChooserLayout';
 import LoginPage from './auth/LoginPage';
 import RegisterPage from './auth/RegisterPage';
 import Logout from './auth/Logout';
@@ -26,10 +25,9 @@ const App = () => {
     return (
         <Routes>
             <Route element={<AppLayout />}>
-                <Route element={<ChooserLayout />}>
-                    <Route index element={<Home />} />
-                    <Route path="game/*" element={<Game />} />
-                </Route>
+                <Route index element={<Home />} />
+
+                <Route path="game/*" element={<Game />} />
 
                 {/* Auth Routes */}
                 <Route path="login" element={<LoginPage />} />
