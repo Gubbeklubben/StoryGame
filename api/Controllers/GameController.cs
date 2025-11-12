@@ -21,7 +21,7 @@ public class GameController(
 {
     [Authorize]
     [HttpPost("start")]
-    public async Task<IActionResult> StartGame([FromBody] int storyId)
+    public async Task<ActionResult<GameStateDto>> StartGame([FromBody] int storyId)
     {
         var user = await userManager.GetUserAsync(HttpContext.User);
         if (user == null)
@@ -48,7 +48,7 @@ public class GameController(
     
     [Authorize]
     [HttpPost("execute-choice")]
-    public async Task<IActionResult> ExecuteChoice([FromBody] ExecuteChoiceDto dto)
+    public async Task<ActionResult<GameStateDto>> ExecuteChoice([FromBody] ExecuteChoiceDto dto)
     {
         var user = await userManager.GetUserAsync(HttpContext.User);
         if (user == null)
@@ -72,21 +72,23 @@ public class GameController(
 
     [Authorize]
     [HttpGet("game-state")]
-    public async Task<IActionResult> GetGameState()
+    public async Task<ActionResult<GameStateDto>> GetGameState()
     {
         var user = await userManager.GetUserAsync(HttpContext.User);
         if (user == null)
             return Unauthorized();
         
         var gameState = await gameStateRepo.FindByAuthUserId(user.Id, includeStoryAct: true);
-        if (gameState != null)
-            return Ok(CreateResponseDto(gameState));
+        if (gameState == null)
+        {
+            logger.LogWarning("Could not find game state for user {user}", user.UserName);
+            return NotFound();
+        }
         
-        logger.LogWarning("Could not find game state for user {user}", user.UserName);
-        return NotFound();
+        return Ok(CreateResponseDto(gameState));
     }
 
-    private async Task<OkObjectResult> CreateGameState(
+    private async Task<ActionResult<GameStateDto>> CreateGameState(
         StoryAct rootAct,
         AuthUser user)
     {
@@ -96,7 +98,7 @@ public class GameController(
         return Ok(CreateResponseDto(gameState));
     }
 
-    private async Task<OkObjectResult> ResetGameState(
+    private async Task<ActionResult<GameStateDto>> ResetGameState(
         GameState gameState,
         StoryAct rootAct,
         AuthUser user)

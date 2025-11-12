@@ -35,7 +35,7 @@ public class AuthController(
     }
 
     [HttpPost("login")]
-    public async Task<IActionResult> Login([FromBody] LoginDto dto)
+    public async Task<ActionResult<string>> Login([FromBody] LoginDto dto)
     {
         var user = await userManager.FindByNameAsync(dto.Username);
         // ReSharper disable once InvertIf
@@ -50,7 +50,7 @@ public class AuthController(
 
     [Authorize]
     [HttpGet("userinfo")]
-    public async Task<IActionResult> UserInfo()
+    public async Task<ActionResult<UserInfoDto>> UserInfo()
     {
         var user = await userManager.GetUserAsync(HttpContext.User);
         if (user is null)
