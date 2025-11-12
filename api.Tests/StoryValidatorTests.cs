@@ -261,6 +261,59 @@ public sealed class StoryValidatorTests : IDisposable
         Assert.Equal([1], result.Errors.ToList()[0].Path ?? []);
     }
     
+    [Fact]
+    public void TestValidStory()
+    {
+        var story = CreateStory();
+        var root = CreateStoryAct("Root");
+        var child1 =  CreateStoryAct("Child1");
+        var child2 = CreateStoryAct("Child2");
+        var child3 = CreateStoryAct("Child3");
+        var grandchild1 = CreateStoryAct("Grandchild1");
+        var end = CreateStoryAct("End");
+        
+        var choice1 =  CreateChoice("Choice1");
+        var choice2 = CreateChoice("Choice2");
+        var choice3 = CreateChoice("Choice3");
+        var fastForward = CreateChoice("FastForward");
+        var gotoGrandChild = CreateChoice("GotoGrandChild");
+        var tryToGetToEnd = CreateChoice("TryToGetToEnd");
+        
+        choice1.Statements.Add(new Statement.AssignVariable("Child1Visited", true));
+        choice1.Statements.Add(new Statement.GotoStoryAct(child1.StoryActId));
+        choice2.Statements.Add(new Statement.GotoStoryAct(child2.StoryActId));
+        choice3.Statements.Add(new Statement.GotoStoryAct(child3.StoryActId));
+        fastForward.Statements.Add(new Statement.GotoStoryAct(end.StoryActId));
+        gotoGrandChild.Statements.Add(new Statement.GotoStoryAct(grandchild1.StoryActId));
+        tryToGetToEnd.Statements.Add(
+            new Statement.IfElse(
+                new Expression.Variable("Child1Visited"),
+                [new Statement.GotoStoryAct(end.StoryActId)],
+                [new Statement.GotoStoryAct(root.StoryActId)]));
+        
+        root.Choices.Add(choice1);
+        root.Choices.Add(choice2);
+        root.Choices.Add(choice3);
+        root.Choices.Add(fastForward);
+        child2.Choices.Add(gotoGrandChild);
+        grandchild1.Choices.Add(tryToGetToEnd);
+        
+        story.StoryActs.Add(root);
+        story.StoryActs.Add(child1);
+        story.StoryActs.Add(child2);
+        story.StoryActs.Add(child3);
+        story.StoryActs.Add(grandchild1);
+        story.StoryActs.Add(end);
+        
+        story.RootStoryActId = root.StoryActId;
+        _context.SaveChanges();
+        
+        var result = RunValidator(story);
+        
+        Assert.Empty(result.Errors);
+        Assert.True(result.IsValid);
+    }
+    
     // Dispose runs once per test method
     public void Dispose()
     {
