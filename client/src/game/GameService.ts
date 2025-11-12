@@ -1,14 +1,8 @@
-import type { Story } from '../types/game';
 import type { Act, Choice } from '../types/act';
 import { getAuthHeaders } from '../utils/authHeaders';
 import apiFetch from '../utils/apiFetch';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
-
-
-export const fetchStories = async (): Promise<Story[]> => {
-    return apiFetch<Story[]>(`${API_URL}/api/stories`, { headers: getAuthHeaders() });
-}
 
 /**
  * Starts a new game (or restarts an old one) and returns the first act.
