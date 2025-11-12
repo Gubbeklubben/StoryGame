@@ -9,7 +9,7 @@ type Props = {
     mode?: 'game' | 'build';
 };
 
-const StoryCard: React.FC<Props> = ({ story, mode = 'game' }) => {
+const StoryCard: React.FC<Props> = ({ story, mode }) => {
     const [error, setError] = useState<string | null>(null);
     const { storyId, title, description } = story;
     const navigate = useNavigate();
