@@ -49,3 +49,8 @@ export interface UpdateStoryDto {
     title?: string;
     description?: string | null;
 }
+
+export interface CreateStoryDto {
+    title: string;
+    description?: string | null;
+}
