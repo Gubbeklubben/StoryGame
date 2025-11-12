@@ -10,6 +10,6 @@ public interface IChoiceCfgBuilder
      * starting at 0 (root/entry).
      */
     DirectedGraph<BasicBlock> BuildChoiceCfg(
-        ICollection<Statement> choiceStatements,
-        string choiceText);
+        ICollection<Statement> statements,
+        string entryBlockLabel);
 }

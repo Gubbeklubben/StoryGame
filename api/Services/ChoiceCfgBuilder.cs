@@ -12,15 +12,15 @@ public class ChoiceCfgBuilder :
     private DirectedGraph<BasicBlock>? _graph;
     
     public DirectedGraph<BasicBlock> BuildChoiceCfg(
-        ICollection<Statement> choiceStatements, 
-        string choiceText)
+        ICollection<Statement> statements, 
+        string entryBlockLabel)
     {
-        if (choiceStatements.Count == 0)
+        if (statements.Count == 0)
             return new DirectedGraph<BasicBlock>();
 
         _graph = new DirectedGraph<BasicBlock>();
-        _graph.AddNode(0, new BasicBlock(choiceText, 0, _currBlock));
-        ProcessStatements(choiceStatements);
+        _graph.AddNode(0, new BasicBlock(entryBlockLabel, 0, _currBlock));
+        ProcessStatements(statements);
         
         return _graph;
     }

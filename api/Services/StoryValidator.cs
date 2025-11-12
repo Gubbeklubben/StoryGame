@@ -11,12 +11,6 @@ public class StoryValidator(IChoiceCfgBuilder choiceCfgBuilder) :
     private readonly DirectedGraph<StoryAct> _storyGraph = new();
     private readonly HashSet<int> _targetedStoryActs = [];
 
-    public Result Validate(Choice choice)
-    {
-        ValidateChoice(choice, tryAddEdges: false);
-        return new Result(_errors);
-    }
-
     public Result Validate(Story story)
     {
         if (story.RootStoryActId == null)
@@ -26,7 +20,7 @@ public class StoryValidator(IChoiceCfgBuilder choiceCfgBuilder) :
             _storyGraph.AddNode(storyAct.StoryActId, storyAct);
 
         foreach (var choice in story.StoryActs.SelectMany(act => act.Choices))
-            ValidateChoice(choice, tryAddEdges: true);
+            ValidateChoice(choice);
 
         foreach (var storyAct in story.StoryActs)
         {
@@ -49,11 +43,10 @@ public class StoryValidator(IChoiceCfgBuilder choiceCfgBuilder) :
                 storyAct.StoryActId,
                 storyAct.Title));
         }
-        
         return new Result(_errors);
     }
 
-    private void ValidateChoice(Choice choice, bool tryAddEdges)
+    private void ValidateChoice(Choice choice)
     {
         var cfg = choiceCfgBuilder.BuildChoiceCfg(choice.Statements, choice.Text);
 
@@ -68,7 +61,7 @@ public class StoryValidator(IChoiceCfgBuilder choiceCfgBuilder) :
         }
 
         foreach (var path in cfg.SimplePaths(0))
-            ResolvePath(path, choice, tryAddEdges);
+            ResolvePath(path, choice);
 
         foreach (var basicBlock in cfg.UnreachableNodes(0).
                      Where(basicBlock => basicBlock.Statements.Any()))
@@ -80,10 +73,7 @@ public class StoryValidator(IChoiceCfgBuilder choiceCfgBuilder) :
         }
     }
 
-    private void ResolvePath(
-        IReadOnlyList<BasicBlock> path,
-        Choice choice,
-        bool tryAddEdge)
+    private void ResolvePath(IReadOnlyList<BasicBlock> path, Choice choice)
     {
         foreach (var item in path.SelectMany(block => block.Enumerate()))
         {
@@ -99,9 +89,6 @@ public class StoryValidator(IChoiceCfgBuilder choiceCfgBuilder) :
                     item.idx));
                 return;
             }
-            if (!tryAddEdge)
-                return;
-            
             try
             {
                 _storyGraph.AddEdge(choice.StoryActId, gotoStmt.StoryActId);
