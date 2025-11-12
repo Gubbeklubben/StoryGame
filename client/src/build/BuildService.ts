@@ -1,15 +1,8 @@
-import type { StoryActMinimal, StoryFull, StoryActFull, UpdateStoryDto, Story } from '../types';
+import type { StoryActMinimal, StoryFull, StoryActFull, UpdateStoryDto } from '../types';
 import apiFetch from '../utils/apiFetch';
 import { getAuthHeaders } from '../utils/authHeaders';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
-
-export const fetchStories = async (): Promise<Story[]> => {
-    return await apiFetch<Story[]>(`${API_URL}/api/stories`, { 
-        method: 'GET',
-        headers: getAuthHeaders() 
-    });
-}
 
 export const fetchStoryFull = async (storyId: number): Promise<StoryFull> => {
     return await apiFetch<StoryFull>(
