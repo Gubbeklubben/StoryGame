@@ -252,61 +252,61 @@ public static class DbSeed
         // --- LOGIC: Define all variables, conditions, and navigation statements ---
 
         // Variable Assignments
-        var setBrave = new Statement.AssignVariable("isBrave", true);
-        var setCunning = new Statement.AssignVariable("isCunning", true);
-        var setHasTorch = new Statement.AssignVariable("hasTorch", true);
-        var setKnowsSecret = new Statement.AssignVariable("knowsSecret", true);
-        var setHasRope = new Statement.AssignVariable("hasRope", true);
-        var setPrepared = new Statement.AssignVariable("isPrepared", true);
-        var setSearchedChest = new Statement.AssignVariable("searchedChest", true);
-        var setFoundMarkings = new Statement.AssignVariable("foundMarkings", true);
+        var setBrave = new AssignVariableStatement("isBrave", true);
+        var setCunning = new AssignVariableStatement("isCunning", true);
+        var setHasTorch = new AssignVariableStatement("hasTorch", true);
+        var setKnowsSecret = new AssignVariableStatement("knowsSecret", true);
+        var setHasRope = new AssignVariableStatement("hasRope", true);
+        var setPrepared = new AssignVariableStatement("isPrepared", true);
+        var setSearchedChest = new AssignVariableStatement("searchedChest", true);
+        var setFoundMarkings = new AssignVariableStatement("foundMarkings", true);
 
         // Story Navigation (Goto Statements)
-        var gotoCrossroads = new Statement.GotoStoryAct(crossroads.StoryActId);
-        var gotoForestPath = new Statement.GotoStoryAct(forestPath.StoryActId);
-        var gotoMountainRoute = new Statement.GotoStoryAct(mountainRoute.StoryActId);
-        var gotoOldCabin = new Statement.GotoStoryAct(oldCabin.StoryActId);
-        var gotoHiddenCave = new Statement.GotoStoryAct(hiddenCave.StoryActId);
-        var gotoRuinsEntrance = new Statement.GotoStoryAct(ruinsEntrance.StoryActId);
-        var gotoInnerSanctum = new Statement.GotoStoryAct(innerSanctum.StoryActId);
-        var gotoDecipheredSymbols = new Statement.GotoStoryAct(decipheredSymbols.StoryActId);
-        var gotoFailedDecipher = new Statement.GotoStoryAct(failedDecipher.StoryActId);
-        var gotoPreparedAtMarket = new Statement.GotoStoryAct(preparedAtMarket.StoryActId);
-        var gotoPurchasedRope = new Statement.GotoStoryAct(purchasedRope.StoryActId);
-        var gotoChestReward = new Statement.GotoStoryAct(chestReward.StoryActId);
-        var gotoJournalInsight = new Statement.GotoStoryAct(journalInsight.StoryActId);
-        var gotoCaveMarkings = new Statement.GotoStoryAct(caveMarkings.StoryActId);
-        var gotoTooDark = new Statement.GotoStoryAct(tooDark.StoryActId);
-        var gotoBraveResolve = new Statement.GotoStoryAct(braveResolve.StoryActId);
-        var gotoCunningResolve = new Statement.GotoStoryAct(cunningResolve.StoryActId);
-        var gotoReturnToVillage = new Statement.GotoStoryAct(returnToVillage.StoryActId);
+        var gotoCrossroads = new GotoStoryActStatement(crossroads.StoryActId);
+        var gotoForestPath = new GotoStoryActStatement(forestPath.StoryActId);
+        var gotoMountainRoute = new GotoStoryActStatement(mountainRoute.StoryActId);
+        var gotoOldCabin = new GotoStoryActStatement(oldCabin.StoryActId);
+        var gotoHiddenCave = new GotoStoryActStatement(hiddenCave.StoryActId);
+        var gotoRuinsEntrance = new GotoStoryActStatement(ruinsEntrance.StoryActId);
+        var gotoInnerSanctum = new GotoStoryActStatement(innerSanctum.StoryActId);
+        var gotoDecipheredSymbols = new GotoStoryActStatement(decipheredSymbols.StoryActId);
+        var gotoFailedDecipher = new GotoStoryActStatement(failedDecipher.StoryActId);
+        var gotoPreparedAtMarket = new GotoStoryActStatement(preparedAtMarket.StoryActId);
+        var gotoPurchasedRope = new GotoStoryActStatement(purchasedRope.StoryActId);
+        var gotoChestReward = new GotoStoryActStatement(chestReward.StoryActId);
+        var gotoJournalInsight = new GotoStoryActStatement(journalInsight.StoryActId);
+        var gotoCaveMarkings = new GotoStoryActStatement(caveMarkings.StoryActId);
+        var gotoTooDark = new GotoStoryActStatement(tooDark.StoryActId);
+        var gotoBraveResolve = new GotoStoryActStatement(braveResolve.StoryActId);
+        var gotoCunningResolve = new GotoStoryActStatement(cunningResolve.StoryActId);
+        var gotoReturnToVillage = new GotoStoryActStatement(returnToVillage.StoryActId);
 
         // Endings
-        var gotoRelicRestored = new Statement.GotoStoryAct(relicRestored.StoryActId);
-        var gotoFoundRelic = new Statement.GotoStoryAct(foundRelic.StoryActId);
-        var gotoLostForever = new Statement.GotoStoryAct(lostForever.StoryActId);
-        var gotoHeavyPrice = new Statement.GotoStoryAct(heavyPrice.StoryActId);
-        var gotoFellFromMountain = new Statement.GotoStoryAct(fellFromMountain.StoryActId);
-        var gotoPoisoned = new Statement.GotoStoryAct(poisoned.StoryActId);
-        var gotoBandits = new Statement.GotoStoryAct(bandits.StoryActId);
-        var gotoDrowned = new Statement.GotoStoryAct(drowned.StoryActId);
-        var gotoCursedChest = new Statement.GotoStoryAct(cursedChest.StoryActId);
-        var gotoCrushedInCave = new Statement.GotoStoryAct(crushedInCave.StoryActId);
-        var gotoEntombed = new Statement.GotoStoryAct(entombed.StoryActId);
+        var gotoRelicRestored = new GotoStoryActStatement(relicRestored.StoryActId);
+        var gotoFoundRelic = new GotoStoryActStatement(foundRelic.StoryActId);
+        var gotoLostForever = new GotoStoryActStatement(lostForever.StoryActId);
+        var gotoHeavyPrice = new GotoStoryActStatement(heavyPrice.StoryActId);
+        var gotoFellFromMountain = new GotoStoryActStatement(fellFromMountain.StoryActId);
+        var gotoPoisoned = new GotoStoryActStatement(poisoned.StoryActId);
+        var gotoBandits = new GotoStoryActStatement(bandits.StoryActId);
+        var gotoDrowned = new GotoStoryActStatement(drowned.StoryActId);
+        var gotoCursedChest = new GotoStoryActStatement(cursedChest.StoryActId);
+        var gotoCrushedInCave = new GotoStoryActStatement(crushedInCave.StoryActId);
+        var gotoEntombed = new GotoStoryActStatement(entombed.StoryActId);
 
         // Conditional logic: check preparation/exploration for the final trial; fallback to other endings.
-        var finalChallenge = new Statement.IfElse(
-            new Expression.Variable("isPrepared"),
-            [ new Statement.IfElse(
-                new Expression.Variable("searchedChest"),
-                [ new Statement.IfElse(
-                    new Expression.Variable("foundMarkings"),
-                    [ new Statement.IfElse(new Expression.Variable("knowsSecret"), [gotoFoundRelic], [ new Statement.IfElse(new Expression.Variable("isBrave"), [gotoHeavyPrice], [gotoLostForever]) ]) ],
-                    [ new Statement.IfElse(new Expression.Variable("isBrave"), [gotoHeavyPrice], [gotoLostForever]) ]
+        var finalChallenge = new IfElseStatement(
+            new Variable("isPrepared"),
+            [ new IfElseStatement(
+                new Variable("searchedChest"),
+                [ new IfElseStatement(
+                    new Variable("foundMarkings"),
+                    [ new IfElseStatement(new Variable("knowsSecret"), [gotoFoundRelic], [ new IfElseStatement(new Variable("isBrave"), [gotoHeavyPrice], [gotoLostForever]) ]) ],
+                    [ new IfElseStatement(new Variable("isBrave"), [gotoHeavyPrice], [gotoLostForever]) ]
                 ) ],
-                [ new Statement.IfElse(new Expression.Variable("isBrave"), [gotoHeavyPrice], [gotoLostForever]) ]
+                [ new IfElseStatement(new Variable("isBrave"), [gotoHeavyPrice], [gotoLostForever]) ]
             ) ],
-            [new Statement.IfElse(new Expression.Variable("isBrave"), [gotoHeavyPrice], [gotoLostForever])]
+            [new IfElseStatement(new Variable("isBrave"), [gotoHeavyPrice], [gotoLostForever])]
         );
 
         // --- CHOICES: Connect acts and logic together ---
@@ -339,12 +339,12 @@ public static class DbSeed
         {
             Text = "Giant's Pass",
             Statements = {
-                new Statement.IfElse(
-                    new Expression.Variable("isCunning"),
+                new IfElseStatement(
+                    new Variable("isCunning"),
                     [gotoMountainRoute],
                     [
-                        new Statement.IfElse(
-                            new Expression.Variable("isPrepared"),
+                        new IfElseStatement(
+                            new Variable("isPrepared"),
                             [gotoMountainRoute],
                             [gotoBandits]
                         )
@@ -368,8 +368,8 @@ public static class DbSeed
             Text = "Open the chest",
             Statements =
             {
-                new Statement.IfElse(
-                    new Expression.Variable("knowsSecret"),
+                new IfElseStatement(
+                    new Variable("knowsSecret"),
                     [gotoChestReward],
                     [gotoCursedChest]
                 )
@@ -388,8 +388,8 @@ public static class DbSeed
             Text = "Climb",
             Statements =
             {
-                new Statement.IfElse(
-                    new Expression.Variable("hasRope"),
+                new IfElseStatement(
+                    new Variable("hasRope"),
                     [gotoHiddenCave],
                     [gotoFellFromMountain]
                 )
@@ -408,8 +408,8 @@ public static class DbSeed
             Text = "Search the walls",
             Statements =
             {
-                new Statement.IfElse(
-                    new Expression.Variable("hasTorch"),
+                new IfElseStatement(
+                    new Variable("hasTorch"),
                     [gotoCaveMarkings],
                     [gotoTooDark]
                 )
@@ -421,11 +421,11 @@ public static class DbSeed
             Text = "Probe deeper",
             Statements =
             {
-                new Statement.IfElse(
-                    new Expression.Variable("hasTorch"),
+                new IfElseStatement(
+                    new Variable("hasTorch"),
                     [
-                        new Statement.IfElse(
-                            new Expression.Variable("hasRope"),
+                        new IfElseStatement(
+                            new Variable("hasRope"),
                             [gotoRuinsEntrance],
                             [gotoEntombed]
                         )
@@ -458,12 +458,12 @@ public static class DbSeed
             Text = "Decipher symbols",
             Statements =
             {
-                new Statement.IfElse(
-                    new Expression.Variable("foundMarkings"),
+                new IfElseStatement(
+                    new Variable("foundMarkings"),
                     [gotoDecipheredSymbols],
                     [
-                        new Statement.IfElse(
-                            new Expression.Variable("knowsSecret"),
+                        new IfElseStatement(
+                            new Variable("knowsSecret"),
                             [gotoDecipheredSymbols],
                             [gotoFailedDecipher]
                         )
@@ -485,8 +485,8 @@ public static class DbSeed
             Text = "Wade the swamp",
             Statements =
             {
-                new Statement.IfElse(
-                    new Expression.Variable("hasTorch"),
+                new IfElseStatement(
+                    new Variable("hasTorch"),
                     [gotoInnerSanctum],
                     [gotoDrowned]
                 )

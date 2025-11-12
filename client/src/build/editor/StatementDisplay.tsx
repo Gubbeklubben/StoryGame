@@ -6,9 +6,9 @@ import IfElse from './statements/IfElse';
 
 const statementTypes = [
     { label: "", value: "" },
-    { label: "Assign Variable", value: "assign_variable" },
-    { label: "Go to Story Act", value: "goto_story_act" },
-    { label: "Check Variable", value: "if_else" },
+    { label: "Assign Variable", value: "AssignVariable" },
+    { label: "Go to Story Act", value: "GotoStoryAct" },
+    { label: "Check Variable", value: "IfElse" },
 ];
 
 interface StatementProps {
@@ -20,7 +20,7 @@ interface StatementProps {
  */
 export const StatementDisplay: React.FC<StatementProps> = ({ statement }) => {
 
-    const type = statement.stmt_type;
+    const type = statement.StatementType;
 
     const renderStatement = () => {
         if (!statement) {
@@ -30,11 +30,11 @@ export const StatementDisplay: React.FC<StatementProps> = ({ statement }) => {
         console.log(statement);
 
         switch (type) {
-            case 'assign_variable':
+            case 'AssignVariable':
                 return <AssignVariable statement={statement} />;
-            case 'goto_story_act':
+            case 'GotoStoryAct':
                 return <GotoStoryAct statement={statement} />;
-            case 'if_else':
+            case 'IfElse':
                 return <IfElse statement={statement} />;
 
             default:
