@@ -6,9 +6,10 @@ import { ApiError } from '../utils/apiFetch';
 
 type Props = {
     story: Story;
+    mode?: 'game' | 'build';
 };
 
-const StoryCard: React.FC<Props> = ({ story }) => {
+const StoryCard: React.FC<Props> = ({ story, mode = 'game' }) => {
     const [error, setError] = useState<string | null>(null);
     const { storyId, title, description } = story;
     const navigate = useNavigate();
@@ -28,6 +29,10 @@ const StoryCard: React.FC<Props> = ({ story }) => {
         }
     };
 
+    const handleEdit = () => {
+        navigate(`/build/stories/${storyId}`);
+    };
+
     return (
         <div
             className="card h-100 col-md-6 story-list-card text-decoration-none"
@@ -40,15 +45,27 @@ const StoryCard: React.FC<Props> = ({ story }) => {
                 <h5 id={`story-${storyId}-title`}>{title}</h5>
                 <p id={`story-${storyId}-desc`} className="small">{description}</p>
                 <div className="mt-auto text-center">
-                    <button
-                        type="button"
-                        className="btn btn-warning"
-                        aria-label={`Play ${title}`}
-                        aria-describedby={`story-${storyId}-desc`}
-                        onClick={handlePlay}
-                    >
-                        Play
-                    </button>
+                    {mode === 'game' ? (
+                        <button
+                            type="button"
+                            className="btn btn-warning"
+                            aria-label={`Play ${title}`}
+                            aria-describedby={`story-${storyId}-desc`}
+                            onClick={handlePlay}
+                        >
+                            Play
+                        </button>
+                    ) : (
+                        <button
+                            type="button"
+                            className="btn btn-primary"
+                            aria-label={`Edit ${title}`}
+                            aria-describedby={`story-${storyId}-desc`}
+                            onClick={handleEdit}
+                        >
+                            Edit
+                        </button>
+                    )}
                 </div>
             </div>
         </div>
