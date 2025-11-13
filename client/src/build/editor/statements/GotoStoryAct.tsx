@@ -1,13 +1,14 @@
 import type { GotoStoryActStatement } from "../../../types";
 import { Link } from 'react-router-dom';
 import { useBuildContext } from '../../BuildContext';
+
 interface GotoStoryActProps {
     statement: GotoStoryActStatement;
 }
 
 export const GotoStoryAct: React.FC<GotoStoryActProps> = ({ statement }) => {
 
-    const { storyActs } = useBuildContext(); 
+    const { storyActs } = useBuildContext();
 
     return (
         <div className="col-auto">
@@ -15,7 +16,7 @@ export const GotoStoryAct: React.FC<GotoStoryActProps> = ({ statement }) => {
                 <select
                     className="form-select form-select-sm w-auto"
                     value={statement.storyActId}
-                    onChange={() => {}} // TODO: Må implementeres for redigering
+                    onChange={() => { }} // TODO: Må implementeres for redigering
                 >
                     <option value="0">&nbsp;</option>
 

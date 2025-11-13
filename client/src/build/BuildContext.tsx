@@ -1,14 +1,11 @@
 import { createContext, useContext } from 'react';
 import type { StoryActMinimal } from '../types';
 
-
 export interface BuildContextType {
     storyActs: StoryActMinimal[];
 }
 
-
 export const BuildContext = createContext<BuildContextType | null>(null);
-
 
 export const useBuildContext = () => {
     const context = useContext(BuildContext);
