@@ -30,7 +30,7 @@ public class StoryAnalyser(IChoiceCfgBuilder choiceCfgBuilder) :
                     storyAct.StoryActId,
                     storyAct.Title));
         }
-        var unreachable = story.RootStoryActId == null
+        IEnumerable<StoryAct> unreachable = story.RootStoryActId == null
             ? story.StoryActs
             : _storyGraph.UnreachableNodes(story.RootStoryActId.Value);
 
