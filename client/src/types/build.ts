@@ -13,7 +13,7 @@ export interface AssignVariableStatement {
 export interface GotoStoryActStatement {
     id: number;
     StatementType: 'GotoStoryAct';
-    targetStoryActId: number;
+    storyActId: number;
 }
 
 export interface IfElseStatement {

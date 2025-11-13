@@ -1,20 +1,21 @@
 import type { GotoStoryActStatement } from "../../../types";
+import { Link } from 'react-router-dom';
 import { useBuilderContext } from '../../BuilderContext';
-
 interface GotoStoryActProps {
     statement: GotoStoryActStatement;
 }
 
 export const GotoStoryAct: React.FC<GotoStoryActProps> = ({ statement }) => {
 
-    const { storyActs } = useBuilderContext();
+    const { storyActs } = useBuilderContext(); 
 
     return (
         <div className="col-auto">
             <div className="d-flex align-items-center gap-2">
                 <select
                     className="form-select form-select-sm w-auto"
-                    value={statement.targetStoryActId}
+                    value={statement.storyActId}
+                    onChange={() => {}} // TODO: Må implementeres for redigering
                 >
                     <option value="0">&nbsp;</option>
 
@@ -28,13 +29,13 @@ export const GotoStoryAct: React.FC<GotoStoryActProps> = ({ statement }) => {
                     ))}
                 </select>
 
-                {/* TODO: Need storyId to implement this
-                <a
-                    href={`/Build/EditStoryAct?storyId=${StoryId}&storyActId=${TargetStoryActId}`}
-                    ...
+                <Link
+                    to={`../acts/${statement.storyActId}`}
+                    className={`btn btn-sm btn-outline-secondary ${statement.storyActId === 0 ? "disabled" : ""}`}
+                    title="Go to chosen act"
                 >
                     &#8594;
-                </a>*/}
+                </Link>
             </div>
         </div>
     );
