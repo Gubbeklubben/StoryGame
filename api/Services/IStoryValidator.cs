@@ -5,5 +5,5 @@ namespace api.Services;
 
 public interface IStoryValidator
 {
-    Result Validate(Story story);
+    IReadOnlyList<Error> Validate(Story story);
 }

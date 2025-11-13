@@ -96,12 +96,9 @@ public class StoryController(
         if (story == null)
             return StoryNotFound(storyId);
 
-        var result = storyValidator.Validate(story);
+        var errors = storyValidator.Validate(story);
         
-        var dto = new StaticAnalysisResultDto(
-            storyId, result.Ok, result.Errors);
-        
-        return Ok(dto);
+        return Ok(new StaticAnalysisResultDto(storyId, errors.Count == 0, errors));
     }
 
     [Authorize]

@@ -59,17 +59,15 @@ public sealed class StoryValidatorTests : IDisposable
         return choice;
     }
 
-    private Result RunValidator(Story story)
+    private IReadOnlyList<Error> RunValidator(Story story)
     {
         var validator = new StoryValidator(new ChoiceCfgBuilder());
-        var result = validator.Validate(story);
+        var errors = validator.Validate(story);
         
-        _output.WriteLine(result.ToString());
-        
-        foreach (var err in result.Errors)
+        foreach (var err in errors)
             _output.WriteLine(err.ToString());
         
-        return result;
+        return errors;
     }
 
     [Fact]
@@ -84,11 +82,10 @@ public sealed class StoryValidatorTests : IDisposable
         story.RootStoryActId = act.StoryActId;
         _context.SaveChanges();
 
-        var result = RunValidator(story);
+        var errors = RunValidator(story);
         
-        Assert.Single(result.Errors);
-        Assert.False(result.Ok);
-        Assert.Equal(ErrorType.MissingGotoStoryActStatement, result.Errors.ToList()[0].ErrorType);
+        Assert.Single(errors);
+        Assert.Equal(ErrorType.MissingGotoStoryActStatement, errors[0].ErrorType);
     }
     
     [Fact]
@@ -104,10 +101,10 @@ public sealed class StoryValidatorTests : IDisposable
         story.RootStoryActId = act.StoryActId;
         _context.SaveChanges();
 
-        var result = RunValidator(story);
+        var errors = RunValidator(story);
         
-        Assert.Single(result.Errors);
-        Assert.Equal(ErrorType.MissingGotoStoryActStatement, result.Errors.ToList()[0].ErrorType);
+        Assert.Single(errors);
+        Assert.Equal(ErrorType.MissingGotoStoryActStatement, errors[0].ErrorType);
     }
 
     [Fact]
@@ -123,10 +120,10 @@ public sealed class StoryValidatorTests : IDisposable
         story.RootStoryActId = storyAct.StoryActId;
         _context.SaveChanges();
 
-        var result = RunValidator(story);
+        var errors = RunValidator(story);
 
-        Assert.Single(result.Errors);
-        Assert.Equal(ErrorType.InvalidGotoStoryActStatement, result.Errors.ToList()[0].ErrorType);
+        Assert.Single(errors);
+        Assert.Equal(ErrorType.InvalidGotoStoryActStatement, errors[0].ErrorType);
     }
 
     [Fact]
@@ -138,10 +135,10 @@ public sealed class StoryValidatorTests : IDisposable
         story.StoryActs.Add(storyAct);
         _context.SaveChanges();
 
-        var result = RunValidator(story);
-        var errorTypes = result.Errors.Select(error => error.ErrorType).ToHashSet();
+        var errors = RunValidator(story);
+        var errorTypes = errors.Select(error => error.ErrorType).ToHashSet();
         
-        Assert.Equal(2, result.Errors.Count());
+        Assert.Equal(2, errors.Count);
         Assert.Contains(ErrorType.MissingRootStoryAct, errorTypes);
         Assert.Contains(ErrorType.UnusedStoryAct, errorTypes);
     }
@@ -155,7 +152,6 @@ public sealed class StoryValidatorTests : IDisposable
         var unusedChild = CreateStoryAct("Abused child");
         var choice = CreateChoice("Used Child");
         
-        // Go to self
         choice.Statements.Add(new GotoStoryAct(usedChild.StoryActId));
         root.Choices.Add(choice);
         story.StoryActs.Add(root);
@@ -164,11 +160,11 @@ public sealed class StoryValidatorTests : IDisposable
         story.RootStoryActId = root.StoryActId;
         _context.SaveChanges();
         
-        var result =  RunValidator(story);
+        var errors =  RunValidator(story);
         
-        Assert.Single(result.Errors);
-        Assert.Equal(ErrorType.UnusedStoryAct, result.Errors.ToList()[0].ErrorType);
-        Assert.Equal(unusedChild.StoryActId, result.Errors.ToList()[0].StoryActId);
+        Assert.Single(errors);
+        Assert.Equal(ErrorType.UnusedStoryAct, errors[0].ErrorType);
+        Assert.Equal(unusedChild.StoryActId, errors[0].StoryActId);
     }
 
     [Fact]
@@ -188,15 +184,14 @@ public sealed class StoryValidatorTests : IDisposable
         story.RootStoryActId = root.StoryActId;
         _context.SaveChanges();
 
-        var result = RunValidator(story);
-        var errorTypes = result.Errors.Select(error => error.ErrorType).ToHashSet();
+        var errors = RunValidator(story);
+        var errorTypes = errors.Select(error => error.ErrorType).ToHashSet();
         
-        Assert.Equal(2, result.Errors.Count());
+        Assert.Equal(2, errors.Count);
         Assert.Contains(ErrorType.UnusedStoryAct, errorTypes);
         Assert.Contains(ErrorType.UnreachableStoryAct, errorTypes);
         
-        var unreachableId = result.Errors
-            .FirstOrDefault(error =>
+        var unreachableId = errors.FirstOrDefault(error =>
                 error.ErrorType == ErrorType.UnreachableStoryAct)!.StoryActId;
         
         Assert.Equal(grandChild.StoryActId, unreachableId);
@@ -230,11 +225,11 @@ public sealed class StoryValidatorTests : IDisposable
         story.RootStoryActId = root.StoryActId;
         _context.SaveChanges();
         
-        var result =  RunValidator(story);
+        var errors =  RunValidator(story);
         
-        Assert.Single(result.Errors);
-        Assert.Equal(ErrorType.MissingGotoStoryActStatement, result.Errors.ToList()[0].ErrorType);
-        Assert.Equal(root.StoryActId, result.Errors.ToList()[0].StoryActId);
+        Assert.Single(errors);
+        Assert.Equal(ErrorType.MissingGotoStoryActStatement, errors[0].ErrorType);
+        Assert.Equal(root.StoryActId, errors[0].StoryActId);
     }
     
     [Fact]
@@ -254,11 +249,11 @@ public sealed class StoryValidatorTests : IDisposable
         story.RootStoryActId = root.StoryActId;
         _context.SaveChanges();
         
-        var result = RunValidator(story);
+        var errors = RunValidator(story);
 
-        Assert.Single(result.Errors);
-        Assert.Equal(ErrorType.UnreachableStatements, result.Errors.ToList()[0].ErrorType);
-        Assert.Equal([1], result.Errors.ToList()[0].Path ?? []);
+        Assert.Single(errors);
+        Assert.Equal(ErrorType.UnreachableStatements, errors[0].ErrorType);
+        Assert.Equal([1], errors[0].Path ?? []);
     }
     
     [Fact]
@@ -308,10 +303,9 @@ public sealed class StoryValidatorTests : IDisposable
         story.RootStoryActId = root.StoryActId;
         _context.SaveChanges();
         
-        var result = RunValidator(story);
+        var errors = RunValidator(story);
         
-        Assert.Empty(result.Errors);
-        Assert.True(result.Ok);
+        Assert.Empty(errors);
     }
     
     // Dispose runs once per test method

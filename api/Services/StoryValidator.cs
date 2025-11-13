@@ -11,7 +11,7 @@ public class StoryValidator(IChoiceCfgBuilder choiceCfgBuilder) :
     private readonly DirectedGraph<StoryAct> _storyGraph = new();
     private readonly HashSet<int> _targetedStoryActs = [];
 
-    public Result Validate(Story story)
+    public IReadOnlyList<Error> Validate(Story story)
     {
         if (story.RootStoryActId == null)
             _errors.Add(MissingRootStoryAct());
@@ -43,7 +43,8 @@ public class StoryValidator(IChoiceCfgBuilder choiceCfgBuilder) :
                 storyAct.StoryActId,
                 storyAct.Title));
         }
-        return new Result(_errors);
+
+        return _errors.AsReadOnly();
     }
 
     private void ValidateChoice(Choice choice)
