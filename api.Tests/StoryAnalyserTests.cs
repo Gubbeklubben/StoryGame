@@ -211,7 +211,7 @@ public sealed class StoryAnalyserTests : IDisposable
             new IfElse(
                 new Variable("TestVar"),
                 [new GotoStoryAct(child1.StoryActId)],
-                [new AssignVariable("Oops", new Variable("Oops"))])
+                [new AssignVariable("Oops", true)])
             );
 
         var choice2 = CreateChoice("Child2");
