@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { getStoryAct } from './BuildService';
-import type { StoryActFull } from '../types';
+import { fetchStoryFull, getStoryAct } from './BuildService';
+import type { StoryActFull, StoryActMinimal } from '../types';
 import StoryActEditorDisplay from './StoryActEditorDisplay';
+import { BuildContext } from './BuildContext';
 
 /**
  * "Container"-component for EditStoryAct page.
@@ -14,14 +15,19 @@ const EditStoryAct = () => {
     const storyActId = Number(params.storyActId);
 
     const [act, setAct] = useState<StoryActFull | null>(null);
+    const [storyActsList, setStoryActsList] = useState<StoryActMinimal[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
 
-    const fetchStoryAct = async () => {
+    const fetchStoryActs = async () => {
         try {
             setLoading(true);
-            const data = await getStoryAct(storyId, storyActId);
-            setAct(data);
+            const [actData, storyData] = await Promise.all ([
+                getStoryAct(storyId, storyActId), 
+                fetchStoryFull(storyId)
+            ]);
+            setAct(actData);
+            setStoryActsList(storyData.storyActs);
         } catch (err: any) {
             setError(`Failed to fetch story act: ${err instanceof Error ? err.message : err}`);
         } finally {
@@ -30,7 +36,7 @@ const EditStoryAct = () => {
     };
 
     useEffect(() => {
-        fetchStoryAct();
+        fetchStoryActs();
     }, [storyId, storyActId]);
 
     if (loading)
@@ -43,7 +49,9 @@ const EditStoryAct = () => {
         return <div>Story Act not found.</div>;
 
     return (
-        <StoryActEditorDisplay act={act} />
+        <BuildContext.Provider value={{ storyActs: storyActsList }}>
+            <StoryActEditorDisplay act={act} />
+        </BuildContext.Provider>
     );
 };
 
