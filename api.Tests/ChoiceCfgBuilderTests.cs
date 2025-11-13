@@ -19,7 +19,7 @@ public class ChoiceCfgBuilderTests
     [Fact]
     public void TestBuildForSingleNonBranchingStmt()
     {
-        var stmt = new Statement.AssignVariable("testVar", true);
+        var stmt = new AssignVariable("testVar", true);
         var graph = new ChoiceCfgBuilder().BuildChoiceCfg(
             [stmt], nameof(TestBuildForSingleNonBranchingStmt));
         
@@ -35,9 +35,9 @@ public class ChoiceCfgBuilderTests
         var statements =
             new List<Statement>
             {
-                new Statement.AssignVariable("testVar", true),
-                new Statement.AssignVariable("testVar2", true),
-                new Statement.AssignVariable("testVar3", true)
+                new AssignVariable("testVar", true),
+                new AssignVariable("testVar2", true),
+                new AssignVariable("testVar3", true)
             };
         var graph = new ChoiceCfgBuilder().BuildChoiceCfg(
             statements, nameof(TestBuildForMultipleNonBranchingStmts));
@@ -53,9 +53,9 @@ public class ChoiceCfgBuilderTests
         var statements =
             new List<Statement>
             {
-                new Statement.AssignVariable("testVar", true),
-                new Statement.GotoStoryAct(0),
-                new Statement.AssignVariable("testVar2", true),
+                new AssignVariable("testVar", true),
+                new GotoStoryAct(0),
+                new AssignVariable("testVar2", true),
             };
         var graph = new ChoiceCfgBuilder().BuildChoiceCfg(
             statements, nameof(TestBuildForGoto));
@@ -72,16 +72,16 @@ public class ChoiceCfgBuilderTests
     [Fact]
     public void TestBuildForIfElse()
     {
-        var condition = new Expression.Variable("condition"); 
+        var condition = new Variable("condition"); 
         
         var ifBranch = new List<Statement>
-            { new Statement.AssignVariable("ifBranchVar", true) };
+            { new AssignVariable("ifBranchVar", true) };
         
         var elseBranch = new List<Statement>
-            { new Statement.AssignVariable("elseBranchVar", true) };
+            { new AssignVariable("elseBranchVar", true) };
         
         var statements = new List<Statement>
-            { new Statement.IfElse(condition, ifBranch, elseBranch) };
+            { new IfElse(condition, ifBranch, elseBranch) };
         
         var graph = new ChoiceCfgBuilder().BuildChoiceCfg(
             statements, nameof(TestBuildForIfElse));
@@ -100,18 +100,18 @@ public class ChoiceCfgBuilderTests
     [Fact]
     public void TestBuildForIfElseWithSubsequentStmt()
     {
-        var condition = new Expression.Variable("condition"); 
+        var condition = new Variable("condition"); 
         
         var ifBranch = new List<Statement>
-            { new Statement.AssignVariable("ifBranchVar", true) };
+            { new AssignVariable("ifBranchVar", true) };
         
         var elseBranch = new List<Statement>
-            { new Statement.AssignVariable("elseBranchVar", true) };
+            { new AssignVariable("elseBranchVar", true) };
         
-        var finalStmt = new Statement.AssignVariable("finalVar", true);
+        var finalStmt = new AssignVariable("finalVar", true);
         var statements = new List<Statement>
         {
-            new Statement.IfElse(condition, ifBranch, elseBranch),
+            new IfElse(condition, ifBranch, elseBranch),
             finalStmt
         };
         
@@ -127,34 +127,34 @@ public class ChoiceCfgBuilderTests
     [Fact]
     public void TestBuildForNestedIfElse()
     {
-        var condition1 = new Expression.Variable("condition1");
-        var condition2 = new Expression.Variable("condition2");
+        var condition1 = new Variable("condition1");
+        var condition2 = new Variable("condition2");
         
         var nestedIfBranch = new List<Statement>
         {
-            new Statement.AssignVariable("nestedIfVar", true)
+            new AssignVariable("nestedIfVar", true)
         };
 
         var nestedElseBranch = new List<Statement>
         {
-            new Statement.AssignVariable("nestedElseVar", false)
+            new AssignVariable("nestedElseVar", false)
         };
         
         var ifBranch = new List<Statement>
         {
-            new Statement.IfElse(condition2, nestedIfBranch, nestedElseBranch),
+            new IfElse(condition2, nestedIfBranch, nestedElseBranch),
         };
 
         var elseBranch = new List<Statement>
         {
-            new Statement.AssignVariable("elseVar", true)
+            new AssignVariable("elseVar", true)
         };
         
         var statements = new List<Statement>
         {
-            new Statement.AssignVariable("startVar", true),
-            new Statement.IfElse(condition1, ifBranch, elseBranch),
-            new Statement.AssignVariable("endVar", false)
+            new AssignVariable("startVar", true),
+            new IfElse(condition1, ifBranch, elseBranch),
+            new AssignVariable("endVar", false)
         };
         
         var graph = new ChoiceCfgBuilder().BuildChoiceCfg(
@@ -174,26 +174,26 @@ public class ChoiceCfgBuilderTests
     [Fact]
     public void TestBuildForDoublyNestedIfElse()
     {
-        var condition1 = new Expression.Variable("condition1");
-        var condition2 = new Expression.Variable("condition2");
-        var condition3 = new Expression.Variable("condition3");
+        var condition1 = new Variable("condition1");
+        var condition2 = new Variable("condition2");
+        var condition3 = new Variable("condition3");
 
-        var innermostIf = new Statement.IfElse(
+        var innermostIf = new IfElse(
             condition3,
-            [new Statement.AssignVariable("innermostIfVar", true)],
-            [new Statement.AssignVariable("innermostElseVar", true)]
+            [new AssignVariable("innermostIfVar", true)],
+            [new AssignVariable("innermostElseVar", true)]
         );
 
-        var midIf = new Statement.IfElse(
+        var midIf = new IfElse(
             condition2,
-            [new Statement.AssignVariable("midIfVar", true)],
+            [new AssignVariable("midIfVar", true)],
             [innermostIf]
         );
 
-        var outerIf = new Statement.IfElse(
+        var outerIf = new IfElse(
             condition1,
             [midIf],
-            [new Statement.AssignVariable("outerElseVar", true)]
+            [new AssignVariable("outerElseVar", true)]
         );
         var graph = new ChoiceCfgBuilder().BuildChoiceCfg(
             [outerIf], nameof(TestBuildForDoublyNestedIfElse));
@@ -216,12 +216,12 @@ public class ChoiceCfgBuilderTests
     [Fact]
     public void TestIfGotoElseEmptySubsequentGoto()
     {
-        var condition = new Expression.Variable("condition");
-        var conditionalGoto = new Statement.GotoStoryAct(0);
-        var subsequentGoto = new Statement.GotoStoryAct(1);
+        var condition = new Variable("condition");
+        var conditionalGoto = new GotoStoryAct(0);
+        var subsequentGoto = new GotoStoryAct(1);
         var statements = new List<Statement>
         {
-            new Statement.IfElse(
+            new IfElse(
                 condition,
                 [conditionalGoto],
                 []
@@ -278,17 +278,17 @@ public class ChoiceCfgBuilderTests
             }
         }
 
-        public void VisitAssignVariable(Statement.AssignVariable stmt)
+        public void VisitAssignVariable(AssignVariable stmt)
         {
             _result.Add(stmt);
         }
 
-        public void VisitGotoStoryAct(Statement.GotoStoryAct stmt)
+        public void VisitGotoStoryAct(GotoStoryAct stmt)
         {
             _result.Add(stmt);
         }
 
-        public void VisitIfElse(Statement.IfElse stmt)
+        public void VisitIfElse(IfElse stmt)
         {
             _result.Add(stmt);
             Process(stmt.IfBranch);
@@ -300,8 +300,8 @@ public class ChoiceCfgBuilderTests
     public void TestBuilderDoesReset()
     {
         var cfgBuilder = new ChoiceCfgBuilder();
-        cfgBuilder.BuildChoiceCfg([new Statement.AssignVariable("x", true)], "X");
+        cfgBuilder.BuildChoiceCfg([new AssignVariable("x", true)], "X");
         // If the next does not throw ArgumentException, all should be well
-        cfgBuilder.BuildChoiceCfg([new Statement.AssignVariable("y", true)], "Y");
+        cfgBuilder.BuildChoiceCfg([new AssignVariable("y", true)], "Y");
     }
 }

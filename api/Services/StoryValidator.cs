@@ -77,7 +77,7 @@ public class StoryValidator(IChoiceCfgBuilder choiceCfgBuilder) :
     {
         foreach (var item in path.SelectMany(block => block.Enumerate()))
         {
-            if (item.stmt is not Statement.GotoStoryAct gotoStmt)
+            if (item.stmt is not GotoStoryAct gotoStmt)
                 continue;
             
             if (gotoStmt.StoryActId == choice.StoryActId)
@@ -127,27 +127,27 @@ public class StoryValidator(IChoiceCfgBuilder choiceCfgBuilder) :
         return builder.Remove(builder.Length - 1, 1).Append(']').ToString();
     }
     
-    public string VisitAssignVariable(Statement.AssignVariable stmt)
+    public string VisitAssignVariable(AssignVariable stmt)
     {
         return $"{stmt.Name} = {stmt.Value.Accept(this)};";
     }
 
-    public string VisitGotoStoryAct(Statement.GotoStoryAct stmt)
+    public string VisitGotoStoryAct(GotoStoryAct stmt)
     {
         return $"goto story act {stmt.StoryActId};";
     }
 
-    public string VisitIfElse(Statement.IfElse stmt)
+    public string VisitIfElse(IfElse stmt)
     {
         return $"If ({stmt.Condition.Accept(this)}) ->";
     }
 
-    public string VisitLiteral(Expression.Literal expr)
+    public string VisitLiteral(Literal expr)
     {
         return expr.Value.ToString();
     }
 
-    public string VisitVariable(Expression.Variable expr)
+    public string VisitVariable(Variable expr)
     {
         return expr.Name;
     }

@@ -33,20 +33,20 @@ public class ChoiceCfgBuilder :
         }
     }
 
-    public void VisitAssignVariable(Statement.AssignVariable stmt)
+    public void VisitAssignVariable(AssignVariable stmt)
     {
         _currBlock.Add(stmt);
         _currStmtIndex++;
     }
 
-    public void VisitGotoStoryAct(Statement.GotoStoryAct stmt)
+    public void VisitGotoStoryAct(GotoStoryAct stmt)
     {
         _currBlock.Add(stmt);
         _currStmtIndex++;
         AddNode("Unreachable");
     }
 
-    public void VisitIfElse(Statement.IfElse stmt)
+    public void VisitIfElse(IfElse stmt)
     {
         _currBlock.Add(stmt);
         _currStmtIndex++;
@@ -67,12 +67,12 @@ public class ChoiceCfgBuilder :
         AddEdge(from: elseBranchId);
     }
     
-    public string VisitLiteral(Expression.Literal expr)
+    public string VisitLiteral(Literal expr)
     {
         return expr.Value.ToString();
     }
 
-    public string VisitVariable(Expression.Variable expr)
+    public string VisitVariable(Variable expr)
     {
         return expr.Name;
     }

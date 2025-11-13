@@ -49,18 +49,18 @@ public class GameEngine :
         return expr.Accept(this);
     }
 
-    public void VisitAssignVariable(AssignVariableStatement stmt)
+    public void VisitAssignVariable(AssignVariable stmt)
     {
         _gameState!.Environment[stmt.Name] = Evaluate(stmt.Value);
     }
 
-    public void VisitGotoStoryAct(GotoStoryActStatement stmt)
+    public void VisitGotoStoryAct(GotoStoryAct stmt)
     {
         _gameState!.CurrentActId = stmt.StoryActId;
         throw new StopExecution();
     }
 
-    public void VisitIfElse(IfElseStatement stmt)
+    public void VisitIfElse(IfElse stmt)
     {
         Execute(Evaluate(stmt.Condition) ? stmt.IfBranch : stmt.ElseBranch);
     }

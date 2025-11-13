@@ -98,7 +98,7 @@ public sealed class StoryValidatorTests : IDisposable
         var act = CreateStoryAct();
         var choice = CreateChoice("Test");
         
-        choice.Statements.Add(new Statement.AssignVariable("TestVar", true));
+        choice.Statements.Add(new AssignVariable("TestVar", true));
         act.Choices.Add(choice);
         story.StoryActs.Add(act);
         story.RootStoryActId = act.StoryActId;
@@ -117,7 +117,7 @@ public sealed class StoryValidatorTests : IDisposable
         var storyAct = CreateStoryAct();
         var choice = CreateChoice("Self pointing choice");
         
-        choice.Statements.Add(new Statement.GotoStoryAct(storyAct.StoryActId));
+        choice.Statements.Add(new GotoStoryAct(storyAct.StoryActId));
         storyAct.Choices.Add(choice);
         story.StoryActs.Add(storyAct);
         story.RootStoryActId = storyAct.StoryActId;
@@ -156,7 +156,7 @@ public sealed class StoryValidatorTests : IDisposable
         var choice = CreateChoice("Used Child");
         
         // Go to self
-        choice.Statements.Add(new Statement.GotoStoryAct(usedChild.StoryActId));
+        choice.Statements.Add(new GotoStoryAct(usedChild.StoryActId));
         root.Choices.Add(choice);
         story.StoryActs.Add(root);
         story.StoryActs.Add(usedChild);
@@ -180,7 +180,7 @@ public sealed class StoryValidatorTests : IDisposable
         var grandChild = CreateStoryAct("Grandchild");
         var childChoice = CreateChoice("Goto Grandchild");
         
-        childChoice.Statements.Add(new Statement.GotoStoryAct(grandChild.StoryActId));
+        childChoice.Statements.Add(new GotoStoryAct(grandChild.StoryActId));
         child.Choices.Add(childChoice);
         story.StoryActs.Add(root);
         story.StoryActs.Add(child);
@@ -211,16 +211,16 @@ public sealed class StoryValidatorTests : IDisposable
         var child2 = CreateStoryAct();
         var choice1 = CreateChoice("Child1");
         
-        choice1.Statements.Add(new Statement.AssignVariable("TestVar", true));
+        choice1.Statements.Add(new AssignVariable("TestVar", true));
         choice1.Statements.Add(
-            new Statement.IfElse(
-                new Expression.Variable("TestVar"),
-                [new Statement.GotoStoryAct(child1.StoryActId)],
-                [new Statement.AssignVariable("Oops", new Expression.Variable("Oops"))])
+            new IfElse(
+                new Variable("TestVar"),
+                [new GotoStoryAct(child1.StoryActId)],
+                [new AssignVariable("Oops", new Variable("Oops"))])
             );
 
         var choice2 = CreateChoice("Child2");
-        choice2.Statements.Add(new Statement.GotoStoryAct(child2.StoryActId));
+        choice2.Statements.Add(new GotoStoryAct(child2.StoryActId));
         
         root.Choices.Add(choice1);
         root.Choices.Add(choice2);
@@ -245,8 +245,8 @@ public sealed class StoryValidatorTests : IDisposable
         var child = CreateStoryAct("Child");
         var choice =  CreateChoice("Choice");
         
-        choice.Statements.Add(new Statement.GotoStoryAct(child.StoryActId));
-        choice.Statements.Add(new Statement.AssignVariable("x", true));
+        choice.Statements.Add(new GotoStoryAct(child.StoryActId));
+        choice.Statements.Add(new AssignVariable("x", true));
         
         root.Choices.Add(choice);
         story.StoryActs.Add(root);
@@ -279,17 +279,17 @@ public sealed class StoryValidatorTests : IDisposable
         var gotoGrandChild = CreateChoice("GotoGrandChild");
         var tryToGetToEnd = CreateChoice("TryToGetToEnd");
         
-        choice1.Statements.Add(new Statement.AssignVariable("Child1Visited", true));
-        choice1.Statements.Add(new Statement.GotoStoryAct(child1.StoryActId));
-        choice2.Statements.Add(new Statement.GotoStoryAct(child2.StoryActId));
-        choice3.Statements.Add(new Statement.GotoStoryAct(child3.StoryActId));
-        fastForward.Statements.Add(new Statement.GotoStoryAct(end.StoryActId));
-        gotoGrandChild.Statements.Add(new Statement.GotoStoryAct(grandchild1.StoryActId));
+        choice1.Statements.Add(new AssignVariable("Child1Visited", true));
+        choice1.Statements.Add(new GotoStoryAct(child1.StoryActId));
+        choice2.Statements.Add(new GotoStoryAct(child2.StoryActId));
+        choice3.Statements.Add(new GotoStoryAct(child3.StoryActId));
+        fastForward.Statements.Add(new GotoStoryAct(end.StoryActId));
+        gotoGrandChild.Statements.Add(new GotoStoryAct(grandchild1.StoryActId));
         tryToGetToEnd.Statements.Add(
-            new Statement.IfElse(
-                new Expression.Variable("Child1Visited"),
-                [new Statement.GotoStoryAct(end.StoryActId)],
-                [new Statement.GotoStoryAct(root.StoryActId)]));
+            new IfElse(
+                new Variable("Child1Visited"),
+                [new GotoStoryAct(end.StoryActId)],
+                [new GotoStoryAct(root.StoryActId)]));
         
         root.Choices.Add(choice1);
         root.Choices.Add(choice2);
