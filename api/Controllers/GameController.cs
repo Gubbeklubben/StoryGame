@@ -63,7 +63,7 @@ public class GameController(
         if (choice == null)
             return InvalidChoice(user, gameState.CurrentAct.StoryActId);
                 
-        gameEngine.ExecuteChoice(choice, gameState);
+        gameEngine.Execute(choice.Statements, gameState);
         await gameStateRepo.UpdateGameState(gameState);
         
         return Ok(CreateResponseDto(gameState));
