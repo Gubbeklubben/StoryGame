@@ -6,7 +6,7 @@ public interface IStoryRepository
 {
     Task AddStory(Story story);
     Task<ICollection<Story>> GetAllStories();
-    Task<Story?> FindStory(int storyId, bool includeStoryActs = false);
+    Task<Story?> FindStory(int storyId, bool includeStoryActs = false, bool includeChoices = false);
     Task UpdateStory(Story story);
     Task DeleteStory(Story story);
     Task AddStoryAct(StoryAct storyAct);

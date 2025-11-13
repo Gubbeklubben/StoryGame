@@ -87,7 +87,7 @@ public sealed class StoryValidatorTests : IDisposable
         var result = RunValidator(story);
         
         Assert.Single(result.Errors);
-        Assert.False(result.IsValid);
+        Assert.False(result.Ok);
         Assert.Equal(ErrorType.MissingGotoStoryActStatement, result.Errors.ToList()[0].ErrorType);
     }
     
@@ -311,7 +311,7 @@ public sealed class StoryValidatorTests : IDisposable
         var result = RunValidator(story);
         
         Assert.Empty(result.Errors);
-        Assert.True(result.IsValid);
+        Assert.True(result.Ok);
     }
     
     // Dispose runs once per test method

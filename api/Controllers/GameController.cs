@@ -1,7 +1,6 @@
 using api.DAL;
 using api.DTO.Request;
 using api.DTO.Response;
-using api.Exceptions;
 using api.Models;
 using api.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -30,15 +29,15 @@ public class GameController(
         var story = await storyRepo.FindStory(storyId);
         if (story == null)
             return StoryNotFound(storyId);
-        
+
         if (story.RootStoryActId == null)
-            throw new RootActNotSetException(storyId);
+            return HasNoRootAct(storyId);
         
         var rootAct = await storyRepo.FindStoryAct(
             story.RootStoryActId.Value, includeChoices: true);
         
         if (rootAct == null)
-            throw new RootActNotFoundException(storyId);
+            return RootActNotFound(storyId, story.RootStoryActId);
         
         var gameState = await gameStateRepo.FindByAuthUserId(user.Id);
         return gameState != null
@@ -79,13 +78,11 @@ public class GameController(
             return Unauthorized();
         
         var gameState = await gameStateRepo.FindByAuthUserId(user.Id, includeStoryAct: true);
-        if (gameState == null)
-        {
-            logger.LogWarning("Could not find game state for user {user}", user.UserName);
-            return NotFound();
-        }
+        if (gameState != null)
+            return Ok(CreateResponseDto(gameState));
         
-        return Ok(CreateResponseDto(gameState));
+        logger.LogWarning("Could not find game state for user {user}", user.UserName);
+        return NotFound();
     }
 
     private async Task<ActionResult<GameStateDto>> CreateGameState(
@@ -120,26 +117,78 @@ public class GameController(
         );
     }
 
-    private NotFoundResult StoryNotFound(int storyId)
+    private NotFoundObjectResult StoryNotFound(int storyId)
     {
-        logger.LogWarning(
-            "Attempt to start game for non-existent story {storyId}", storyId);
-        return NotFound();
+        const string title = "Failed to start game";
+        var detail = $"Story with storyId {storyId} not found";
+        logger.LogWarning("{title}: {detail}", title, detail);
+        
+        return NotFound(new ProblemDetails
+        {
+            Status = StatusCodes.Status404NotFound,
+            Title = title,
+            Detail = detail,
+            Instance = HttpContext.Request.Path
+        });
+    }
+    
+    private NotFoundObjectResult RootActNotFound(int storyId, int? storyActId)
+    {
+        const string title = "Failed to start game";
+        var detail = $"Root with storyActId {storyActId} not found for story {storyId}";
+        logger.LogWarning("{title}: {detail}", title, detail);
+        
+        return NotFound(new ProblemDetails
+        {
+            Status = StatusCodes.Status404NotFound,
+            Title = title,
+            Detail = detail,
+            Instance = HttpContext.Request.Path
+        });
     }
 
-    private BadRequestResult HasNoGameState(AuthUser user)
+    private BadRequestObjectResult HasNoRootAct(int storyId)
     {
-        logger.LogWarning(
-            "Attempt to execute choice for {user} without existing game state",
-            user.UserName);
-        return BadRequest();
+        const string title = "No root act";
+        var detail = $"Can not start game for story {storyId} with no root act";
+        logger.LogWarning("{title}: {detail}", title, detail);
+        
+        return BadRequest(new ProblemDetails
+        {
+            Status = StatusCodes.Status400BadRequest,
+            Title = title,
+            Detail = detail,
+            Instance = HttpContext.Request.Path
+        });
     }
 
-    private BadRequestResult InvalidChoice(AuthUser user, int storyActId)
+    private BadRequestObjectResult HasNoGameState(AuthUser user)
     {
-        logger.LogWarning(
-            "Invalid choice submitted for user: {user}, storyAct: {storyActId}",
-            user.UserName, storyActId);
-        return BadRequest();
+        const string title = "No game state";
+        var detail = $"Can not execute choice for user {user.UserName} with no game state";
+        logger.LogWarning("{title}: {detail}", title, detail);
+        
+        return BadRequest(new ProblemDetails
+        {
+            Status = StatusCodes.Status400BadRequest,
+            Title = title,
+            Detail = detail,
+            Instance = HttpContext.Request.Path
+        });
+    }
+
+    private BadRequestObjectResult InvalidChoice(AuthUser user, int storyActId)
+    {
+        const string title = "Invalid choice";
+        var detail = $"Invalid choice submitted for user {user.UserName}, storyAct {storyActId}";
+        logger.LogWarning("{title}: {detail}", title, detail);
+        
+        return BadRequest(new ProblemDetails
+        {
+            Status = StatusCodes.Status400BadRequest,
+            Title = title,
+            Detail = detail,
+            Instance = HttpContext.Request.Path
+        });
     }
 }

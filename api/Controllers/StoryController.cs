@@ -12,6 +12,7 @@ namespace api.Controllers;
 [Route("api/stories")]
 public class StoryController(
     IStoryRepository storyRepo,
+    IStoryValidator storyValidator,
     IUploadService uploadService,
     ILogger<StoryController> logger) : ControllerBase
 {
@@ -84,7 +85,25 @@ public class StoryController(
         // 200 with content also appropriate
         return NoContent();
     }
-    
+
+    //[Authorize]
+    [HttpGet("{storyId:int}/semantic-validation")]
+    public async Task<ActionResult<StaticAnalysisResultDto>> GetSemanticValidation(int storyId)
+    {
+        var story = await storyRepo.FindStory(
+            storyId, includeStoryActs: true, includeChoices: true);
+
+        if (story == null)
+            return StoryNotFound(storyId);
+
+        var result = storyValidator.Validate(story);
+        
+        var dto = new StaticAnalysisResultDto(
+            storyId, result.Ok, result.Errors);
+        
+        return Ok(dto);
+    }
+
     [Authorize]
     [HttpPatch("{storyId:int}/root-story-act")]
     public async Task<IActionResult> SetRootStoryAct(int storyId, [FromBody] int rootStoryActId)
