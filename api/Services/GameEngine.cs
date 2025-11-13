@@ -23,6 +23,7 @@ public class GameEngine :
     Expression.IVisitor<bool>
 {
     private GameState? _gameState;
+    private class StopExecution : Exception;
     
     public void ExecuteChoice(Choice choice, GameState gameState)
     {
@@ -34,7 +35,8 @@ public class GameEngine :
     private void Execute(IEnumerable<Statement> statements)
     {
         foreach (var stmt in statements)
-            Execute(stmt);
+            try { Execute(stmt); }
+            catch (StopExecution) { return; }
     }
 
     private void Execute(Statement stmt)
@@ -47,17 +49,18 @@ public class GameEngine :
         return expr.Accept(this);
     }
 
-    public void VisitAssignVariable(AssignVariableStatement stmt)
+    public void VisitAssignVariable(AssignVariable stmt)
     {
         _gameState!.Environment[stmt.Name] = Evaluate(stmt.Value);
     }
 
-    public void VisitGotoStoryAct(GotoStoryActStatement stmt)
+    public void VisitGotoStoryAct(GotoStoryAct stmt)
     {
         _gameState!.CurrentActId = stmt.StoryActId;
+        throw new StopExecution();
     }
 
-    public void VisitIfElse(IfElseStatement stmt)
+    public void VisitIfElse(IfElse stmt)
     {
         Execute(Evaluate(stmt.Condition) ? stmt.IfBranch : stmt.ElseBranch);
     }

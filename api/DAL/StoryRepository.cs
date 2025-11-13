@@ -19,13 +19,23 @@ public class StoryRepository(StoryDbContext context) : IStoryRepository
             .ToListAsync();
     }
     
-    public async Task<Story?> FindStory(int storyId, bool includeStoryActs = false)
+    public async Task<Story?> FindStory(
+        int storyId,
+        bool includeStoryActs = false,
+        bool includeChoices = false)
     {
         if (!includeStoryActs)
             return await context.Stories.FindAsync(storyId);
         
+        if (!includeChoices)
+            return await context.Stories
+                .Include(story => story.StoryActs)
+                .FirstOrDefaultAsync(story => story.StoryId == storyId);
+
         return await context.Stories
             .Include(story => story.StoryActs)
+            .ThenInclude(act => act.Choices)
+            .AsSingleQuery()
             .FirstOrDefaultAsync(story => story.StoryId == storyId);
     }
 

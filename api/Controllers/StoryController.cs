@@ -12,6 +12,7 @@ namespace api.Controllers;
 [Route("api/stories")]
 public class StoryController(
     IStoryRepository storyRepo,
+    IStoryAnalyser storyAnalyser,
     IUploadService uploadService,
     ILogger<StoryController> logger) : ControllerBase
 {
@@ -84,7 +85,22 @@ public class StoryController(
         // 200 with content also appropriate
         return NoContent();
     }
-    
+
+    //[Authorize]
+    [HttpGet("{storyId:int}/static-analysis")]
+    public async Task<ActionResult<StaticAnalysisResultDto>> GetStaticAnalysis(int storyId)
+    {
+        var story = await storyRepo.FindStory(
+            storyId, includeStoryActs: true, includeChoices: true);
+
+        if (story == null)
+            return StoryNotFound(storyId);
+
+        var errors = storyAnalyser.Analyse(story);
+        
+        return Ok(new StaticAnalysisResultDto(storyId, errors.Count == 0, errors));
+    }
+
     [Authorize]
     [HttpPatch("{storyId:int}/root-story-act")]
     public async Task<IActionResult> SetRootStoryAct(int storyId, [FromBody] int rootStoryActId)

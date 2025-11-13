@@ -3,9 +3,9 @@ using System.Text.Json.Serialization;
 namespace api.Models;
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "StatementType")]
-[JsonDerivedType(typeof(AssignVariableStatement), typeDiscriminator: "AssignVariable")]
-[JsonDerivedType(typeof(GotoStoryActStatement), typeDiscriminator: "GotoStoryAct")]
-[JsonDerivedType(typeof(IfElseStatement), typeDiscriminator: "IfElse")]
+[JsonDerivedType(typeof(AssignVariable), typeDiscriminator: "AssignVariable")]
+[JsonDerivedType(typeof(GotoStoryAct), typeDiscriminator: "GotoStoryAct")]
+[JsonDerivedType(typeof(IfElse), typeDiscriminator: "IfElse")]
 public abstract class Statement
 {
     /* For the best explanation of the Visitor design pattern
@@ -14,23 +14,31 @@ public abstract class Statement
      */
     public interface IVoidVisitor
     {
-        void VisitAssignVariable(AssignVariableStatement stmt);
-        void VisitGotoStoryAct(GotoStoryActStatement stmt);
-        void VisitIfElse(IfElseStatement stmt);
+        void VisitAssignVariable(AssignVariable stmt);
+        void VisitGotoStoryAct(GotoStoryAct stmt);
+        void VisitIfElse(IfElse stmt);
+    }
+
+    public interface IVisitor<out TR>
+    {
+        TR VisitAssignVariable(AssignVariable stmt);
+        TR VisitGotoStoryAct(GotoStoryAct stmt);
+        TR VisitIfElse(IfElse stmt);
     }
 
     public abstract void Accept(IVoidVisitor visitor);
+    public abstract TR Accept<TR>(IVisitor<TR> visitor);
 }
 
 // Concrete implementations
 [method: JsonConstructor]
-public class AssignVariableStatement(string name, Expression value) : Statement
+public class AssignVariable(string name, Expression value) : Statement
 {
     public string Name { get; private set; } = name;
 
     public Expression Value { get; private set; } = value;
 
-    public AssignVariableStatement(string name, bool value) : this(
+    public AssignVariable(string name, bool value) : this(
         name,
         new Literal(value))
     { }
@@ -39,10 +47,15 @@ public class AssignVariableStatement(string name, Expression value) : Statement
     {
         visitor.VisitAssignVariable(this);
     }
+
+    public override TR Accept<TR>(IVisitor<TR> visitor)
+    {
+        return visitor.VisitAssignVariable(this);
+    }
 }
 
 [method: JsonConstructor]
-public class GotoStoryActStatement(int storyActId) : Statement
+public class GotoStoryAct(int storyActId) : Statement
 {
     public int StoryActId { get; private set; } = storyActId;
 
@@ -50,10 +63,18 @@ public class GotoStoryActStatement(int storyActId) : Statement
     {
         visitor.VisitGotoStoryAct(this);
     }
+
+    public override TR Accept<TR>(IVisitor<TR> visitor)
+    {
+        return visitor.VisitGotoStoryAct(this);
+    }
 }
 
 [method: JsonConstructor]
-public class IfElseStatement(Expression condition, List<Statement> ifBranch, List<Statement> elseBranch) : Statement
+public class IfElse(
+    Expression condition,
+    List<Statement> ifBranch,
+    List<Statement> elseBranch) : Statement
 {
     public Expression Condition { get; private set; } = condition;
     public List<Statement> IfBranch { get; private set; } = ifBranch;
@@ -62,5 +83,10 @@ public class IfElseStatement(Expression condition, List<Statement> ifBranch, Lis
     public override void Accept(IVoidVisitor visitor)
     {
         visitor.VisitIfElse(this);
+    }
+
+    public override TR Accept<TR>(IVisitor<TR> visitor)
+    {
+        return visitor.VisitIfElse(this);
     }
 }
