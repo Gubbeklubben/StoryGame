@@ -12,7 +12,7 @@ namespace api.Controllers;
 [Route("api/stories")]
 public class StoryController(
     IStoryRepository storyRepo,
-    IStoryValidator storyValidator,
+    IStoryAnalyser storyAnalyser,
     IUploadService uploadService,
     ILogger<StoryController> logger) : ControllerBase
 {
@@ -87,8 +87,8 @@ public class StoryController(
     }
 
     //[Authorize]
-    [HttpGet("{storyId:int}/semantic-validation")]
-    public async Task<ActionResult<StaticAnalysisResultDto>> GetSemanticValidation(int storyId)
+    [HttpGet("{storyId:int}/static-analysis")]
+    public async Task<ActionResult<StaticAnalysisResultDto>> GetStaticAnalysis(int storyId)
     {
         var story = await storyRepo.FindStory(
             storyId, includeStoryActs: true, includeChoices: true);
@@ -96,7 +96,7 @@ public class StoryController(
         if (story == null)
             return StoryNotFound(storyId);
 
-        var errors = storyValidator.Validate(story);
+        var errors = storyAnalyser.Analyse(story);
         
         return Ok(new StaticAnalysisResultDto(storyId, errors.Count == 0, errors));
     }

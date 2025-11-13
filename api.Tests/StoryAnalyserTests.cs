@@ -7,13 +7,13 @@ using Xunit.Abstractions;
 
 namespace api.Tests;
 
-public sealed class StoryValidatorTests : IDisposable
+public sealed class StoryAnalyserTests : IDisposable
 {
     private readonly ITestOutputHelper _output;
     private readonly StoryDbContext _context;
 
     // Constructor runs once per test method
-    public StoryValidatorTests(ITestOutputHelper output)
+    public StoryAnalyserTests(ITestOutputHelper output)
     {
         _output = output;
         var builder = new DbContextOptionsBuilder<StoryDbContext>();
@@ -61,8 +61,8 @@ public sealed class StoryValidatorTests : IDisposable
 
     private IReadOnlyList<Error> RunValidator(Story story)
     {
-        var validator = new StoryValidator(new ChoiceCfgBuilder());
-        var errors = validator.Validate(story);
+        var validator = new StoryAnalyser(new ChoiceCfgBuilder());
+        var errors = validator.Analyse(story);
         
         foreach (var err in errors)
             _output.WriteLine(err.ToString());

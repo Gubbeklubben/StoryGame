@@ -4,14 +4,14 @@ using api.StaticAnalysis;
 
 namespace api.Services;
 
-public class StoryValidator(IChoiceCfgBuilder choiceCfgBuilder) :
-    IStoryValidator, Statement.IVisitor<string>, Expression.IVisitor<string>
+public class StoryAnalyser(IChoiceCfgBuilder choiceCfgBuilder) :
+    IStoryAnalyser, Statement.IVisitor<string>, Expression.IVisitor<string>
 {
     private readonly List<Error> _errors = [];
     private readonly DirectedGraph<StoryAct> _storyGraph = new();
     private readonly HashSet<int> _targetedStoryActs = [];
 
-    public IReadOnlyList<Error> Validate(Story story)
+    public IReadOnlyList<Error> Analyse(Story story)
     {
         if (story.RootStoryActId == null)
             _errors.Add(MissingRootStoryAct());
