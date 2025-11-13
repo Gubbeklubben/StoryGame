@@ -11,11 +11,6 @@ namespace api.Services;
  *
  * Creativity and the complexity of enabling UI support are the
  * main limiting factors wrt expanding the language.
- *
- * The use of the visitor design pattern is justified by the
- * need to implement static analysis to enforce some language semantics
- * before making a story playable. This is work in progress and not
- * included in oblig2.
  */
 public class GameEngine :
     IGameEngine,
@@ -23,20 +18,24 @@ public class GameEngine :
     Expression.IVisitor<bool>
 {
     private GameState? _gameState;
-    private class StopExecution : Exception;
+    private bool _stopExecution;
     
-    public void ExecuteChoice(Choice choice, GameState gameState)
+    public void Execute(IEnumerable<Statement> statements, GameState gameState)
     {
         _gameState = gameState;
-        Execute(choice.Statements);
+        Execute(statements);
         _gameState = null;
     }
 
     private void Execute(IEnumerable<Statement> statements)
     {
         foreach (var stmt in statements)
-            try { Execute(stmt); }
-            catch (StopExecution) { return; }
+        {
+            if (_stopExecution)
+                break;
+            
+            Execute(stmt);
+        }
     }
 
     private void Execute(Statement stmt)
@@ -57,7 +56,7 @@ public class GameEngine :
     public void VisitGotoStoryAct(GotoStoryAct stmt)
     {
         _gameState!.CurrentActId = stmt.StoryActId;
-        throw new StopExecution();
+        _stopExecution = true;
     }
 
     public void VisitIfElse(IfElse stmt)
