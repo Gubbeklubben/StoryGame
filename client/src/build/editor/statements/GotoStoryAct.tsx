@@ -1,13 +1,13 @@
 import type { GotoStoryActStatement } from "../../../types";
 import { Link } from 'react-router-dom';
-import { useBuilderContext } from '../../BuilderContext';
+import { useBuildContext } from '../../BuildContext';
 interface GotoStoryActProps {
     statement: GotoStoryActStatement;
 }
 
 export const GotoStoryAct: React.FC<GotoStoryActProps> = ({ statement }) => {
 
-    const { storyActs } = useBuilderContext(); 
+    const { storyActs } = useBuildContext(); 
 
     return (
         <div className="col-auto">

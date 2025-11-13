@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import { fetchStoryFull, getStoryAct } from './BuildService';
 import type { StoryActFull, StoryActMinimal } from '../types';
 import StoryActEditorDisplay from './StoryActEditorDisplay';
-import { BuilderContext } from './BuilderContext';
+import { BuildContext } from './BuildContext';
 
 /**
  * "Container"-component for EditStoryAct page.
@@ -49,9 +49,9 @@ const EditStoryAct = () => {
         return <div>Story Act not found.</div>;
 
     return (
-        <BuilderContext.Provider value={{ storyActs: storyActsList }}>
+        <BuildContext.Provider value={{ storyActs: storyActsList }}>
             <StoryActEditorDisplay act={act} />
-        </BuilderContext.Provider>
+        </BuildContext.Provider>
     );
 };
 
