@@ -3,11 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import StoryList from '../../shared/StoryList';
 import * as SharedService from '../../shared/SharedService';
 import * as BuildService from '../BuildService';
-import type { Story } from '../../types';
+import type { StoryMinimalDto } from '@/api';
 
 const BuildIndex = () => {
     const [isCreating, setIsCreating] = useState(false);
-    const [stories, setStories] = useState<Story[]>([]);
+    const [stories, setStories] = useState<StoryMinimalDto[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const navigate = useNavigate();

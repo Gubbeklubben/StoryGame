@@ -1,9 +1,9 @@
-import type { Story } from '../types/game';
+import type { StoryMinimalDto } from '@/api';
 import StoryCard from '../shared/StoryCard';
 
-type Props = {
-    stories: Story[];
-    mode?: 'game' | 'build';
+type StoryListProps = {
+    stories: StoryMinimalDto[];
+    mode: 'game' | 'build';
     heading?: string;
     emptyMessage?: string;
 };
@@ -13,7 +13,7 @@ const StoryList = ({
     mode,
     heading,
     emptyMessage
-}: Props) => {
+}: StoryListProps) => {
     if (!stories) {
         // Global loader handles the overlay; return null to avoid duplicates
         return null;

@@ -2,6 +2,7 @@ using System.Text;
 using api.DAL;
 using api.Handlers;
 using api.Models;
+using api.SchemaFilters;
 using api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -14,7 +15,9 @@ builder.Services.AddEndpointsApiExplorer();
 
 builder.Services.AddSwaggerGen(c =>
 {
-    c.SchemaFilter<api.SchemaFilters.JsonPolymorphicSchemaFilter>();
+    c.SupportNonNullableReferenceTypes();
+    c.SchemaFilter<JsonPolymorphicSchemaFilter>();
+    c.SchemaFilter<RequiredSchemaFilter>();
 });
 
 builder.Services.AddControllers()

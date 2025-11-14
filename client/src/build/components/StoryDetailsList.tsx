@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { StoryActMinimal } from '../../types';
+import type { StoryActMinimalDto } from '@/api';
 import { addNewStoryAct, fetchStoryFull } from '../BuildService';
 
 interface StoryDetailsListProps {
@@ -9,7 +9,7 @@ interface StoryDetailsListProps {
 }
 
 const StoryDetailsList = ({ storyId, activeStoryActId }: StoryDetailsListProps) => {
-    const [storyActs, setStoryActs] = useState<StoryActMinimal[]>([]);
+    const [storyActs, setStoryActs] = useState<StoryActMinimalDto[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const navigate = useNavigate();

@@ -3,7 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export type CreateStoryDto = {
-    title?: string | null;
+    title: string;
     description?: string | null;
 };
 

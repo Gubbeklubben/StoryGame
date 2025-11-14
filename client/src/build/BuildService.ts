@@ -1,11 +1,11 @@
-import type { StoryActMinimal, StoryFull, StoryActFull, UpdateStoryDto, CreateStoryDto, StoryMinimal } from '../types';
+import type { ChoiceDto, CreateStoryDto, StoryActFullDto, StoryActMinimalDto, StoryFullDto, StoryMinimalDto, UpdateChoiceDto, UpdateStoryActDto, UpdateStoryDto } from '@/api';
 import apiFetch from '../utils/apiFetch';
 import { getAuthHeaders } from '../utils/authHeaders';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
 
-export const createStory = async (data: CreateStoryDto): Promise<StoryMinimal> => {
-    return await apiFetch<StoryMinimal>(
+export const createStory = async (data: CreateStoryDto): Promise<StoryMinimalDto> => {
+    return await apiFetch<StoryMinimalDto>(
         `${API_URL}/api/stories`,
         {
             method: 'POST',
@@ -17,8 +17,8 @@ export const createStory = async (data: CreateStoryDto): Promise<StoryMinimal> =
         });
 }
 
-export const fetchStoryFull = async (storyId: number): Promise<StoryFull> => {
-    return await apiFetch<StoryFull>(
+export const fetchStoryFull = async (storyId: number): Promise<StoryFullDto> => {
+    return await apiFetch<StoryFullDto>(
         `${API_URL}/api/stories/${storyId}`,
         {
             method: 'GET',
@@ -26,16 +26,8 @@ export const fetchStoryFull = async (storyId: number): Promise<StoryFull> => {
         });
 }
 
-export const getStoryAct = async (storyId: number, storyActId: number): Promise<StoryActFull> => {
-    const url = `${API_URL}/api/stories/${storyId}/story-acts/${storyActId}`;
-    return apiFetch<StoryActFull>(url, {
-        method: 'GET',
-        headers: getAuthHeaders(),
-    });
-}
-
-export const addNewStoryAct = async (storyId: number): Promise<StoryActMinimal> => {
-    return await apiFetch<StoryActMinimal>(
+export const addNewStoryAct = async (storyId: number): Promise<StoryActMinimalDto> => {
+    return await apiFetch<StoryActMinimalDto>(
         `${API_URL}/api/stories/${storyId}/story-acts`,
         {
             method: 'POST',
@@ -73,3 +65,54 @@ export const setRootStoryAct = async (storyId: number, storyActId: number): Prom
             body: JSON.stringify(storyActId)
         });
 }
+
+export const getStoryAct = async (storyId: number, storyActId: number): Promise<StoryActFullDto> => {
+    const url = `${API_URL}/api/stories/${storyId}/story-acts/${storyActId}`;
+    return apiFetch<StoryActFullDto>(url, {
+        method: 'GET',
+        headers: getAuthHeaders(),
+    });
+};
+
+export const updateStoryAct = async (storyId: number, storyActId: number, data: UpdateStoryActDto): Promise<void> => {
+    const url = `${API_URL}/api/stories/${storyId}/story-acts/${storyActId}`;
+    await apiFetch(url, {
+        method: 'PATCH',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(data)
+    });
+};
+
+export const deleteStoryAct = async (storyId: number, storyActId: number): Promise<void> => {
+    const url = `${API_URL}/api/stories/${storyId}/story-acts/${storyActId}`;
+    await apiFetch(url, {
+        method: 'DELETE',
+        headers: getAuthHeaders()
+    });
+};
+
+export const addChoice = async (storyId: number, storyActId: number, choiceText: string): Promise<ChoiceDto> => {
+    const url = `${API_URL}/api/stories/${storyId}/story-acts/${storyActId}/choices`;
+    return apiFetch(url, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ text: choiceText })
+    });
+};
+
+export const updateChoice = async (storyId: number, storyActId: number, choiceId: number, data: UpdateChoiceDto): Promise<void> => {
+    const url = `${API_URL}/api/stories/${storyId}/story-acts/${storyActId}/choices/${choiceId}`;
+    return apiFetch(url, {
+        method: 'PUT',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(data)
+    });
+};
+
+export const deleteChoice = async (storyId: number, storyActId: number, choiceId: number): Promise<void> => {
+    const url = `${API_URL}/api/stories/${storyId}/story-acts/${storyActId}/choices/${choiceId}`;
+    return apiFetch(url, {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+    });
+};

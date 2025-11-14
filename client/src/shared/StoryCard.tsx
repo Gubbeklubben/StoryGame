@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import type { Story } from '../types';
+import type { StoryMinimalDto } from '@/api';
 import { useNavigate } from 'react-router-dom';
 import { startGame } from '../game/GameService';
 import { ApiError } from '../utils/apiFetch';
 
 type Props = {
-    story: Story;
-    mode?: 'game' | 'build';
+    story: StoryMinimalDto;
+    mode: 'game' | 'build';
 };
 
 const StoryCard: React.FC<Props> = ({ story, mode }) => {

@@ -1,7 +1,7 @@
-import type { AssignVariableStatement } from '../../../../types';
+import type { AssignVariable } from '@/api';
 
 interface AssignVariableEditorProps {
-    statement: AssignVariableStatement;
+    statement: AssignVariable;
 }
 
 const AssignVariableEditor: React.FC<AssignVariableEditorProps> = ({ statement }) => {

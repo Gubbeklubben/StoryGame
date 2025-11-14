@@ -3,7 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export type StoryActMinimalDto = {
-    storyActId?: number;
-    title?: string | null;
+    storyActId: number;
+    title: string;
 };
 

@@ -3,6 +3,9 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { Literal } from './Literal';
-import type { Variable } from './Variable';
-export type Expression = (Literal | Variable);
+export type AssignVariable = {
+    name: string;
+    value: Literal;
+    readonly statementType: 'AssignVariable';
+};
 

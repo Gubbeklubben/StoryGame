@@ -30,7 +30,7 @@ public class StoryController(
         return CreatedAtAction(
             nameof(GetStory),
             new {storyId = story.StoryId},
-            new StoryMinimalDto(story.StoryId, story.Title));
+            new StoryMinimalDto(story.StoryId, story.Title, story.Description));
     }
     
     [HttpGet]
@@ -38,7 +38,7 @@ public class StoryController(
     {
         var stories = await storyRepo.GetAllStories();
         var dto = stories.Select(story =>
-            new StoryMinimalDto(story.StoryId, story.Title));
+            new StoryMinimalDto(story.StoryId, story.Title, story.Description));
         
         return Ok(dto);
     }

@@ -1,4 +1,4 @@
-import type { LoginDto, RegisterDto, UserInfoDto } from '../types/auth';
+import type { LoginDto, RegisterDto, UserInfoDto } from '@/api';
 import apiFetch from '../utils/apiFetch';
 import { getAuthHeaders } from '../utils/authHeaders';
 

@@ -4,8 +4,8 @@
 /* eslint-disable */
 import type { Statement } from './Statement';
 export type ChoiceDto = {
-    choiceId?: number;
-    text?: string | null;
-    statements?: Array<Statement> | null;
+    choiceId: number;
+    text: string;
+    statements: Array<Statement>;
 };
 

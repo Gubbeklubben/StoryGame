@@ -1,11 +1,11 @@
 
 import StoryList from '../shared/StoryList';
 import * as SharedService from '../shared/SharedService';
-import type { Story } from '../types';
+import type { StoryMinimalDto } from '@/api';
 import { useEffect, useState } from 'react';
 
 export const GameIndex = () => {
-    const [stories, setStories] = useState<Story[]>([]);
+    const [stories, setStories] = useState<StoryMinimalDto[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 

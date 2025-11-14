@@ -3,8 +3,8 @@
 /* tslint:disable */
 /* eslint-disable */
 export type RegisterDto = {
-    username?: string | null;
-    password?: string | null;
-    email?: string | null;
+    username: string;
+    password: string;
+    email: string;
 };
 

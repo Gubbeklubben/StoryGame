@@ -1,4 +1,4 @@
-import ChooserCards from "../shared/ChooserCards";
+import ChooserCards from '@/shared/ChooserCards';
 
 const Home = () => {
     return <>

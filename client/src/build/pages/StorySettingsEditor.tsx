@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { fetchStoryFull, updateStory, deleteStory, setRootStoryAct } from '../BuildService';
-import type { StoryActMinimal, StoryFull } from '../../types';
+import type { StoryActMinimalDto, StoryFullDto } from '@/api';
 
 const StorySettingsEditor = () => {
     const storyId = Number(useParams().storyId);
     const navigate = useNavigate();
 
-    const [story, setStory] = useState<StoryFull | null>(null);
+    const [story, setStory] = useState<StoryFullDto | null>(null);
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState<string | null>('');
     const [rootStoryActId, setRootStoryActId] = useState<number | null>(null);
@@ -24,7 +24,7 @@ const StorySettingsEditor = () => {
                 if (ignore) return;
                 setStory(data);
                 setTitle(data.title);
-                setDescription(data.description);
+                setDescription(data.description ?? '');
                 setRootStoryActId(data.rootStoryActId ?? null);
             } catch (err) {
                 console.error(err);
@@ -124,7 +124,7 @@ const StorySettingsEditor = () => {
             ) : (
                 <select id="rootSelect" className="form-select" value={rootStoryActId ?? ''} onChange={handleRootChange}>
                     <option value="" disabled>Select root act…</option>
-                    {story.storyActs.map((act: StoryActMinimal) => (
+                    {story.storyActs.map((act: StoryActMinimalDto) => (
                         <option key={act.storyActId} value={act.storyActId}>{act.title}</option>
                     ))}
                 </select>

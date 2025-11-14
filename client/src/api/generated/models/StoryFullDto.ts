@@ -4,10 +4,10 @@
 /* eslint-disable */
 import type { StoryActMinimalDto } from './StoryActMinimalDto';
 export type StoryFullDto = {
-    storyId?: number;
-    title?: string | null;
+    storyId: number;
+    title: string;
     description?: string | null;
-    storyActs?: Array<StoryActMinimalDto> | null;
+    storyActs: Array<StoryActMinimalDto>;
     rootStoryActId?: number | null;
 };
 

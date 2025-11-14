@@ -1,9 +1,9 @@
-import type { GotoStoryActStatement } from "../../../../types";
+import type { GotoStoryAct } from '@/api';
 import { Link } from 'react-router-dom';
 import { useBuildContext } from '../../../BuildContext';
 
 interface GotoStoryActEditorProps {
-    statement: GotoStoryActStatement;
+    statement: GotoStoryAct;
 }
 
 export const GotoStoryActEditor: React.FC<GotoStoryActEditorProps> = ({ statement }) => {

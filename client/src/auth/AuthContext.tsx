@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { jwtDecode } from 'jwt-decode';
-import type { LoginDto } from '../types/auth';
+import type { LoginDto } from '@/api';
 import type { User } from '../types/user';
 import * as authService from './AuthService';
 

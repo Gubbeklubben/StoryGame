@@ -11,7 +11,7 @@ import 'bootstrap-icons/font/bootstrap-icons.css';
 import './site.css';
 import './site.retro.css';
 
-import App from './App.tsx';
+import App from './App';
 
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
