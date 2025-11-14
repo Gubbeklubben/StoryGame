@@ -1,12 +1,12 @@
 import { Routes, Route, Outlet, useParams } from 'react-router-dom';
-import EditStory from './EditStory';
-import EditStoryAct from './EditStoryAct';
-import StoryDetailsList from './StoryDetailsList';
-import BuildIndex from './BuildIndex';
+import StorySettingsEditor from './pages/StorySettingsEditor';
+import StoryActEditor from './pages/StoryActEditor';
+import StoryDetailsList from './components/StoryDetailsList';
+import BuildIndex from './pages/BuildIndex';
 import PageNotFound from '../shared/PageNotFound';
 
 // Layout with sidebar for story editing pages
-const BuildEditLayout = () => {
+const BuildEditorLayout = () => {
     const params = useParams();
     const storyId = Number(params.storyId);
     const storyActId = Number(params.storyActId);
@@ -25,16 +25,16 @@ const BuildEditLayout = () => {
     );
 };
 
-const Build = () => {
+const BuildRoutes = () => {
     return (
         <Routes>
             {/* Index route - shows list of all stories with "New Story" button */}
             <Route index element={<BuildIndex />} />
             
             {/* Edit routes with sidebar */}
-            <Route path="stories/:storyId" element={<BuildEditLayout />}>
-                <Route index element={<EditStory />} />
-                <Route path="acts/:storyActId" element={<EditStoryAct />} />
+            <Route path="stories/:storyId" element={<BuildEditorLayout />}>
+                <Route index element={<StorySettingsEditor />} />
+                <Route path="acts/:storyActId" element={<StoryActEditor />} />
             </Route>
             
             <Route path="*" element={<PageNotFound />} />
@@ -42,4 +42,4 @@ const Build = () => {
     );
 };
 
-export default Build;
+export default BuildRoutes;

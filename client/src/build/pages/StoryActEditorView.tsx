@@ -1,12 +1,12 @@
 import React from 'react';
-import type { StoryActFull } from '../types';
-import { ChoiceDisplay } from './editor/ChoiceDisplay';
+import type { StoryActFull } from '../../types';
+import { ChoiceEditor } from '../components/ChoiceEditor';
 
-interface DisplayProps {
+interface StoryActEditorViewProps {
     act: StoryActFull;
 }
 
-const StoryActEditorDisplay: React.FC<DisplayProps> = ({ act }) => {
+const StoryActEditorView: React.FC<StoryActEditorViewProps> = ({ act }) => {
     return <>
         <h1 className="h3">Editing Story Act</h1>
 
@@ -44,7 +44,7 @@ const StoryActEditorDisplay: React.FC<DisplayProps> = ({ act }) => {
                 <div id="choices-container" className="d-flex flex-column gap-2">
                     {act.choices && act.choices.length > 0 ? (
                         act.choices.map((choice, index) => (
-                            <ChoiceDisplay key={choice.choiceId} choice={choice} index={index} />
+                            <ChoiceEditor key={choice.choiceId} choice={choice} index={index} />
                         ))
                     ) : (
                         <p className="fst-italic">No choices for this act (this is an ending).</p>
@@ -64,4 +64,4 @@ const StoryActEditorDisplay: React.FC<DisplayProps> = ({ act }) => {
     </>;
 };
 
-export default StoryActEditorDisplay;
+export default StoryActEditorView;

@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { fetchStoryFull, getStoryAct } from './BuildService';
-import type { StoryActFull, StoryActMinimal } from '../types';
-import StoryActEditorDisplay from './StoryActEditorDisplay';
-import { BuildContext } from './BuildContext';
+import { fetchStoryFull, getStoryAct } from '../BuildService';
+import type { StoryActFull, StoryActMinimal } from '../../types';
+import StoryActEditorView from './StoryActEditorView';
+import { BuildContext } from '../BuildContext';
 
 /**
  * "Container"-component for EditStoryAct page.
  * Fetches data and passes into <Outlet /> in BuildLayout.
  */
-const EditStoryAct = () => {
+const StoryActEditor = () => {
     const params = useParams();
     const storyId = Number(params.storyId);
     const storyActId = Number(params.storyActId);
@@ -50,9 +50,9 @@ const EditStoryAct = () => {
 
     return (
         <BuildContext.Provider value={{ storyActs: storyActsList }}>
-            <StoryActEditorDisplay act={act} />
+            <StoryActEditorView act={act} />
         </BuildContext.Provider>
     );
 };
 
-export default EditStoryAct;
+export default StoryActEditor;

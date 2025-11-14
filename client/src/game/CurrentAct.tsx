@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Act, Choice } from '../types/act';
 import { getCurrentGameState, executeChoice } from './GameService';
-import CurrentActDisplay from './CurrentActDisplay';
+import CurrentActView from './CurrentActView';
 
 /**
  * This is the "smart" container component for the game screen.
@@ -61,7 +61,7 @@ const CurrentAct = () => {
     }
 
     return (
-        <CurrentActDisplay
+        <CurrentActView
             act={act}
             onChoiceSelected={handleChoiceSelected}
         />

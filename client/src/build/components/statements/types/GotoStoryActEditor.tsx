@@ -1,12 +1,12 @@
-import type { GotoStoryActStatement } from "../../../types";
+import type { GotoStoryActStatement } from "../../../../types";
 import { Link } from 'react-router-dom';
-import { useBuildContext } from '../../BuildContext';
+import { useBuildContext } from '../../../BuildContext';
 
-interface GotoStoryActProps {
+interface GotoStoryActEditorProps {
     statement: GotoStoryActStatement;
 }
 
-export const GotoStoryAct: React.FC<GotoStoryActProps> = ({ statement }) => {
+export const GotoStoryActEditor: React.FC<GotoStoryActEditorProps> = ({ statement }) => {
 
     const { storyActs } = useBuildContext();
 
@@ -42,4 +42,4 @@ export const GotoStoryAct: React.FC<GotoStoryActProps> = ({ statement }) => {
     );
 };
 
-export default GotoStoryAct;
+export default GotoStoryActEditor;
