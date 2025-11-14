@@ -1,4 +1,15 @@
-import type { ChoiceDto, CreateStoryDto, StoryActFullDto, StoryActMinimalDto, StoryFullDto, StoryMinimalDto, UpdateChoiceDto, UpdateStoryActDto, UpdateStoryDto } from '@/api';
+import type {
+    ChoiceDto,
+    CreateStoryDto,
+    CreateStoryActDto,
+    StoryActFullDto,
+    StoryActMinimalDto,
+    StoryFullDto,
+    StoryMinimalDto,
+    UpdateChoiceDto,
+    UpdateStoryActDto,
+    UpdateStoryDto
+} from '@/api';
 import apiFetch from '../utils/apiFetch';
 import { getAuthHeaders } from '../utils/authHeaders';
 
@@ -10,10 +21,7 @@ export const createStory = async (data: CreateStoryDto): Promise<StoryMinimalDto
         {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
-            body: JSON.stringify({
-                title: data.title,
-                description: data.description ?? null
-            })
+            body: JSON.stringify(data)
         });
 }
 
@@ -42,10 +50,7 @@ export const updateStory = async (storyId: number, data: UpdateStoryDto): Promis
         {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
-            body: JSON.stringify({
-                title: data.title ?? null,
-                description: data.description ?? null
-            })
+            body: JSON.stringify(data)
         });
 }
 
@@ -54,15 +59,6 @@ export const deleteStory = async (storyId: number): Promise<void> => {
         {
             method: 'DELETE',
             headers: getAuthHeaders()
-        });
-}
-
-export const setRootStoryAct = async (storyId: number, storyActId: number): Promise<void> => {
-    await apiFetch(`${API_URL}/api/stories/${storyId}/root-story-act`,
-        {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
-            body: JSON.stringify(storyActId)
         });
 }
 
