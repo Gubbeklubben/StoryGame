@@ -1,31 +1,29 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { fetchStoryFull, updateStory, deleteStory, setRootStoryAct } from '../BuildService';
-import type { StoryActMinimalDto, StoryFullDto } from '@/api';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { getStory, updateStory, deleteStory } from '../BuildService';
+import type { StoryFullDto, UpdateStoryDto } from '@/api';
+import type { NonNullPartial } from '@/types/utils';
+import StorySettingsEditorView from './StorySettingsEditorView';
 
 const StorySettingsEditor = () => {
     const storyId = Number(useParams().storyId);
-    const navigate = useNavigate();
 
     const [story, setStory] = useState<StoryFullDto | null>(null);
-    const [title, setTitle] = useState('');
-    const [description, setDescription] = useState<string | null>('');
-    const [rootStoryActId, setRootStoryActId] = useState<number | null>(null);
-    const [saving, setSaving] = useState(false);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+
+    const navigate = useNavigate();
+    const location = useLocation();
+    const successMessage = location.state?.message;
 
     useEffect(() => {
         let ignore = false;
         const load = async () => {
             try {
                 setLoading(true);
-                const data = await fetchStoryFull(storyId);
+                const data = await getStory(storyId);
                 if (ignore) return;
                 setStory(data);
-                setTitle(data.title);
-                setDescription(data.description ?? '');
-                setRootStoryActId(data.rootStoryActId ?? null);
             } catch (err) {
                 console.error(err);
                 setError(`Failed to get story: ${err instanceof Error ? err.message : err}`);
@@ -37,16 +35,14 @@ const StorySettingsEditor = () => {
         return () => { ignore = true; };
     }, [storyId]);
 
-    const handleSave = async (e: React.FormEvent) => {
-        e.preventDefault();
+    if (!story) return null;
+    
+    const handleUpdate = (patch: NonNullPartial<UpdateStoryDto>) => {
         try {
-            setSaving(true);
-            await updateStory(storyId, { title, description });
+            setStory(prev => ({...prev!, ...patch}));
+            updateStory(storyId, patch); //TODO: debounce
         } catch (err) {
-            console.error(err);
-            setError(`Failed to save story: ${err instanceof Error ? err.message : err}`);
-        } finally {
-            setSaving(false);
+            setError(`Failed to update story settings: ${err instanceof Error ? err.message : err}`);
         }
     };
 
@@ -61,17 +57,6 @@ const StorySettingsEditor = () => {
         }
     };
 
-    const handleRootChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
-        const newRootId = Number(e.target.value);
-        try {
-            await setRootStoryAct(storyId, newRootId);
-            setRootStoryActId(newRootId);
-        } catch (err) {
-            console.error(err);
-            setError(`Failed to set root act: ${err instanceof Error ? err.message : err}`);
-        }
-    };
-
     if (loading) {
         return <div className="container"><p className="text-muted">Loading story…</p></div>;
     }
@@ -80,58 +65,14 @@ const StorySettingsEditor = () => {
         return <div className="container"><div className="alert alert-danger">{error}</div></div>;
     }
 
-    if (!story) return null;
-
-    return <>
-        <div className="d-flex gap-3 align-items-center mb-3">
-            <h1 className="h3 mb-0">Story Settings</h1>
-            <button type="button" onClick={handleDelete} className="btn btn-sm btn-danger">Delete Story</button>
-        </div>
-
-        <form onSubmit={handleSave} className="mb-3">
-            <div className="d-grid gap-2">
-                <div>
-                    <label className="form-label">Title</label>
-                    <input
-                        value={title}
-                        onChange={e => setTitle(e.target.value)}
-                        className="form-control"
-                        required
-                    />
-                </div>
-                <div>
-                    <label className="form-label">Description</label>
-                    <textarea
-                        value={description ?? ''}
-                        onChange={e => setDescription(e.target.value)}
-                        className="form-control"
-                        maxLength={2000}
-                    />
-                    <div className="form-text">Max 2000 characters.</div>
-                </div>
-                <div>
-                    <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Saving…' : 'Save Changes'}</button>
-                </div>
-            </div>
-        </form>
-
-        <div className="mt-3">
-            <label className="form-label" htmlFor="rootSelect">Root Act</label>
-            {story.storyActs.length === 0 ? (
-                <select id="rootSelect" className="form-select" disabled>
-                    <option>No acts yet</option>
-                </select>
-            ) : (
-                <select id="rootSelect" className="form-select" value={rootStoryActId ?? ''} onChange={handleRootChange}>
-                    <option value="" disabled>Select root act…</option>
-                    {story.storyActs.map((act: StoryActMinimalDto) => (
-                        <option key={act.storyActId} value={act.storyActId}>{act.title}</option>
-                    ))}
-                </select>
-            )}
-            <div className="form-text">Select the starting act for this story.</div>
-        </div>
-    </>;
+    return (
+        <StorySettingsEditorView
+            story={story}
+            onUpdate={handleUpdate}
+            onDelete={handleDelete}
+            successMessage={successMessage}
+        />
+    );
 };
 
 export default StorySettingsEditor;

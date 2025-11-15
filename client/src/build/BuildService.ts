@@ -25,24 +25,13 @@ export const createStory = async (data: CreateStoryDto): Promise<StoryMinimalDto
         });
 }
 
-export const fetchStoryFull = async (storyId: number): Promise<StoryFullDto> => {
+export const getStory = async (storyId: number): Promise<StoryFullDto> => {
     return await apiFetch<StoryFullDto>(
         `${API_URL}/api/stories/${storyId}`,
         {
             method: 'GET',
             headers: getAuthHeaders()
         });
-}
-
-export const addNewStoryAct = async (storyId: number): Promise<StoryActMinimalDto> => {
-    return await apiFetch<StoryActMinimalDto>(
-        `${API_URL}/api/stories/${storyId}/story-acts`,
-        {
-            method: 'POST',
-            headers: getAuthHeaders(),
-            body: JSON.stringify({ title: 'New Act', description: '' })
-        }
-    );
 }
 
 export const updateStory = async (storyId: number, data: UpdateStoryDto): Promise<void> => {
@@ -60,6 +49,17 @@ export const deleteStory = async (storyId: number): Promise<void> => {
             method: 'DELETE',
             headers: getAuthHeaders()
         });
+}
+
+export const addStoryAct = async (storyId: number, data: CreateStoryActDto): Promise<StoryActMinimalDto> => {
+    return await apiFetch<StoryActMinimalDto>(
+        `${API_URL}/api/stories/${storyId}/story-acts`,
+        {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify(data)
+        }
+    );
 }
 
 export const getStoryAct = async (storyId: number, storyActId: number): Promise<StoryActFullDto> => {
