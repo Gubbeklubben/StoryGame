@@ -340,7 +340,7 @@ public class StoryController(
     }
     
     [Authorize]
-    [HttpPut("{storyId:int}/story-acts/{storyActId:int}/choices/{choiceId:int}")]
+    [HttpPatch("{storyId:int}/story-acts/{storyActId:int}/choices/{choiceId:int}")]
     public async Task<IActionResult> UpdateChoice(
         int storyId,
         int storyActId,

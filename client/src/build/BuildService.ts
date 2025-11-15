@@ -99,7 +99,7 @@ export const addChoice = async (storyId: number, storyActId: number, choiceText:
 export const updateChoice = async (storyId: number, storyActId: number, choiceId: number, data: UpdateChoiceDto): Promise<void> => {
     const url = `${API_URL}/api/stories/${storyId}/story-acts/${storyActId}/choices/${choiceId}`;
     return apiFetch(url, {
-        method: 'PUT',
+        method: 'PATCH',
         headers: getAuthHeaders(),
         body: JSON.stringify(data)
     });
