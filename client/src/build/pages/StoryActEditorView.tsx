@@ -1,14 +1,32 @@
 import React from 'react';
-import type { StoryActFullDto } from '@/api';
-import { ChoiceEditor } from '../components/ChoiceEditor';
+import type { StoryActFullDto, UpdateStoryActDto, UpdateChoiceDto } from '@/api';
+import type { NonNullPartial } from '@/types/utils';
+import ChoiceListEditor from '../components/ChoiceListEditor';
 
 interface StoryActEditorViewProps {
     act: StoryActFullDto;
+    onUpdateAct: (patch: NonNullPartial<UpdateStoryActDto>) => void;
+    onDeleteAct: () => void;
+    onAddChoice: () => void;
+    onUpdateChoice: (choiceId: number, patch: NonNullPartial<UpdateChoiceDto>) => void;
+    onDeleteChoice: (choiceId: number) => void;
 }
 
-const StoryActEditorView: React.FC<StoryActEditorViewProps> = ({ act }) => {
+const StoryActEditorView: React.FC<StoryActEditorViewProps> = ({
+    act,
+    onUpdateAct,
+    onDeleteAct,
+    onAddChoice,
+    onUpdateChoice,
+    onDeleteChoice,
+}) => {
     return <>
-        <h1 className="h3">Editing Story Act</h1>
+        <div className="d-flex justify-content-between align-items-center">
+            <h1 className="h3">Editing Act</h1>
+            <button type="button" className="btn btn-sm btn-danger" onClick={onDeleteAct}>
+                Delete Act
+            </button>
+        </div>
 
         <div className="d-grid gap-3">
             <div className="p-3 border rounded d-grid gap-2">
@@ -16,6 +34,7 @@ const StoryActEditorView: React.FC<StoryActEditorViewProps> = ({ act }) => {
                     <label>Title</label>
                     <input
                         value={act.title}
+                        onChange={(e) => onUpdateAct({ title: e.target.value })}
                         className="form-control"
                     />
                 </div>
@@ -23,6 +42,7 @@ const StoryActEditorView: React.FC<StoryActEditorViewProps> = ({ act }) => {
                     <label>Description</label>
                     <textarea
                         value={act.description ?? ''}
+                        onChange={(e) => onUpdateAct({ description: e.target.value })}
                         className="form-control"
                     />
                 </div>
@@ -39,27 +59,12 @@ const StoryActEditorView: React.FC<StoryActEditorViewProps> = ({ act }) => {
                 )*/}
             </div>
 
-            <div>
-                <h4>Choices</h4>
-                <div id="choices-container" className="d-flex flex-column gap-2">
-                    {act.choices && act.choices.length > 0 ? (
-                        act.choices.map((choice, index) => (
-                            <ChoiceEditor key={choice.choiceId} choice={choice} index={index} />
-                        ))
-                    ) : (
-                        <p className="fst-italic">No choices for this act (this is an ending).</p>
-                    )}
-                </div>
-            </div>
-
-            <div className="d-flex gap-2">
-                <button type="button" className="btn btn-primary">
-                    Add New Choice
-                </button>
-                <button type="button" className="btn btn-danger">
-                    Delete Act
-                </button>
-            </div>
+            <ChoiceListEditor
+                act={act}
+                onAddChoice={onAddChoice}
+                onUpdateChoice={onUpdateChoice}
+                onDeleteChoice={onDeleteChoice}
+            />
         </div>
     </>;
 };
