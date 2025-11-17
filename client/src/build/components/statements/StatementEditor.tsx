@@ -15,14 +15,25 @@ const statementTypes: {
 
 interface StatementEditorProps {
     statement: Statement;
+    onUpdate: (statement: Statement) => void;
+    onDelete: () => void;
 }
 
-/**
- * Uses a 'switch' to decide which partial to render.
- */
-export const StatementEditor: React.FC<StatementEditorProps> = ({ statement }) => {
+const StatementEditor: React.FC<StatementEditorProps> = ({ statement, onUpdate, onDelete }) => {
 
-    const type = statement.statementType;
+    const handleStatementTypeChange = (statementType: Statement['statementType']) => {
+        switch (statementType) {
+            case 'AssignVariable':
+                onUpdate({statementType, name: '', value: {value: true}});
+                break;
+            case 'GotoStoryAct':
+                onUpdate({statementType, storyActId: 0});
+                break;
+            case 'IfElse':
+                onUpdate({statementType, condition: {name: ''}, ifBranch: [], elseBranch: []});
+                break;
+        }
+    }
 
     const renderStatement = () => {
         if (!statement) {
@@ -31,16 +42,13 @@ export const StatementEditor: React.FC<StatementEditorProps> = ({ statement }) =
 
         console.log(statement);
 
-        switch (type) {
+        switch (statement.statementType) {
             case 'AssignVariable':
-                return <AssignVariableEditor statement={statement} />;
+                return <AssignVariableEditor statement={statement} onUpdate={onUpdate} />;
             case 'GotoStoryAct':
-                return <GotoStoryActEditor statement={statement} />;
+                return <GotoStoryActEditor statement={statement} onUpdate={onUpdate} />;
             case 'IfElse':
-                return <IfElseEditor statement={statement} />;
-
-            default:
-                return <span className="text-danger">Unknown statement type</span>;
+                return <IfElseEditor statement={statement} onUpdate={onUpdate} />;
         }
     };
 
@@ -50,12 +58,18 @@ export const StatementEditor: React.FC<StatementEditorProps> = ({ statement }) =
         <div className="row g-2">
             <div className="col-auto">
                 <div className="d-flex gap-2">
-                    <button type="button" className="btn btn-danger btn-sm" title="Delete Statement">
+                    <button
+                        type="button"
+                        className="btn btn-danger btn-sm"
+                        title="Delete Statement"
+                        onClick={onDelete}
+                    >
                         <i className="bi bi-trash"></i>
                     </button>
                     <select
                         className="form-select form-select-sm w-auto"
-                        value={type}
+                        value={statement.statementType}
+                        onChange={e => handleStatementTypeChange(e.target.value as Statement['statementType'])}
                     >
                         {statementTypes.map((st) => (
                             <option key={st.value} value={st.value}>
@@ -70,3 +84,5 @@ export const StatementEditor: React.FC<StatementEditorProps> = ({ statement }) =
         </div>
     </>;
 };
+
+export default StatementEditor;

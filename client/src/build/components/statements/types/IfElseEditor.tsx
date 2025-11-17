@@ -1,11 +1,17 @@
-import type { IfElse } from '@/api';
-import { StatementListEditor } from '../StatementListEditor';
+import type { IfElse, Statement } from '@/api';
+import StatementListEditor from '../StatementListEditor';
 
 interface IfElseEditorProps {
     statement: IfElse;
+    onUpdate: (statement: IfElse) => void;
 }
 
-export const IfElseEditor: React.FC<IfElseEditorProps> = ({ statement }) => {
+const IfElseEditor: React.FC<IfElseEditorProps> = ({ statement, onUpdate }) => {
+
+    const handleConditionChange = (name: string) => onUpdate({...statement, condition: {name}});
+    const handleIfBranchChange = (ifBranch: Statement[]) => onUpdate({...statement, ifBranch});
+    const handleElseBranchChange = (elseBranch: Statement[]) => onUpdate({...statement, elseBranch});
+    
     return <>
         {/* Use grid to set up a column of labels If/Then/Else, and another column containing actual form components.
         The grid ensures the components are horizontally aligned. Note that StatementList provides its own divs. */}
@@ -15,15 +21,16 @@ export const IfElseEditor: React.FC<IfElseEditorProps> = ({ statement }) => {
                 <input
                     className="form-control form-control-sm w-auto"
                     value={statement.condition.name}
+                    onChange={e => handleConditionChange(e.target.value)}
                     placeholder="Condition"
                 />
             </div>
 
             <div className="pt-1">Then</div>
-            <StatementListEditor statements={statement.ifBranch} />
+            <StatementListEditor statements={statement.ifBranch} onUpdate={handleIfBranchChange} />
 
             <div className="pt-1">Else</div>
-            <StatementListEditor statements={statement.elseBranch} />
+            <StatementListEditor statements={statement.elseBranch} onUpdate={handleElseBranchChange} />
         </div>
     </>
 };
