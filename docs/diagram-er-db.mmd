@@ -1,0 +1,33 @@
+erDiagram
+    Stories {
+        int StoryId PK
+        string Title
+        string Description
+        int RootStoryActId "Nullable"
+    }
+
+    StoryActs {
+        int StoryActId PK
+        string Title
+        string Description
+        string ImagePath "Nullable"
+        int StoryId FK
+    }
+
+    Choices {
+        int ChoiceId PK
+        string Text
+        json Statements "IList<Statement>"
+        int StoryActId FK
+    }
+
+    GameStates {
+        int GameStateId PK
+        int CurrentActId FK
+        string AuthUserId
+        json Environment "Dictionary"
+    }
+
+    Stories ||--|{ StoryActs : has
+    StoryActs ||--|{ Choices : offers
+    StoryActs ||--o{ GameStates : "current act for"
