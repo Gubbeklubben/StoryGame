@@ -8,4 +8,6 @@ public record UpdateStoryDto(
     string? Title,
     
     [MaxLength(StoryDbContext.DescriptionMaxLength)]
-    string? Description);
+    string? Description,
+    
+    int? RootStoryActId);

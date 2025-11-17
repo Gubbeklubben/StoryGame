@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { fetchStoryFull, getStoryAct } from '../BuildService';
+import { getStory, getStoryAct } from '../BuildService';
 import type { StoryActFullDto, StoryActMinimalDto } from '@/api';
 import StoryActEditorView from './StoryActEditorView';
 import { BuildContext } from '../BuildContext';
@@ -24,7 +24,7 @@ const StoryActEditor = () => {
             setLoading(true);
             const [actData, storyData] = await Promise.all ([
                 getStoryAct(storyId, storyActId), 
-                fetchStoryFull(storyId)
+                getStory(storyId)
             ]);
             setAct(actData);
             setStoryActsList(storyData.storyActs);

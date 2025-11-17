@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { StoryActMinimalDto } from '@/api';
-import { addNewStoryAct, fetchStoryFull } from '../BuildService';
+import { addStoryAct, getStory } from '../BuildService';
 
 interface StoryDetailsListProps {
     storyId: number;
@@ -18,7 +18,7 @@ const StoryDetailsList = ({ storyId, activeStoryActId }: StoryDetailsListProps) 
         setLoading(true);
         setError(null);
         try {
-            const data = await fetchStoryFull(storyId);
+            const data = await getStory(storyId);
             setStoryActs(data.storyActs);
         } catch (err) {
             console.error('Failed to get story acts:', err);
@@ -34,7 +34,7 @@ const StoryDetailsList = ({ storyId, activeStoryActId }: StoryDetailsListProps) 
 
     const handleAddStoryAct = async () => {
         try {
-            const newAct = await addNewStoryAct(storyId);
+            const newAct = await addStoryAct(storyId, { title: `New Act ${storyActs.length + 1}` });
             // Add the new act to the end of the list
             setStoryActs([...storyActs, newAct]);
             // Navigate to the newly created act

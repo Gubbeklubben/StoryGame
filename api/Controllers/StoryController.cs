@@ -78,6 +78,19 @@ public class StoryController(
         if (dto.Description != null)
             story.Description = dto.Description;
 
+        if (dto.RootStoryActId != null)
+        {
+            var rootStoryActId = dto.RootStoryActId.Value;
+            var storyAct = await storyRepo.FindStoryAct(rootStoryActId);
+            if (storyAct == null)
+                return StoryActNotFound(rootStoryActId);
+
+            if (storyAct.StoryId != storyId)
+                return InvalidActForStory(storyId, rootStoryActId);
+
+            story.RootStoryActId = rootStoryActId;
+        }
+
         await storyRepo.UpdateStory(story);
         logger.LogInformation("Updated story {storyId}", storyId);
         
@@ -99,33 +112,6 @@ public class StoryController(
         var errors = storyAnalyser.Analyse(story);
         
         return Ok(new StaticAnalysisResultDto(storyId, errors.Count == 0, errors));
-    }
-
-    [Authorize]
-    [HttpPatch("{storyId:int}/root-story-act")]
-    public async Task<IActionResult> SetRootStoryAct(int storyId, [FromBody] int rootStoryActId)
-    {
-        var story = await storyRepo.FindStory(storyId);
-        if (story == null)
-            return StoryNotFound(storyId);
-
-        var storyAct = await storyRepo.FindStoryAct(rootStoryActId);
-        if (storyAct == null)
-            return StoryActNotFound(rootStoryActId);
-
-        if (storyAct.StoryId != storyId)
-            return InvalidActForStory(storyId, rootStoryActId);
-
-        story.RootStoryActId = rootStoryActId;
-        await storyRepo.UpdateStory(story);
-        
-        logger.LogInformation(
-            "Set root act to {storyActId} for story {storyId}",
-            rootStoryActId, storyId);
-        
-        // What to return depends on the needs of the client
-        // 200 with content also appropriate
-        return NoContent();
     }
 
     [Authorize]
@@ -354,7 +340,7 @@ public class StoryController(
     }
     
     [Authorize]
-    [HttpPut("{storyId:int}/story-acts/{storyActId:int}/choices/{choiceId:int}")]
+    [HttpPatch("{storyId:int}/story-acts/{storyActId:int}/choices/{choiceId:int}")]
     public async Task<IActionResult> UpdateChoice(
         int storyId,
         int storyActId,
