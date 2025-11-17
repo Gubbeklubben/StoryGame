@@ -40,3 +40,4 @@ If the application is started via a VSCode launch profile, the default URL is ht
 ## Other notes
 
 - Images used in the project are AI-generated (Google Gemini Imagen).
+- Test
