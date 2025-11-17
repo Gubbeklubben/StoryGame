@@ -1,11 +1,13 @@
 import React from 'react';
-import type { Statement } from '../../../types/build';
+import type { Statement } from '@/api';
 import AssignVariableEditor from './types/AssignVariableEditor';
 import GotoStoryActEditor from './types/GotoStoryActEditor';
 import IfElseEditor from './types/IfElseEditor';
 
-const statementTypes = [
-    { label: "", value: "" },
+const statementTypes: {
+    label: string;
+    value: Statement['statementType'];
+}[] = [
     { label: "Assign Variable", value: "AssignVariable" },
     { label: "Go to Story Act", value: "GotoStoryAct" },
     { label: "Check Variable", value: "IfElse" },
@@ -20,7 +22,7 @@ interface StatementEditorProps {
  */
 export const StatementEditor: React.FC<StatementEditorProps> = ({ statement }) => {
 
-    const type = statement.StatementType;
+    const type = statement.statementType;
 
     const renderStatement = () => {
         if (!statement) {

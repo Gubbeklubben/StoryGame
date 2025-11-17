@@ -4,9 +4,9 @@
 /* eslint-disable */
 import type { ChoiceMinimalDto } from './ChoiceMinimalDto';
 export type GameStateDto = {
-    title?: string | null;
-    description?: string | null;
+    title: string;
+    description: string;
     imagePath?: string | null;
-    choices?: Array<ChoiceMinimalDto> | null;
+    choices: Array<ChoiceMinimalDto>;
 };
 

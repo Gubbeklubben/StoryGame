@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace api.Models;
 
-[JsonPolymorphic(TypeDiscriminatorPropertyName = "StatementType")]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "statementType")]
 [JsonDerivedType(typeof(AssignVariable), typeDiscriminator: "AssignVariable")]
 [JsonDerivedType(typeof(GotoStoryAct), typeDiscriminator: "GotoStoryAct")]
 [JsonDerivedType(typeof(IfElse), typeDiscriminator: "IfElse")]
@@ -32,11 +32,11 @@ public abstract class Statement
 
 // Concrete implementations
 [method: JsonConstructor]
-public class AssignVariable(string name, Expression value) : Statement
+public class AssignVariable(string name, Literal value) : Statement
 {
     public string Name { get; private set; } = name;
 
-    public Expression Value { get; private set; } = value;
+    public Literal Value { get; private set; } = value;
 
     public AssignVariable(string name, bool value) : this(
         name,
@@ -72,11 +72,11 @@ public class GotoStoryAct(int storyActId) : Statement
 
 [method: JsonConstructor]
 public class IfElse(
-    Expression condition,
+    Variable condition,
     List<Statement> ifBranch,
     List<Statement> elseBranch) : Statement
 {
-    public Expression Condition { get; private set; } = condition;
+    public Variable Condition { get; private set; } = condition;
     public List<Statement> IfBranch { get; private set; } = ifBranch;
     public List<Statement> ElseBranch { get; private set; } = elseBranch;
 

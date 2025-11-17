@@ -3,6 +3,6 @@
 /* tslint:disable */
 /* eslint-disable */
 export type CreateChoiceDto = {
-    text?: string | null;
+    text: string;
 };
 

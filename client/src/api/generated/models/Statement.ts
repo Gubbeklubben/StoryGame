@@ -2,8 +2,8 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { AssignVariableStatement } from './AssignVariableStatement';
-import type { GotoStoryActStatement } from './GotoStoryActStatement';
-import type { IfElseStatement } from './IfElseStatement';
-export type Statement = (AssignVariableStatement | GotoStoryActStatement | IfElseStatement);
+import type { AssignVariable } from './AssignVariable';
+import type { GotoStoryAct } from './GotoStoryAct';
+import type { IfElse } from './IfElse';
+export type Statement = (AssignVariable | GotoStoryAct | IfElse);
 

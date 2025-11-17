@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { StoryActMinimalDto } from '../api/generated';
+import type { StoryActMinimalDto } from '@/api';
 
 export interface BuildContextType {
     storyActs: StoryActMinimalDto[];

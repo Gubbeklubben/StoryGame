@@ -1,10 +1,10 @@
 import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import type { Act, Choice } from '../types/act';
+import type { ChoiceMinimalDto, GameStateDto } from '@/api';
 
 interface CurrentActViewProps {
-    act: Act;
-    onChoiceSelected: (choice: Choice) => void;
+    act: GameStateDto;
+    onChoiceSelected: (choice: ChoiceMinimalDto) => void;
 }
 
 const CurrentActView: React.FC<CurrentActViewProps> = ({ act, onChoiceSelected }) => {
@@ -18,7 +18,7 @@ const CurrentActView: React.FC<CurrentActViewProps> = ({ act, onChoiceSelected }
         return `/img/random/${random}.webp`;
     }, [act.imagePath]);
 
-    const handleChoiceClick = (choice: Choice) => {
+    const handleChoiceClick = (choice: ChoiceMinimalDto) => {
         onChoiceSelected(choice);
     };
 

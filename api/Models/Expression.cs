@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace api.Models;
 
-[JsonPolymorphic(TypeDiscriminatorPropertyName = "expr_type")]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "expressionType")]
 [JsonDerivedType(typeof(Literal), "literal")]
 [JsonDerivedType(typeof(Variable), "variable")]
 public abstract class Expression

@@ -1,9 +1,9 @@
 import React from 'react';
-import type { StoryActFull } from '../../types';
+import type { StoryActFullDto } from '@/api';
 import { ChoiceEditor } from '../components/ChoiceEditor';
 
 interface StoryActEditorViewProps {
-    act: StoryActFull;
+    act: StoryActFullDto;
 }
 
 const StoryActEditorView: React.FC<StoryActEditorViewProps> = ({ act }) => {
@@ -22,7 +22,7 @@ const StoryActEditorView: React.FC<StoryActEditorViewProps> = ({ act }) => {
                 <div>
                     <label>Description</label>
                     <textarea
-                        value={act.description}
+                        value={act.description ?? ''}
                         className="form-control"
                     />
                 </div>

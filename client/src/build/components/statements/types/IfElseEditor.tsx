@@ -1,8 +1,8 @@
-import type { IfElseStatement } from "../../../../types";
-import { StatementListEditor } from "../StatementListEditor";
+import type { IfElse } from '@/api';
+import { StatementListEditor } from '../StatementListEditor';
 
 interface IfElseEditorProps {
-    statement: IfElseStatement;
+    statement: IfElse;
 }
 
 export const IfElseEditor: React.FC<IfElseEditorProps> = ({ statement }) => {
@@ -12,7 +12,11 @@ export const IfElseEditor: React.FC<IfElseEditorProps> = ({ statement }) => {
         <div className="col-auto w-100 d-grid gap-2 mt-2 statement-property" style={{ gridTemplateColumns: 'auto auto 1fr' }}>
             <div className="pt-1">If</div>
             <div style={{ gridColumn: "2 / -1" }}> {/* Span till end of row */}
-                <input className="form-control form-control-sm w-auto" value={String(statement.condition.value)} />
+                <input
+                    className="form-control form-control-sm w-auto"
+                    value={statement.condition.name}
+                    placeholder="Condition"
+                />
             </div>
 
             <div className="pt-1">Then</div>

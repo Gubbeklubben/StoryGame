@@ -3,7 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export type UserInfoDto = {
-    username?: string | null;
-    roles?: Array<string> | null;
+    username: string;
+    roles: Array<string>;
 };
 

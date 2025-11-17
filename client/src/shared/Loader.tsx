@@ -1,5 +1,9 @@
 import React from 'react';
-import type { LoaderProps } from '../types';
+
+interface LoaderProps {
+	visible: boolean,
+	message: string,
+}
 
 const Loader: React.FC<LoaderProps> = ({ visible = true, message = 'Loading' }) => {
 	if (!visible) return null;

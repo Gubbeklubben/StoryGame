@@ -4,11 +4,11 @@
 /* eslint-disable */
 import type { ChoiceDto } from './ChoiceDto';
 export type StoryActFullDto = {
-    storyId?: number;
-    storyActId?: number;
-    title?: string | null;
+    storyId: number;
+    storyActId: number;
+    title: string;
     description?: string | null;
     imagePath?: string | null;
-    choices?: Array<ChoiceDto> | null;
+    choices: Array<ChoiceDto>;
 };
 

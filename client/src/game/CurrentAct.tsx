@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { Act, Choice } from '../types/act';
+import type { ChoiceMinimalDto, GameStateDto } from '@/api';
 import { getCurrentGameState, executeChoice } from './GameService';
 import CurrentActView from './CurrentActView';
 
@@ -8,7 +8,7 @@ import CurrentActView from './CurrentActView';
  * It fetches data, manages state, and handles game logic.
  */
 const CurrentAct = () => {
-    const [act, setAct] = useState<Act | null>(null);
+    const [act, setAct] = useState<GameStateDto | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
     
@@ -32,7 +32,7 @@ const CurrentAct = () => {
      * This function is passed down to CurrentActDisplay.
      * It's called when a choice button is clicked.
      */
-    const handleChoiceSelected = async (choice: Choice) => {
+    const handleChoiceSelected = async (choice: ChoiceMinimalDto) => {
         setLoading(true);
         setError(null);
 

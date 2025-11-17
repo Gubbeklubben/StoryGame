@@ -1,9 +1,9 @@
 import React from 'react';
-import type { EditChoice } from '../../types/build';
+import type { ChoiceDto } from '@/api';
 import { StatementListEditor } from './statements/StatementListEditor';
 
 interface ChoiceEditorProps {
-    choice: EditChoice;
+    choice: ChoiceDto;
     index: number;
 }
 

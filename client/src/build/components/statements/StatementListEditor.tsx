@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Statement } from '../../../types/build';
+import type { Statement } from '@/api';
 import { StatementEditor } from './StatementEditor';
 
 interface StatementListEditorProps {
@@ -18,8 +18,11 @@ export const StatementListEditor: React.FC<StatementListEditorProps> = ({ statem
         </div>
         <div className="d-grid gap-2">
             {statements && statements.length > 0 ? (
-                statements.map((stmt, index) => (
-                    <StatementEditor key={stmt.id || index} statement={stmt} />
+                statements.map((statement, index) => (
+                    <StatementEditor
+                        key={index}
+                        statement={statement}
+                    />
                 ))
             ) : (
                 <p className="fst-italic text-muted small">No statements.</p>

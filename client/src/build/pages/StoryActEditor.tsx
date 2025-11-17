@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { fetchStoryFull, getStoryAct } from '../BuildService';
-import type { StoryActFull, StoryActMinimal } from '../../types';
+import type { StoryActFullDto, StoryActMinimalDto } from '@/api';
 import StoryActEditorView from './StoryActEditorView';
 import { BuildContext } from '../BuildContext';
 
@@ -14,8 +14,8 @@ const StoryActEditor = () => {
     const storyId = Number(params.storyId);
     const storyActId = Number(params.storyActId);
 
-    const [act, setAct] = useState<StoryActFull | null>(null);
-    const [storyActsList, setStoryActsList] = useState<StoryActMinimal[]>([]);
+    const [act, setAct] = useState<StoryActFullDto | null>(null);
+    const [storyActsList, setStoryActsList] = useState<StoryActMinimalDto[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
 

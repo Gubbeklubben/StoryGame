@@ -1,4 +1,4 @@
-import type { Act, Choice } from '../types/act';
+import type { ChoiceMinimalDto, GameStateDto } from '@/api';
 import { getAuthHeaders } from '../utils/authHeaders';
 import apiFetch from '../utils/apiFetch';
 
@@ -7,8 +7,8 @@ const API_URL = import.meta.env.VITE_API_URL || '';
 /**
  * Starts a new game (or restarts an old one) and returns the first act.
  */
-export const startGame = async (storyId: number): Promise<Act> => {
-    return apiFetch<Act>(`${API_URL}/api/game/start`, {
+export const startGame = async (storyId: number): Promise<GameStateDto> => {
+    return apiFetch<GameStateDto>(`${API_URL}/api/game/start`, {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify(storyId)
@@ -18,8 +18,8 @@ export const startGame = async (storyId: number): Promise<Act> => {
 /**
  * Fetches the game state (i.e. the current act) from the server.
  */
-export const getCurrentGameState = async (): Promise<Act> => {
-    return apiFetch<Act>(`${API_URL}/api/game/game-state`, {
+export const getCurrentGameState = async (): Promise<GameStateDto> => {
+    return apiFetch<GameStateDto>(`${API_URL}/api/game/game-state`, {
         method: 'GET',
         headers: getAuthHeaders()
     });
@@ -28,8 +28,8 @@ export const getCurrentGameState = async (): Promise<Act> => {
 /**
  * Executes a choice and returns the next act.
  */
-export const executeChoice = async (choice: Choice): Promise<Act> => {
-    return apiFetch<Act>(`${API_URL}/api/game/execute-choice`, {
+export const executeChoice = async (choice: ChoiceMinimalDto): Promise<GameStateDto> => {
+    return apiFetch<GameStateDto>(`${API_URL}/api/game/execute-choice`, {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify(choice)
