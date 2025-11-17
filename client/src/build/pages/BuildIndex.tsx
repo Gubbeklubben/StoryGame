@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import StoryList from '../shared/StoryList';
-import * as SharedService from '../shared/SharedService';
-import * as BuildService from './BuildService';
-import type { Story } from '../types';
+import StoryList from '../../shared/StoryList';
+import * as SharedService from '../../shared/SharedService';
+import * as BuildService from '../BuildService';
+import type { Story } from '../../types';
 
 const BuildIndex = () => {
     const [isCreating, setIsCreating] = useState(false);

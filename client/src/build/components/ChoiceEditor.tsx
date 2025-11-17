@@ -1,13 +1,13 @@
 import React from 'react';
 import type { EditChoice } from '../../types/build';
-import { StatementListDisplay } from './StatementListDisplay';
+import { StatementListEditor } from './statements/StatementListEditor';
 
-interface ChoiceProps {
+interface ChoiceEditorProps {
     choice: EditChoice;
     index: number;
 }
 
-export const ChoiceDisplay: React.FC<ChoiceProps> = ({ choice, index }) => {
+export const ChoiceEditor: React.FC<ChoiceEditorProps> = ({ choice, index }) => {
     return (
         <div className="choice border p-3 rounded d-flex flex-column gap-2">
             <div className="d-grid gap-1">
@@ -25,7 +25,7 @@ export const ChoiceDisplay: React.FC<ChoiceProps> = ({ choice, index }) => {
                 <div className="col-auto d-flex align-items-end">
                     Effects:
                 </div>
-                <StatementListDisplay statements={choice.statements} />
+                <StatementListEditor statements={choice.statements} />
             </div>
         </div>
     );

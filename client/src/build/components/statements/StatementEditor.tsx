@@ -1,8 +1,8 @@
 import React from 'react';
-import type { Statement } from '../../types/build';
-import AssignVariable from './statements/AssignVariable';
-import GotoStoryAct from './statements/GotoStoryAct';
-import IfElse from './statements/IfElse';
+import type { Statement } from '../../../types/build';
+import AssignVariableEditor from './types/AssignVariableEditor';
+import GotoStoryActEditor from './types/GotoStoryActEditor';
+import IfElseEditor from './types/IfElseEditor';
 
 const statementTypes = [
     { label: "", value: "" },
@@ -11,14 +11,14 @@ const statementTypes = [
     { label: "Check Variable", value: "IfElse" },
 ];
 
-interface StatementProps {
+interface StatementEditorProps {
     statement: Statement;
 }
 
 /**
  * Uses a 'switch' to decide which partial to render.
  */
-export const StatementDisplay: React.FC<StatementProps> = ({ statement }) => {
+export const StatementEditor: React.FC<StatementEditorProps> = ({ statement }) => {
 
     const type = statement.StatementType;
 
@@ -31,11 +31,11 @@ export const StatementDisplay: React.FC<StatementProps> = ({ statement }) => {
 
         switch (type) {
             case 'AssignVariable':
-                return <AssignVariable statement={statement} />;
+                return <AssignVariableEditor statement={statement} />;
             case 'GotoStoryAct':
-                return <GotoStoryAct statement={statement} />;
+                return <GotoStoryActEditor statement={statement} />;
             case 'IfElse':
-                return <IfElse statement={statement} />;
+                return <IfElseEditor statement={statement} />;
 
             default:
                 return <span className="text-danger">Unknown statement type</span>;

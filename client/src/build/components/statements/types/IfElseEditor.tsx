@@ -1,11 +1,11 @@
-import type { IfElseStatement } from "../../../types";
-import { StatementListDisplay } from "../StatementListDisplay";
+import type { IfElseStatement } from "../../../../types";
+import { StatementListEditor } from "../StatementListEditor";
 
-interface IfElseProps {
+interface IfElseEditorProps {
     statement: IfElseStatement;
 }
 
-export const IfElse: React.FC<IfElseProps> = ({ statement }) => {
+export const IfElseEditor: React.FC<IfElseEditorProps> = ({ statement }) => {
     return <>
         {/* Use grid to set up a column of labels If/Then/Else, and another column containing actual form components.
         The grid ensures the components are horizontally aligned. Note that StatementList provides its own divs. */}
@@ -16,12 +16,12 @@ export const IfElse: React.FC<IfElseProps> = ({ statement }) => {
             </div>
 
             <div className="pt-1">Then</div>
-            <StatementListDisplay statements={statement.ifBranch} />
+            <StatementListEditor statements={statement.ifBranch} />
 
             <div className="pt-1">Else</div>
-            <StatementListDisplay statements={statement.elseBranch} />
+            <StatementListEditor statements={statement.elseBranch} />
         </div>
     </>
 };
 
-export default IfElse;
+export default IfElseEditor;

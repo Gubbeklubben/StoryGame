@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { fetchStoryFull, updateStory, deleteStory, setRootStoryAct } from './BuildService';
-import type { StoryActMinimal, StoryFull } from '../types';
+import { fetchStoryFull, updateStory, deleteStory, setRootStoryAct } from '../BuildService';
+import type { StoryActMinimal, StoryFull } from '../../types';
 
-const EditStory = () => {
+const StorySettingsEditor = () => {
     const storyId = Number(useParams().storyId);
     const navigate = useNavigate();
 
@@ -134,4 +134,4 @@ const EditStory = () => {
     </>;
 };
 
-export default EditStory;
+export default StorySettingsEditor;

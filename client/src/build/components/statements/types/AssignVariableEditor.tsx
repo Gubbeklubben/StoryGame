@@ -1,10 +1,10 @@
-import type { AssignVariableStatement } from '../../../types';
+import type { AssignVariableStatement } from '../../../../types';
 
-interface AssignVariableProps {
+interface AssignVariableEditorProps {
     statement: AssignVariableStatement;
 }
 
-const AssignVariable: React.FC<AssignVariableProps> = ({ statement }) => {
+const AssignVariableEditor: React.FC<AssignVariableEditorProps> = ({ statement }) => {
     const variableName = statement.name;
     const variableValue = statement.value.value;
 
@@ -34,4 +34,4 @@ const AssignVariable: React.FC<AssignVariableProps> = ({ statement }) => {
     );
 };
 
-export default AssignVariable;
+export default AssignVariableEditor;

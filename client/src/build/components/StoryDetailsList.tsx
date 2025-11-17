@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { StoryActMinimal } from '../types';
-import { addNewStoryAct, fetchStoryFull } from './BuildService';
+import type { StoryActMinimal } from '../../types';
+import { addNewStoryAct, fetchStoryFull } from '../BuildService';
 
 interface StoryDetailsListProps {
     storyId: number;

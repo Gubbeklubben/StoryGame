@@ -2,12 +2,12 @@ import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import type { Act, Choice } from '../types/act';
 
-interface CurrentActDisplayProps {
+interface CurrentActViewProps {
     act: Act;
     onChoiceSelected: (choice: Choice) => void;
 }
 
-const CurrentActDisplay: React.FC<CurrentActDisplayProps> = ({ act, onChoiceSelected }) => {
+const CurrentActView: React.FC<CurrentActViewProps> = ({ act, onChoiceSelected }) => {
 
     const imageUrl = useMemo(() => {
         if (act.imagePath) {
@@ -92,4 +92,4 @@ const CurrentActDisplay: React.FC<CurrentActDisplayProps> = ({ act, onChoiceSele
     );
 };
 
-export default CurrentActDisplay;
+export default CurrentActView;
