@@ -62,6 +62,14 @@ export const addStoryAct = async (storyId: number, data: CreateStoryActDto): Pro
     );
 }
 
+export const getAllStoryActs = async (storyId: number): Promise<StoryActMinimalDto[]> => {
+    const url = `${API_URL}/api/stories/${storyId}/story-acts`;
+    return apiFetch<StoryActMinimalDto[]>(url, {
+        method: 'GET',
+        headers: getAuthHeaders(),
+    });
+};
+
 export const getStoryAct = async (storyId: number, storyActId: number): Promise<StoryActFullDto> => {
     const url = `${API_URL}/api/stories/${storyId}/story-acts/${storyActId}`;
     return apiFetch<StoryActFullDto>(url, {

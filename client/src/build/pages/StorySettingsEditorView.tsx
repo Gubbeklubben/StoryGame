@@ -3,6 +3,7 @@ import type { NonNullPartial } from "@/types/utils";
 
 interface StorySettingsEditorViewProps {
     story: StoryFullDto;
+    storyActs: StoryActMinimalDto[];
     onUpdate: (patch: NonNullPartial<UpdateStoryDto>) => void;
     onDelete: () => void;
     successMessage: string;
@@ -10,6 +11,7 @@ interface StorySettingsEditorViewProps {
 
 const StorySettingsEditorView: React.FC<StorySettingsEditorViewProps> = ({
     story,
+    storyActs,
     onUpdate,
     onDelete,
     successMessage
@@ -50,7 +52,7 @@ const StorySettingsEditorView: React.FC<StorySettingsEditorViewProps> = ({
             </div>
             <div>
                 <label>Root Act</label>
-                {story.storyActs.length === 0 ? (
+                {storyActs.length === 0 ? (
                     <select className="form-select" disabled>
                         <option>No acts yet</option>
                     </select>
@@ -60,7 +62,7 @@ const StorySettingsEditorView: React.FC<StorySettingsEditorViewProps> = ({
                         value={story.rootStoryActId ?? 0}
                         onChange={e => onUpdate({ rootStoryActId: Number(e.target.value) })}
                     >
-                        {story.storyActs.map(
+                        {storyActs.map(
                             (act: StoryActMinimalDto) => (
                                 <option key={act.storyActId} value={act.storyActId}>
                                     {act.title}

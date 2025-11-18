@@ -4,9 +4,11 @@ import { getStory, updateStory, deleteStory } from '../BuildService';
 import type { StoryFullDto, UpdateStoryDto } from '@/api';
 import type { NonNullPartial } from '@/types/utils';
 import StorySettingsEditorView from './StorySettingsEditorView';
+import { useBuildContext } from '../BuildContext';
 
 const StorySettingsEditor = () => {
     const storyId = Number(useParams().storyId);
+    const {storyActs} = useBuildContext();
 
     const [story, setStory] = useState<StoryFullDto | null>(null);
     const [loading, setLoading] = useState(true);
@@ -68,6 +70,7 @@ const StorySettingsEditor = () => {
     return (
         <StorySettingsEditorView
             story={story}
+            storyActs={storyActs}
             onUpdate={handleUpdate}
             onDelete={handleDelete}
             successMessage={successMessage}

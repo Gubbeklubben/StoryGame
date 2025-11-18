@@ -1,31 +1,27 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { addChoice, deleteChoice, deleteStoryAct, getStory, getStoryAct, updateChoice, updateStoryAct } from '../BuildService';
-import type { StoryActFullDto, StoryActMinimalDto, UpdateChoiceDto, UpdateStoryActDto } from '@/api';
+import { addChoice, deleteChoice, getStoryAct, updateChoice, updateStoryAct } from '../BuildService';
+import type { StoryActFullDto, UpdateChoiceDto, UpdateStoryActDto } from '@/api';
 import StoryActEditorView from './StoryActEditorView';
-import { BuildContext } from '../BuildContext';
 import type { NonNullPartial } from '@/types/utils';
+import { useBuildContext } from '../BuildContext';
 
 const StoryActEditor = () => {
     const params = useParams();
     const storyId = Number(params.storyId);
     const storyActId = Number(params.storyActId);
     const navigate = useNavigate();
+    const {onDeleteStoryAct} = useBuildContext();
 
     const [act, setAct] = useState<StoryActFullDto | null>(null);
-    const [storyActsList, setStoryActsList] = useState<StoryActMinimalDto[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
 
-    const fetchStoryActs = async () => {
+    const fetchData = async () => {
         try {
             setLoading(true);
-            const [actData, storyData] = await Promise.all ([
-                getStoryAct(storyId, storyActId), 
-                getStory(storyId)
-            ]);
-            setAct(actData);
-            setStoryActsList(storyData.storyActs);
+            const data = await getStoryAct(storyId, storyActId);
+            setAct(data);
         } catch (err) {
             setError(`Failed to fetch story act: ${err instanceof Error ? err.message : err}`);
         } finally {
@@ -34,7 +30,7 @@ const StoryActEditor = () => {
     };
 
     useEffect(() => {
-        fetchStoryActs();
+        fetchData();
     }, [storyId, storyActId]);
 
     if (!act)
@@ -53,7 +49,7 @@ const StoryActEditor = () => {
 
     const handleDeleteStoryAct = async () => {
         try {
-            await deleteStoryAct(storyId, storyActId);
+            await onDeleteStoryAct(storyActId);
             // Redirect to story overview page after deletion
             navigate(`/build/stories/${storyId}`, { state: { message: 'Story act deleted.' } });
         } catch (err) {
@@ -111,16 +107,14 @@ const StoryActEditor = () => {
         return <div className="alert alert-danger">{error}</div>;
 
     return (
-        <BuildContext.Provider value={{ storyActs: storyActsList }}>
-            <StoryActEditorView
-                act={act}
-                onUpdateAct={handleUpdateStoryAct}
-                onDeleteAct={handleDeleteStoryAct}
-                onAddChoice={handleAddChoice}
-                onUpdateChoice={handleUpdateChoice}
-                onDeleteChoice={handleDeleteChoice}
-            />
-        </BuildContext.Provider>
+        <StoryActEditorView
+            act={act}
+            onUpdateAct={handleUpdateStoryAct}
+            onDeleteAct={handleDeleteStoryAct}
+            onAddChoice={handleAddChoice}
+            onUpdateChoice={handleUpdateChoice}
+            onDeleteChoice={handleDeleteChoice}
+        />
     );
 };
 

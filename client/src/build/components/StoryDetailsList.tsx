@@ -1,7 +1,5 @@
-import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { StoryActMinimalDto } from '@/api';
-import { addStoryAct, getStory } from '../BuildService';
+import { useBuildContext } from '../BuildContext';
 
 interface StoryDetailsListProps {
     storyId: number;
@@ -9,41 +7,14 @@ interface StoryDetailsListProps {
 }
 
 const StoryDetailsList = ({ storyId, activeStoryActId }: StoryDetailsListProps) => {
-    const [storyActs, setStoryActs] = useState<StoryActMinimalDto[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
     const navigate = useNavigate();
 
-    const fetchStoryActs = async () => {
-        setLoading(true);
-        setError(null);
-        try {
-            const data = await getStory(storyId);
-            setStoryActs(data.storyActs);
-        } catch (err) {
-            console.error('Failed to get story acts:', err);
-            setError(`Failed to get story acts: ${err instanceof Error ? err.message : err}`);
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    useEffect(() => {
-        fetchStoryActs();
-    }, [storyId]);
+    const { storyActs, onAddStoryAct } = useBuildContext();
 
     const handleAddStoryAct = async () => {
-        try {
-            const newAct = await addStoryAct(storyId, { title: `New Act ${storyActs.length + 1}` });
-            // Add the new act to the end of the list
-            setStoryActs([...storyActs, newAct]);
-            // Navigate to the newly created act
-            navigate(`/build/stories/${storyId}/acts/${newAct.storyActId}`);
-        } catch (err) {
-            console.error('Failed to create story act:', err);
-            setError(`Failed to create story act: ${err instanceof Error ? err.message : err}`);
-        }
-    };
+        const newAct = await onAddStoryAct({ title: `New Act ${storyActs.length + 1}` });
+        navigate(`/build/stories/${storyId}/acts/${newAct.storyActId}`);
+    }
 
     const handleNavigateToStorySettings = () => {
         navigate(`/build/stories/${storyId}`);
@@ -52,20 +23,6 @@ const StoryDetailsList = ({ storyId, activeStoryActId }: StoryDetailsListProps) 
     const handleNavigateToStoryAct = (storyActId: number) => {
         navigate(`/build/stories/${storyId}/acts/${storyActId}`);
     };
-
-    if (loading) {
-        return null; // handled by global loader component triggered by apiFetch
-    }
-
-    if (error) {
-        return (
-            <div className="d-grid gap-2">
-                <div className="alert alert-danger" role="alert">
-                    {error}
-                </div>
-            </div>
-        );
-    }
 
     return (
         <div className="d-grid gap-2">
