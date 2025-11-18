@@ -92,13 +92,15 @@ public class StoryDbContext(DbContextOptions<StoryDbContext> options) : DbContex
         
         modelBuilder.Entity<GameState>()
             .HasIndex(gs => gs.AuthUserId);
-        
+
         modelBuilder.Entity<GameState>()
             .Property(gs => gs.Environment)
             .HasColumnType("text")
             .HasConversion(
                 v => JsonSerializer.Serialize(v, JsonOptions),
-                v => JsonSerializer.Deserialize<Dictionary<string, bool>>(v, JsonOptions)
-                     ?? new Dictionary<string, bool>());
+                v => JsonSerializer.Deserialize<Dictionary<string, bool>>(v,
+                         JsonOptions)
+                     ?? new Dictionary<string, bool>(),
+                new EnvironmentValueComparer());
     }
 }
