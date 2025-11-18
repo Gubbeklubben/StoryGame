@@ -1,6 +1,7 @@
 using System.Text.Json;
 using api.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace api.DAL;
 
@@ -73,7 +74,13 @@ public class StoryDbContext(DbContextOptions<StoryDbContext> options) : DbContex
             .HasConversion(
                 v => JsonSerializer.Serialize(v, JsonOptions),
                 v => JsonSerializer.Deserialize<IList<Statement>>(v, JsonOptions)
-                     ?? Array.Empty<Statement>());
+                     ?? new List<Statement>(),
+                // https://learn.microsoft.com/en-us/ef/core/modeling/value-comparers?tabs=ef5
+                new ValueComparer<IList<Statement>>(
+                    (c1, c2) => (c1 == null && c2 == null) || 
+                                (c1 != null && c2 != null && c1.SequenceEqual(c2)),
+                    c => c.Aggregate(0,  (a, v) => HashCode.Combine(a, v.GetHashCode())),
+                    c => c.ToList()));
     }
 
     private static void ConfigureGameState(ModelBuilder modelBuilder)
@@ -86,14 +93,12 @@ public class StoryDbContext(DbContextOptions<StoryDbContext> options) : DbContex
         modelBuilder.Entity<GameState>()
             .HasIndex(gs => gs.AuthUserId);
         
-        // TODO: There is a warning on startup relating to blw configuration
         modelBuilder.Entity<GameState>()
             .Property(gs => gs.Environment)
             .HasColumnType("text")
             .HasConversion(
                 v => JsonSerializer.Serialize(v, JsonOptions),
                 v => JsonSerializer.Deserialize<Dictionary<string, bool>>(v, JsonOptions)
-                     ?? new Dictionary<string, bool>()
-            );
+                     ?? new Dictionary<string, bool>());
     }
 }
