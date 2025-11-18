@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { CreateStoryActDto, StoryActMinimalDto } from '@/api';
-import { addStoryAct, deleteStoryAct, getStory } from './BuildService';
+import { addStoryAct, deleteStoryAct, getAllStoryActs } from './BuildService';
 
 interface BuildContextType {
     storyActs: StoryActMinimalDto[];
@@ -25,8 +25,8 @@ export const BuildContextProvider: React.FC<BuildProviderProps> = ({ storyId, ch
     const fetchData = async () => {
         try {
             setLoading(true);
-            const story = await getStory(storyId);
-            setStoryActs(story.storyActs);
+            const data = await getAllStoryActs(storyId);
+            setStoryActs(data);
         } catch (err) {
             console.error(err);
             setError(`Failed to load acts: ${err instanceof Error ? err.message : String(err)}`);
