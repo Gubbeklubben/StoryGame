@@ -25,10 +25,8 @@ public class GameStateRepository(StoryDbContext context) : IGameStateRepository
 
     public async Task UpdateGameState(GameState gameState)
     {
-        // EF Core does not automatically detect Dictionary modifications
-        context.Entry(gameState).Property(gs => gs.Environment).IsModified = true;
+        context.GameStates.Update(gameState);
         await context.SaveChangesAsync();
-        
         /* Explicit reloads necessary because after switching to API
          * GameController no longer redirects after executing a choice.
          */

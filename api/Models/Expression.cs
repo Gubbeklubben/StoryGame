@@ -5,7 +5,7 @@ namespace api.Models;
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "expressionType")]
 [JsonDerivedType(typeof(Literal), "literal")]
 [JsonDerivedType(typeof(Variable), "variable")]
-public abstract class Expression
+public abstract record Expression
 {
     /* For the best explanation of the Visitor design pattern
      * that I know of, go to https://craftinginterpreters.com/representing-code.html#working-with-trees
@@ -28,10 +28,8 @@ public abstract class Expression
 }
 
 // Concrete implementations
-public class Literal(bool value) : Expression
+public record Literal(bool Value) : Expression
 {
-    public bool Value { get; private set; } = value;
-
     public override void Accept(IVoidVisitor visitor)
     {
         visitor.VisitLiteral(this);
@@ -43,10 +41,8 @@ public class Literal(bool value) : Expression
     }
 }
 
-public class Variable(string name) : Expression
+public record Variable(string Name) : Expression
 {
-    public string Name { get; private set; } = name;
-    
     public override void Accept(IVoidVisitor visitor)
     {
         visitor.VisitVariable(this);

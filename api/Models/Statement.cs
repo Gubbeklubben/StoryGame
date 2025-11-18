@@ -6,7 +6,7 @@ namespace api.Models;
 [JsonDerivedType(typeof(AssignVariable), typeDiscriminator: "AssignVariable")]
 [JsonDerivedType(typeof(GotoStoryAct), typeDiscriminator: "GotoStoryAct")]
 [JsonDerivedType(typeof(IfElse), typeDiscriminator: "IfElse")]
-public abstract class Statement
+public abstract record Statement
 {
     /* For the best explanation of the Visitor design pattern
      * that I know of, go to https://craftinginterpreters.com/representing-code.html#working-with-trees
@@ -32,12 +32,8 @@ public abstract class Statement
 
 // Concrete implementations
 [method: JsonConstructor]
-public class AssignVariable(string name, Literal value) : Statement
+public record AssignVariable(string Name, Literal Value) : Statement
 {
-    public string Name { get; private set; } = name;
-
-    public Literal Value { get; private set; } = value;
-
     public AssignVariable(string name, bool value) : this(
         name,
         new Literal(value))
@@ -55,10 +51,8 @@ public class AssignVariable(string name, Literal value) : Statement
 }
 
 [method: JsonConstructor]
-public class GotoStoryAct(int storyActId) : Statement
+public record GotoStoryAct(int StoryActId) : Statement
 {
-    public int StoryActId { get; private set; } = storyActId;
-
     public override void Accept(IVoidVisitor visitor)
     {
         visitor.VisitGotoStoryAct(this);
@@ -71,15 +65,11 @@ public class GotoStoryAct(int storyActId) : Statement
 }
 
 [method: JsonConstructor]
-public class IfElse(
-    Variable condition,
-    List<Statement> ifBranch,
-    List<Statement> elseBranch) : Statement
+public record IfElse(
+    Variable Condition,
+    List<Statement> IfBranch,
+    List<Statement> ElseBranch) : Statement
 {
-    public Variable Condition { get; private set; } = condition;
-    public List<Statement> IfBranch { get; private set; } = ifBranch;
-    public List<Statement> ElseBranch { get; private set; } = elseBranch;
-
     public override void Accept(IVoidVisitor visitor)
     {
         visitor.VisitIfElse(this);
