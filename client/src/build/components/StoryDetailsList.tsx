@@ -12,8 +12,8 @@ const StoryDetailsList = ({ storyId, activeStoryActId }: StoryDetailsListProps) 
     const { storyActs, onAddStoryAct } = useBuildContext();
 
     const handleAddStoryAct = async () => {
-        const newAct = await onAddStoryAct({ title: `New Act ${storyActs.length + 1}` });
-        navigate(`/build/stories/${storyId}/acts/${newAct.storyActId}`);
+        const act = await onAddStoryAct({ title: `New Act ${storyActs.length + 1}` });
+        navigate(`/build/stories/${storyId}/acts/${act.storyActId}`, { state: { act } });
     }
 
     const handleNavigateToStorySettings = () => {

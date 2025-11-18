@@ -11,7 +11,7 @@ const BuildIndex = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const navigate = useNavigate();
-    
+
     useEffect(() => {
         const load = async () => {
             try {
@@ -30,15 +30,15 @@ const BuildIndex = () => {
     const handleCreateStory = async () => {
         setIsCreating(true);
         setError(null);
-        
+
         try {
-            const newStory = await BuildService.createStory({
+            const story = await BuildService.createStory({
                 title: 'New Story',
                 description: 'A new adventure awaits...'
             });
-            
+
             // Navigate to the newly created story's edit page
-            navigate(`/build/stories/${newStory.storyId}`);
+            navigate(`/build/stories/${story.storyId}`, { state: { story } });
         } catch (err) {
             console.error('Failed to create story:', err);
             setError(`Failed to create story: ${err instanceof Error ? err.message : err}`);
@@ -58,9 +58,9 @@ const BuildIndex = () => {
     return (
         <div className="container">
             {error && <div className="alert alert-danger mt-3" role="alert">{error}</div>}
-            
+
             <div className="d-flex justify-content-center mb-3 mt-3">
-                <button 
+                <button
                     className="btn btn-success btn-lg"
                     onClick={handleCreateStory}
                     disabled={isCreating}
@@ -69,7 +69,7 @@ const BuildIndex = () => {
                 </button>
             </div>
 
-            <StoryList 
+            <StoryList
                 stories={stories}
                 mode="build"
                 heading="Your Stories"

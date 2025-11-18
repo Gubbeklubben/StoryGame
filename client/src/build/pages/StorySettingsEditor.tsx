@@ -18,23 +18,28 @@ const StorySettingsEditor = () => {
     const location = useLocation();
     const successMessage = location.state?.message;
 
+    const fetchData = async () => {
+        try {
+            setLoading(true);
+            const data = await getStory(storyId);
+            setStory(data);
+        } catch (err) {
+            console.error(err);
+            setError(`Failed to get story: ${err instanceof Error ? err.message : err}`);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
-        let ignore = false;
-        const load = async () => {
-            try {
-                setLoading(true);
-                const data = await getStory(storyId);
-                if (ignore) return;
-                setStory(data);
-            } catch (err) {
-                console.error(err);
-                setError(`Failed to get story: ${err instanceof Error ? err.message : err}`);
-            } finally {
-                setLoading(false);
-            }
-        };
-        load();
-        return () => { ignore = true; };
+        const initialStory = location.state?.story;
+        if (initialStory) {
+            setStory(initialStory);
+            setLoading(false);
+            return;
+        }
+            
+        fetchData();
     }, [storyId]);
 
     if (!story) return null;

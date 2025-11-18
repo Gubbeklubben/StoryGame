@@ -131,7 +131,7 @@ public class StoryController(
 
     [Authorize]
     [HttpPost("{storyId:int}/story-acts")]
-    public async Task<ActionResult<StoryActMinimalDto>> AddStoryAct(int storyId, CreateStoryActDto dto)
+    public async Task<ActionResult<StoryActFullDto>> AddStoryAct(int storyId, CreateStoryActDto dto)
     {
         var story = await storyRepo.FindStory(storyId);
         
@@ -153,7 +153,16 @@ public class StoryController(
         return CreatedAtAction(
             nameof(GetStoryAct),
             new {storyId, storyActId = storyAct.StoryActId},
-            new StoryActMinimalDto(storyAct.StoryActId, storyAct.Title));
+            new StoryActFullDto(
+                storyAct.StoryId,
+                storyAct.StoryActId,
+                storyAct.Title,
+                storyAct.Description,
+                storyAct.ImagePath,
+                storyAct.Choices.Select(choice => new ChoiceDto(
+                    choice.ChoiceId,
+                    choice.Text,
+                    choice.Statements)).ToList()));
     }
 
     [HttpGet("{storyId:int}/story-acts")]
