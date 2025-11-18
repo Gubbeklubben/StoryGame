@@ -59,10 +59,10 @@ public sealed class StoryAnalyserTests : IDisposable
         return choice;
     }
 
-    private IReadOnlyList<Error> RunValidator(Story story)
+    private IReadOnlyList<Error> Analyse(Story story)
     {
-        var validator = new StoryAnalyser(new ChoiceCfgBuilder());
-        var errors = validator.Analyse(story);
+        var storyAnalyser = new StoryAnalyser(new ChoiceCfgBuilder());
+        var errors = storyAnalyser.Analyse(story);
         
         foreach (var err in errors)
             _output.WriteLine(err.ToString());
@@ -82,7 +82,7 @@ public sealed class StoryAnalyserTests : IDisposable
         story.RootStoryActId = act.StoryActId;
         _context.SaveChanges();
 
-        var errors = RunValidator(story);
+        var errors = Analyse(story);
         
         Assert.Single(errors);
         Assert.Equal(ErrorType.MissingGotoStoryActStatement, errors[0].ErrorType);
@@ -101,7 +101,7 @@ public sealed class StoryAnalyserTests : IDisposable
         story.RootStoryActId = act.StoryActId;
         _context.SaveChanges();
 
-        var errors = RunValidator(story);
+        var errors = Analyse(story);
         
         Assert.Single(errors);
         Assert.Equal(ErrorType.MissingGotoStoryActStatement, errors[0].ErrorType);
@@ -120,7 +120,7 @@ public sealed class StoryAnalyserTests : IDisposable
         story.RootStoryActId = storyAct.StoryActId;
         _context.SaveChanges();
 
-        var errors = RunValidator(story);
+        var errors = Analyse(story);
 
         Assert.Single(errors);
         Assert.Equal(ErrorType.InvalidGotoStoryActStatement, errors[0].ErrorType);
@@ -135,7 +135,7 @@ public sealed class StoryAnalyserTests : IDisposable
         story.StoryActs.Add(storyAct);
         _context.SaveChanges();
 
-        var errors = RunValidator(story);
+        var errors = Analyse(story);
         var errorTypes = errors.Select(error => error.ErrorType).ToHashSet();
         
         Assert.Equal(2, errors.Count);
@@ -160,7 +160,7 @@ public sealed class StoryAnalyserTests : IDisposable
         story.RootStoryActId = root.StoryActId;
         _context.SaveChanges();
         
-        var errors =  RunValidator(story);
+        var errors =  Analyse(story);
         
         Assert.Single(errors);
         Assert.Equal(ErrorType.UnusedStoryAct, errors[0].ErrorType);
@@ -184,7 +184,7 @@ public sealed class StoryAnalyserTests : IDisposable
         story.RootStoryActId = root.StoryActId;
         _context.SaveChanges();
 
-        var errors = RunValidator(story);
+        var errors = Analyse(story);
         var errorTypes = errors.Select(error => error.ErrorType).ToHashSet();
         
         Assert.Equal(2, errors.Count);
@@ -225,7 +225,7 @@ public sealed class StoryAnalyserTests : IDisposable
         story.RootStoryActId = root.StoryActId;
         _context.SaveChanges();
         
-        var errors =  RunValidator(story);
+        var errors =  Analyse(story);
         
         Assert.Single(errors);
         Assert.Equal(ErrorType.MissingGotoStoryActStatement, errors[0].ErrorType);
@@ -249,7 +249,7 @@ public sealed class StoryAnalyserTests : IDisposable
         story.RootStoryActId = root.StoryActId;
         _context.SaveChanges();
         
-        var errors = RunValidator(story);
+        var errors = Analyse(story);
 
         Assert.Single(errors);
         Assert.Equal(ErrorType.UnreachableStatements, errors[0].ErrorType);
@@ -303,7 +303,7 @@ public sealed class StoryAnalyserTests : IDisposable
         story.RootStoryActId = root.StoryActId;
         _context.SaveChanges();
         
-        var errors = RunValidator(story);
+        var errors = Analyse(story);
         
         Assert.Empty(errors);
     }

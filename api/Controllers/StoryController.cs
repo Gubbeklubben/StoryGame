@@ -18,7 +18,7 @@ public class StoryController(
 {
     [Authorize]
     [HttpPost]
-    public async Task<ActionResult<StoryMinimalDto>> CreateStory(CreateStoryDto dto)
+    public async Task<ActionResult<StoryFullDto>> CreateStory(CreateStoryDto dto)
     {
         // dto is auto validated
         var story = new Story
@@ -28,19 +28,21 @@ public class StoryController(
         logger.LogInformation("Created new story {storyId}", story.StoryId);
         
         return CreatedAtAction(
-            nameof(GetStory),
-            new {storyId = story.StoryId},
-            new StoryMinimalDto(story.StoryId, story.Title, story.Description));
+            nameof(GetStory), new {storyId = story.StoryId},
+            new StoryFullDto(
+                story.StoryId,
+                story.Title,
+                story.Description,
+                story.RootStoryActId));
     }
     
     [HttpGet]
-    public async Task<ActionResult<StoryMinimalDto>> GetAllStories()
+    public async Task<ActionResult<IEnumerable<StoryMinimalDto>>> GetAllStories()
     {
         var stories = await storyRepo.GetAllStories();
-        var dto = stories.Select(story =>
-            new StoryMinimalDto(story.StoryId, story.Title, story.Description));
         
-        return Ok(dto);
+        return Ok(stories.Select(story =>
+            new StoryMinimalDto(story.StoryId, story.Title, story.Description)));
     }
 
     [HttpGet("{storyId:int}")]
@@ -55,8 +57,6 @@ public class StoryController(
             story.StoryId,
             story.Title,
             story.Description,
-            story.StoryActs.Select(act =>
-                new StoryActMinimalDto(act.StoryActId, act.Title)),
             story.RootStoryActId);
 
         return Ok(dto);
@@ -152,8 +152,20 @@ public class StoryController(
 
         return CreatedAtAction(
             nameof(GetStoryAct),
-            new { storyId, storyActId = storyAct.StoryActId},
+            new {storyId, storyActId = storyAct.StoryActId},
             new StoryActMinimalDto(storyAct.StoryActId, storyAct.Title));
+    }
+
+    [HttpGet("{storyId:int}/story-acts")]
+    public async Task<ActionResult<IEnumerable<StoryActMinimalDto>>> GetAllStoryActs(int storyId)
+    {
+        var story = await storyRepo.FindStory(storyId, includeStoryActs: true);
+
+        if (story == null)
+            return StoryNotFound(storyId);
+
+        return Ok(story.StoryActs.Select(act =>
+            new StoryActMinimalDto(act.StoryActId, act.Title)));
     }
 
     [HttpGet("{storyId:int}/story-acts/{storyActId:int}")]
