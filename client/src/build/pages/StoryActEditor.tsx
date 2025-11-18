@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { addChoice, deleteChoice, getStoryAct, updateChoice, updateStoryAct } from '../BuildService';
 import type { StoryActFullDto, UpdateChoiceDto, UpdateStoryActDto } from '@/api';
 import StoryActEditorView from './StoryActEditorView';
@@ -11,6 +11,7 @@ const StoryActEditor = () => {
     const storyId = Number(params.storyId);
     const storyActId = Number(params.storyActId);
     const navigate = useNavigate();
+    const location = useLocation();
     const {onDeleteStoryAct} = useBuildContext();
 
     const [act, setAct] = useState<StoryActFullDto | null>(null);
@@ -30,6 +31,13 @@ const StoryActEditor = () => {
     };
 
     useEffect(() => {
+        const initialAct = location.state?.act;
+        if (initialAct) {
+            setAct(initialAct);
+            setLoading(false);
+            return;
+        }
+        
         fetchData();
     }, [storyId, storyActId]);
 
