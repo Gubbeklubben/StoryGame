@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getStory, updateStory, deleteStory } from '../BuildService';
 import type { StoryFullDto, UpdateStoryDto } from '@/api';
@@ -17,6 +17,10 @@ const StorySettingsEditor = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const successMessage = location.state?.message;
+
+    // Debouncing refs
+    const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const pendingUpdates = useRef<NonNullPartial<UpdateStoryDto>>({});
 
     const fetchData = async () => {
         try {
@@ -42,16 +46,44 @@ const StorySettingsEditor = () => {
         fetchData();
     }, [storyId]);
 
-    if (!story) return null;
-    
-    const handleUpdate = (patch: NonNullPartial<UpdateStoryDto>) => {
+    // Cleanup timeout on unmount
+    useEffect(() => {
+        return () => {
+            if (debounceRef.current !== null) {
+                clearTimeout(debounceRef.current);
+            }
+        };
+    }, []);
+
+    const handleUpdate = useCallback((patch: NonNullPartial<UpdateStoryDto>) => {
         try {
+            // Immediately update UI state
             setStory(prev => ({...prev!, ...patch}));
-            updateStory(storyId, patch); //TODO: debounce
+            
+            // Accumulate changes for debounced API call
+            pendingUpdates.current = { ...pendingUpdates.current, ...patch };
+            
+            // Clear existing timeout
+            if (debounceRef.current !== null) {
+                clearTimeout(debounceRef.current);
+                debounceRef.current = null;
+            }
+            
+            // Set new timeout for 500ms
+            debounceRef.current = setTimeout(async () => {
+                const updates = { ...pendingUpdates.current };
+                pendingUpdates.current = {}; // Clear pending updates
+                
+                try {
+                    await updateStory(storyId, updates);
+                } catch (err) {
+                    setError(`Failed to update story settings: ${err instanceof Error ? err.message : err}`);
+                }
+            }, 500);
         } catch (err) {
             setError(`Failed to update story settings: ${err instanceof Error ? err.message : err}`);
         }
-    };
+    }, [storyId]);
 
     const handleDelete = async () => {
         if (!confirm('Are you sure you want to delete this Story? This action cannot be undone.')) return;
@@ -70,6 +102,10 @@ const StorySettingsEditor = () => {
 
     if (error) {
         return <div className="container"><div className="alert alert-danger">{error}</div></div>;
+    }
+
+    if (!story) {
+        return <div className="container"><p className="text-muted">Story not found…</p></div>;
     }
 
     return (
