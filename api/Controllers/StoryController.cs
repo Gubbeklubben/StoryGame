@@ -37,7 +37,7 @@ public class StoryController(
     }
     
     [HttpGet]
-    public async Task<ActionResult<List<StoryMinimalDto>>> GetAllStories()
+    public async Task<ActionResult<IEnumerable<StoryMinimalDto>>> GetAllStories()
     {
         var stories = await storyRepo.GetAllStories();
         
@@ -157,7 +157,7 @@ public class StoryController(
     }
 
     [HttpGet("{storyId:int}/story-acts")]
-    public async Task<ActionResult<List<StoryActMinimalDto>>> GetAllStoryActs(int storyId)
+    public async Task<ActionResult<IEnumerable<StoryActMinimalDto>>> GetAllStoryActs(int storyId)
     {
         var story = await storyRepo.FindStory(storyId, includeStoryActs: true);
 
