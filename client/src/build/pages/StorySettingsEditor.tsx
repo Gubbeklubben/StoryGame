@@ -1,10 +1,11 @@
-import { useEffect, useState, useRef, useCallback } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getStory, updateStory, deleteStory } from '../BuildService';
 import type { StoryFullDto, UpdateStoryDto } from '@/api';
 import type { NonNullPartial } from '@/types/utils';
 import StorySettingsEditorView from './StorySettingsEditorView';
 import { useBuildContext } from '../BuildContext';
+import { useDebounce } from '@/shared/hooks/useDebounce';
 
 const StorySettingsEditor = () => {
     const storyId = Number(useParams().storyId);
@@ -17,10 +18,6 @@ const StorySettingsEditor = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const successMessage = location.state?.message;
-
-    // Debouncing refs
-    const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const pendingUpdates = useRef<NonNullPartial<UpdateStoryDto>>({});
 
     const fetchData = async () => {
         try {
@@ -46,44 +43,22 @@ const StorySettingsEditor = () => {
         fetchData();
     }, [storyId]);
 
-    // Cleanup timeout on unmount
-    useEffect(() => {
-        return () => {
-            if (debounceRef.current !== null) {
-                clearTimeout(debounceRef.current);
-            }
-        };
-    }, []);
-
-    const handleUpdate = useCallback((patch: NonNullPartial<UpdateStoryDto>) => {
+    // Debounced API update function
+    const debouncedUpdateStory = useDebounce(async (updates: UpdateStoryDto) => {
         try {
-            // Immediately update UI state
-            setStory(prev => ({...prev!, ...patch}));
-            
-            // Accumulate changes for debounced API call
-            pendingUpdates.current = { ...pendingUpdates.current, ...patch };
-            
-            // Clear existing timeout
-            if (debounceRef.current !== null) {
-                clearTimeout(debounceRef.current);
-                debounceRef.current = null;
-            }
-            
-            // Set new timeout for 500ms
-            debounceRef.current = setTimeout(async () => {
-                const updates = { ...pendingUpdates.current };
-                pendingUpdates.current = {}; // Clear pending updates
-                
-                try {
-                    await updateStory(storyId, updates);
-                } catch (err) {
-                    setError(`Failed to update story settings: ${err instanceof Error ? err.message : err}`);
-                }
-            }, 500);
+            await updateStory(storyId, updates);
         } catch (err) {
             setError(`Failed to update story settings: ${err instanceof Error ? err.message : err}`);
         }
-    }, [storyId]);
+    }, 500);
+
+    const handleUpdate = (patch: NonNullPartial<UpdateStoryDto>) => {
+        // Immediately update UI state
+        setStory(prev => ({...prev!, ...patch}));
+        
+        // Trigger debounced API call
+        debouncedUpdateStory(patch);
+    };
 
     const handleDelete = async () => {
         if (!confirm('Are you sure you want to delete this Story? This action cannot be undone.')) return;
