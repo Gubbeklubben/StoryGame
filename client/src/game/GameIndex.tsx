@@ -10,7 +10,6 @@ const GameIndex = () => {
     const [gameState, setGameState] = useState<GameStateDto | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    
     const [searchQuery, setSearchQuery] = useState('');
 
     useEffect(() => {

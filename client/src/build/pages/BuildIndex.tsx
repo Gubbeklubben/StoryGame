@@ -10,7 +10,6 @@ const BuildIndex = () => {
     const [stories, setStories] = useState<StoryMinimalDto[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    
     const [searchQuery, setSearchQuery] = useState(''); 
     
     const navigate = useNavigate();
