@@ -5,6 +5,7 @@ import type { StoryFullDto, UpdateStoryDto } from '@/api';
 import type { NonNullPartial } from '@/types/utils';
 import StorySettingsEditorView from './StorySettingsEditorView';
 import { useBuildContext } from '../BuildContext';
+import { useDebounce } from '@/shared/hooks/useDebounce';
 
 const StorySettingsEditor = () => {
     const storyId = Number(useParams().storyId);
@@ -42,15 +43,21 @@ const StorySettingsEditor = () => {
         fetchData();
     }, [storyId]);
 
-    if (!story) return null;
-    
-    const handleUpdate = (patch: NonNullPartial<UpdateStoryDto>) => {
+    // Debounced API update function
+    const debouncedUpdateStory = useDebounce(async (updates: UpdateStoryDto) => {
         try {
-            setStory(prev => ({...prev!, ...patch}));
-            updateStory(storyId, patch); //TODO: debounce
+            await updateStory(storyId, updates);
         } catch (err) {
             setError(`Failed to update story settings: ${err instanceof Error ? err.message : err}`);
         }
+    }, 500);
+
+    const handleUpdate = (patch: NonNullPartial<UpdateStoryDto>) => {
+        // Immediately update UI state
+        setStory(prev => ({...prev!, ...patch}));
+        
+        // Trigger debounced API call
+        debouncedUpdateStory(patch);
     };
 
     const handleDelete = async () => {
@@ -70,6 +77,10 @@ const StorySettingsEditor = () => {
 
     if (error) {
         return <div className="container"><div className="alert alert-danger">{error}</div></div>;
+    }
+
+    if (!story) {
+        return <div className="container"><p className="text-muted">Story not found…</p></div>;
     }
 
     return (

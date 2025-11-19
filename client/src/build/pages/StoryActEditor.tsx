@@ -5,6 +5,7 @@ import type { StoryActFullDto, UpdateChoiceDto, UpdateStoryActDto } from '@/api'
 import StoryActEditorView from './StoryActEditorView';
 import type { NonNullPartial } from '@/types/utils';
 import { useBuildContext } from '../BuildContext';
+import { useDebounce } from '@/shared/hooks/useDebounce';
 
 const StoryActEditor = () => {
     const params = useParams();
@@ -41,18 +42,44 @@ const StoryActEditor = () => {
         fetchData();
     }, [storyId, storyActId]);
 
-    if (!act)
-        return <div>Story Act not found.</div>;
-
-    const handleUpdateStoryAct = async (patch: NonNullPartial<UpdateStoryActDto>) => {
-        const previousAct = act;
+    // Debounced API update functions
+    const debouncedUpdateStoryAct = useDebounce(async (updates: UpdateStoryActDto) => {
         try {
-            setAct(prev => ({...prev!, ...patch}));
-            await updateStoryAct(storyId, storyActId, patch); //TODO: debounce
+            await updateStoryAct(storyId, storyActId, updates);
         } catch (err) {
             setError(`Failed to update story act: ${err instanceof Error ? err.message : err}`);
-            setAct(previousAct); // rollback
         }
+    }, 500);
+
+    const debouncedUpdateChoice = useDebounce(async (updates: UpdateChoiceDto, choiceId: number) => {
+        try {
+            await updateChoice(storyId, storyActId, choiceId, updates);
+        } catch (err) {
+            setError(`Failed to update choice: ${err instanceof Error ? err.message : err}`);
+        }
+    }, 500);
+
+    const handleUpdateStoryAct = (patch: NonNullPartial<UpdateStoryActDto>) => {
+        // Immediately update UI state
+        setAct(prev => ({...prev!, ...patch}));
+        
+        // Trigger debounced API call
+        debouncedUpdateStoryAct(patch);
+    };
+
+    const handleUpdateChoice = (choiceId: number, patch: NonNullPartial<UpdateChoiceDto>) => {
+        // Immediately update UI state
+        setAct(prev => ({
+            ...prev!,
+            choices: prev!.choices.map(choice =>
+                choice.choiceId === choiceId
+                    ? { ...choice, ...patch }
+                    : choice
+            ),
+        }));
+        
+        // Trigger debounced API call
+        debouncedUpdateChoice(patch, choiceId);
     };
 
     const handleDeleteStoryAct = async () => {
@@ -66,29 +93,12 @@ const StoryActEditor = () => {
     };
 
     const handleAddChoice = async () => {
+        if (!act) return;
         try {
             const choice = await addChoice(storyId, storyActId, `Choice ${act.choices.length + 1}`);
             setAct(prev => ({ ...prev!, choices: [...prev!.choices, choice] }))
         } catch (err) {
             setError(`Failed to add choice: ${err instanceof Error ? err.message : err}`);
-        }
-    };
-
-    const handleUpdateChoice = async (choiceId: number, patch: NonNullPartial<UpdateChoiceDto>) => {
-        const previousAct = act;
-        try {
-            setAct(prev => ({
-                ...prev!,
-                choices: prev!.choices.map(choice =>
-                    choice.choiceId === choiceId
-                        ? { ...choice, ...patch }
-                        : choice
-                ),
-            }));
-            await updateChoice(storyId, storyActId, choiceId, patch);
-        } catch (err) {
-            setError(`Failed to update choice: ${err instanceof Error ? err.message : err}`);
-            setAct(previousAct); // rollback
         }
     };
 
@@ -108,11 +118,17 @@ const StoryActEditor = () => {
         }
     };
 
-    if (loading)
-        return;
+    if (loading) {
+        return <div>Loading story act…</div>;
+    }
 
-    if (error)
+    if (error) {
         return <div className="alert alert-danger">{error}</div>;
+    }
+
+    if (!act) {
+        return <div>Story Act not found.</div>;
+    }
 
     return (
         <StoryActEditorView
