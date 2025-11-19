@@ -10,6 +10,9 @@ const BuildIndex = () => {
     const [stories, setStories] = useState<StoryMinimalDto[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    
+    const [searchQuery, setSearchQuery] = useState(''); 
+    
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -27,6 +30,11 @@ const BuildIndex = () => {
         load();
     }, []);
 
+    const filteredStories = stories.filter(story => 
+        story.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+        (story.description && story.description.toLowerCase().includes(searchQuery.toLowerCase()))
+    );
+
     const handleCreateStory = async () => {
         setIsCreating(true);
         setError(null);
@@ -36,8 +44,6 @@ const BuildIndex = () => {
                 title: 'New Story',
                 description: 'A new adventure awaits...'
             });
-
-            // Navigate to the newly created story's edit page
             navigate(`/build/stories/${story.storyId}`, { state: { story } });
         } catch (err) {
             console.error('Failed to create story:', err);
@@ -69,11 +75,25 @@ const BuildIndex = () => {
                 </button>
             </div>
 
+            <div className="mb-4">
+                <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Search stories by title or description..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                />
+            </div>
+
             <StoryList
-                stories={stories}
+                stories={filteredStories} 
                 mode="build"
                 heading="Your Stories"
-                emptyMessage="No stories available. Create your first story to get started!"
+                emptyMessage={
+                    searchQuery 
+                    ? "No stories match your search." 
+                    : "No stories available. Create your first story to get started!"
+                }
             />
         </div>
     );
