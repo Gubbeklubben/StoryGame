@@ -1,6 +1,22 @@
 import { useRef, useCallback, useEffect } from 'react';
 
 /**
+ * Internal helper to manage timeout cleanup
+ */
+function useTimeoutCleanup() {
+    const timeoutsRef = useRef<Map<string | number, ReturnType<typeof setTimeout>>>(new Map());
+    
+    useEffect(() => {
+        return () => {
+            timeoutsRef.current.forEach(timeout => clearTimeout(timeout));
+            timeoutsRef.current.clear();
+        };
+    }, []);
+    
+    return timeoutsRef;
+}
+
+/**
  * Custom hook for debouncing function calls with accumulation of updates.
  * 
  * @param callback - The function to debounce
@@ -11,35 +27,31 @@ export function useDebounce<T extends Record<string, any>>(
     callback: (updates: T) => Promise<void> | void,
     delay: number = 500
 ) {
-    const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const timeoutsRef = useTimeoutCleanup();
     const pendingUpdatesRef = useRef<T>({} as T);
-
-    // Cleanup timeout on unmount
-    useEffect(() => {
-        return () => {
-            if (timeoutRef.current !== null) {
-                clearTimeout(timeoutRef.current);
-            }
-        };
-    }, []);
+    const SINGLE_KEY = 'single';
 
     const debouncedFunction = useCallback((updates: Partial<T>) => {
         // Accumulate changes
         pendingUpdatesRef.current = { ...pendingUpdatesRef.current, ...updates } as T;
         
         // Clear existing timeout
-        if (timeoutRef.current !== null) {
-            clearTimeout(timeoutRef.current);
+        const existingTimeout = timeoutsRef.current.get(SINGLE_KEY);
+        if (existingTimeout) {
+            clearTimeout(existingTimeout);
         }
         
         // Set new timeout
-        timeoutRef.current = setTimeout(async () => {
+        const newTimeout = setTimeout(async () => {
             const finalUpdates = { ...pendingUpdatesRef.current };
             pendingUpdatesRef.current = {} as T; // Clear pending updates
+            timeoutsRef.current.delete(SINGLE_KEY);
             
             await callback(finalUpdates);
         }, delay);
-    }, [callback, delay]);
+        
+        timeoutsRef.current.set(SINGLE_KEY, newTimeout);
+    }, [callback, delay, SINGLE_KEY]);
 
     return debouncedFunction;
 }
@@ -55,17 +67,8 @@ export function useDebounceById<T extends Record<string, any>>(
     callback: (id: number, updates: T) => Promise<void> | void,
     delay: number = 500
 ) {
-    const timeoutsRef = useRef<Map<number, ReturnType<typeof setTimeout>>>(new Map());
+    const timeoutsRef = useTimeoutCleanup();
     const pendingUpdatesRef = useRef<Map<number, T>>(new Map());
-
-    // Cleanup timeouts on unmount
-    useEffect(() => {
-        return () => {
-            timeoutsRef.current.forEach(timeout => clearTimeout(timeout));
-            timeoutsRef.current.clear();
-            pendingUpdatesRef.current.clear();
-        };
-    }, []);
 
     const debouncedFunction = useCallback((id: number, updates: Partial<T>) => {
         // Accumulate changes for this specific ID
