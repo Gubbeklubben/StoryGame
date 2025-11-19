@@ -106,6 +106,7 @@ if (!app.Environment.IsDevelopment())
 { 
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
+    app.UseHttpsRedirection();
 }
 /* The middleware is required for invoking the global IExceptionHandler.
  * We do not want the middleware to do anything other than delegate, but
@@ -113,8 +114,6 @@ if (!app.Environment.IsDevelopment())
  * https://stackoverflow.com/questions/38630076/asp-net-core-web-api-exception-handling
  */
 app.UseExceptionHandler(_ => {});
-
-app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 // Use CORS before MapControllers or endpoints
