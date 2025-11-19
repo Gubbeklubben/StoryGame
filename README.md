@@ -16,17 +16,66 @@ This facilitates the creation of conditional branches, meaning that the player's
 
 ## Quick start
 
-1. Open a terminal in the solution root.
-2. Build and run:
+### Prerequisites
 
-```powershell
-dotnet build
-dotnet run --project StoryGameMVC
-```
+- .NET 8.0 SDK
+- Node.js v20.x or later
 
-The application URL is shown in the console when started – http://localhost:5036 by default.
+### Running the application
 
-If the application is started via a VSCode launch profile, the default URL is https://localhost:7228 instead.
+The project consists of a backend API (.NET) and a frontend client (React/Vite) that need to be run separately.
+
+#### Option 1: HTTP (Recommended for fresh environments)
+
+This is the default configuration and works without any certificate setup.
+
+1. **Start the backend API:**
+
+   ```powershell
+   cd api
+   dotnet run
+   ```
+
+   The API will run on <http://localhost:5036>
+
+2. **Start the frontend client** (in a new terminal):
+
+   ```powershell
+   cd client
+   npm install
+   npm run dev
+   ```
+
+   The client will run on <http://localhost:5173>
+
+3. Open your browser to <http://localhost:5173>
+
+#### Option 2: HTTPS (Requires certificate trust)
+
+If you prefer to use HTTPS:
+
+1. Trust the development certificate:
+
+   ```powershell
+   dotnet dev-certs https --trust
+   ```
+
+2. Update `api/Properties/launchSettings.json` to use the "https" profile as default
+
+3. Update `client/.env.development` to:
+
+   ```env
+   VITE_API_URL=https://localhost:7228
+   ```
+
+4. Update `api/appsettings.json` JWT settings to use HTTPS:
+
+   ```json
+   "Issuer": "https://localhost:7228",
+   "Audience": "https://localhost:7228"
+   ```
+
+5. Follow the same steps as Option 1 to start the application
 
 ## Assignment compliance (summary)
 
