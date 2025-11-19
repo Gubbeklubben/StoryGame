@@ -5,7 +5,7 @@ import type { StoryActFullDto, UpdateChoiceDto, UpdateStoryActDto } from '@/api'
 import StoryActEditorView from './StoryActEditorView';
 import type { NonNullPartial } from '@/types/utils';
 import { useBuildContext } from '../BuildContext';
-import { useDebounce, useDebounceById } from '@/shared/hooks/useDebounce';
+import { useDebounce } from '@/shared/hooks/useDebounce';
 
 const StoryActEditor = () => {
     const params = useParams();
@@ -51,7 +51,7 @@ const StoryActEditor = () => {
         }
     }, 500);
 
-    const debouncedUpdateChoice = useDebounceById(async (choiceId: number, updates: UpdateChoiceDto) => {
+    const debouncedUpdateChoice = useDebounce(async (updates: UpdateChoiceDto, choiceId: number) => {
         try {
             await updateChoice(storyId, storyActId, choiceId, updates);
         } catch (err) {
@@ -79,7 +79,7 @@ const StoryActEditor = () => {
         }));
         
         // Trigger debounced API call
-        debouncedUpdateChoice(choiceId, patch);
+        debouncedUpdateChoice(patch, choiceId);
     };
 
     const handleDeleteStoryAct = async () => {
