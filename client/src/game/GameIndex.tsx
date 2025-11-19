@@ -6,7 +6,7 @@ import * as SharedService from '../shared/SharedService';
 import { getCurrentGameState } from './GameService';
 import ContinueGameBanner from './ContinueGameBanner';
 
-export const GameIndex = () => {
+const GameIndex = () => {
     const [stories, setStories] = useState<StoryMinimalDto[]>([]);
     const [gameState, setGameState] = useState<GameStateDto | null>(null);
     const [loading, setLoading] = useState(true);
