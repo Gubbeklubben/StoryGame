@@ -1,13 +1,13 @@
 import type {
     ChoiceDto,
     CreateStoryDto,
-    CreateStoryActDto,
-    StoryActFullDto,
-    StoryActMinimalDto,
+    CreateActDto,
+    ActFullDto,
+    ActMinimalDto,
     StoryFullDto,
     StoryMinimalDto,
     UpdateChoiceDto,
-    UpdateStoryActDto,
+    UpdateActDto,
     UpdateStoryDto
 } from '@/api';
 import apiFetch from '../utils/apiFetch';
@@ -51,8 +51,8 @@ export const deleteStory = async (storyId: number): Promise<void> => {
         });
 }
 
-export const addStoryAct = async (storyId: number, data: CreateStoryActDto): Promise<StoryActMinimalDto> => {
-    return await apiFetch<StoryActMinimalDto>(
+export const addAct = async (storyId: number, data: CreateActDto): Promise<ActMinimalDto> => {
+    return await apiFetch<ActMinimalDto>(
         `${API_URL}/api/stories/${storyId}/acts`,
         {
             method: 'POST',
@@ -62,24 +62,24 @@ export const addStoryAct = async (storyId: number, data: CreateStoryActDto): Pro
     );
 }
 
-export const getAllStoryActs = async (storyId: number): Promise<StoryActMinimalDto[]> => {
+export const getAllActs = async (storyId: number): Promise<ActMinimalDto[]> => {
     const url = `${API_URL}/api/stories/${storyId}/acts`;
-    return apiFetch<StoryActMinimalDto[]>(url, {
+    return apiFetch<ActMinimalDto[]>(url, {
         method: 'GET',
         headers: getAuthHeaders(),
     });
 };
 
-export const getStoryAct = async (storyId: number, storyActId: number): Promise<StoryActFullDto> => {
-    const url = `${API_URL}/api/stories/${storyId}/acts/${storyActId}`;
-    return apiFetch<StoryActFullDto>(url, {
+export const getAct = async (storyId: number, actId: number): Promise<ActFullDto> => {
+    const url = `${API_URL}/api/stories/${storyId}/acts/${actId}`;
+    return apiFetch<ActFullDto>(url, {
         method: 'GET',
         headers: getAuthHeaders(),
     });
 };
 
-export const updateStoryAct = async (storyId: number, storyActId: number, data: UpdateStoryActDto): Promise<void> => {
-    const url = `${API_URL}/api/stories/${storyId}/acts/${storyActId}`;
+export const updateAct = async (storyId: number, actId: number, data: UpdateActDto): Promise<void> => {
+    const url = `${API_URL}/api/stories/${storyId}/acts/${actId}`;
     await apiFetch(url, {
         method: 'PATCH',
         headers: getAuthHeaders(),
@@ -87,16 +87,16 @@ export const updateStoryAct = async (storyId: number, storyActId: number, data: 
     });
 };
 
-export const deleteStoryAct = async (storyId: number, storyActId: number): Promise<void> => {
-    const url = `${API_URL}/api/stories/${storyId}/acts/${storyActId}`;
+export const deleteAct = async (storyId: number, actId: number): Promise<void> => {
+    const url = `${API_URL}/api/stories/${storyId}/acts/${actId}`;
     await apiFetch(url, {
         method: 'DELETE',
         headers: getAuthHeaders()
     });
 };
 
-export const addChoice = async (storyId: number, storyActId: number, choiceText: string): Promise<ChoiceDto> => {
-    const url = `${API_URL}/api/stories/${storyId}/acts/${storyActId}/choices`;
+export const addChoice = async (storyId: number, actId: number, choiceText: string): Promise<ChoiceDto> => {
+    const url = `${API_URL}/api/stories/${storyId}/acts/${actId}/choices`;
     return apiFetch(url, {
         method: 'POST',
         headers: getAuthHeaders(),
@@ -104,8 +104,8 @@ export const addChoice = async (storyId: number, storyActId: number, choiceText:
     });
 };
 
-export const updateChoice = async (storyId: number, storyActId: number, choiceId: number, data: UpdateChoiceDto): Promise<void> => {
-    const url = `${API_URL}/api/stories/${storyId}/acts/${storyActId}/choices/${choiceId}`;
+export const updateChoice = async (storyId: number, actId: number, choiceId: number, data: UpdateChoiceDto): Promise<void> => {
+    const url = `${API_URL}/api/stories/${storyId}/acts/${actId}/choices/${choiceId}`;
     return apiFetch(url, {
         method: 'PATCH',
         headers: getAuthHeaders(),
@@ -113,8 +113,8 @@ export const updateChoice = async (storyId: number, storyActId: number, choiceId
     });
 };
 
-export const deleteChoice = async (storyId: number, storyActId: number, choiceId: number): Promise<void> => {
-    const url = `${API_URL}/api/stories/${storyId}/acts/${storyActId}/choices/${choiceId}`;
+export const deleteChoice = async (storyId: number, actId: number, choiceId: number): Promise<void> => {
+    const url = `${API_URL}/api/stories/${storyId}/acts/${actId}/choices/${choiceId}`;
     return apiFetch(url, {
         method: 'DELETE',
         headers: getAuthHeaders(),

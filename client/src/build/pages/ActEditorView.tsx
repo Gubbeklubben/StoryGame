@@ -1,18 +1,18 @@
 import React from 'react';
-import type { StoryActFullDto, UpdateStoryActDto, UpdateChoiceDto } from '@/api';
+import type { ActFullDto, UpdateActDto, UpdateChoiceDto } from '@/api';
 import type { NonNullPartial } from '@/types/utils';
 import ChoiceListEditor from '../components/ChoiceListEditor';
 
-interface StoryActEditorViewProps {
-    act: StoryActFullDto;
-    onUpdateAct: (patch: NonNullPartial<UpdateStoryActDto>) => void;
+interface ActEditorViewProps {
+    act: ActFullDto;
+    onUpdateAct: (patch: NonNullPartial<UpdateActDto>) => void;
     onDeleteAct: () => void;
     onAddChoice: () => void;
     onUpdateChoice: (choiceId: number, patch: NonNullPartial<UpdateChoiceDto>) => void;
     onDeleteChoice: (choiceId: number) => void;
 }
 
-const StoryActEditorView: React.FC<StoryActEditorViewProps> = ({
+const ActEditorView: React.FC<ActEditorViewProps> = ({
     act,
     onUpdateAct,
     onDeleteAct,
@@ -69,4 +69,4 @@ const StoryActEditorView: React.FC<StoryActEditorViewProps> = ({
     </>;
 };
 
-export default StoryActEditorView;
+export default ActEditorView;

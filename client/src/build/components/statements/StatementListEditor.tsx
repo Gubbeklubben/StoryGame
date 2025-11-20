@@ -17,8 +17,8 @@ const StatementListEditor: React.FC<StatementListEditorProps> = ({ statements, o
         onUpdate([
             ...statements,
             {
-                statementType: 'GotoStoryAct',
-                storyActId: 0
+                statementType: 'GotoAct',
+                actId: 0
             }
         ]);
     }

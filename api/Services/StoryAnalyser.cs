@@ -98,7 +98,7 @@ public class StoryAnalyser(IChoiceCfgBuilder choiceCfgBuilder) :
             catch (ArgumentException)
             {
                 _errors.Add(InvalidGotoActStatement(
-                    $"No such story act: {choice.ActId}",
+                    $"No such act: {choice.ActId}",
                     choice.ActId,
                     choice.ChoiceId,
                     item.idx));
@@ -164,7 +164,7 @@ public class StoryAnalyser(IChoiceCfgBuilder choiceCfgBuilder) :
     {
         return new Error(
             ErrorType.UnusedAct,
-            $"Story act '{title}' is never used",
+            $"Act '{title}' is never used",
             ActId: actId);
     }
 
@@ -172,7 +172,7 @@ public class StoryAnalyser(IChoiceCfgBuilder choiceCfgBuilder) :
     {
         return new Error(
             ErrorType.UnreachableAct,
-            $"Story act '{title}' is unreachable",
+            $"Act '{title}' is unreachable",
             ActId: actId);
     }
 

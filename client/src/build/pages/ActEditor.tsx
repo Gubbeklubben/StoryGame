@@ -1,31 +1,31 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { addChoice, deleteChoice, getStoryAct, updateChoice, updateStoryAct } from '../BuildService';
-import type { StoryActFullDto, UpdateChoiceDto, UpdateStoryActDto } from '@/api';
-import StoryActEditorView from './StoryActEditorView';
+import { addChoice, deleteChoice, getAct, updateChoice, updateAct } from '../BuildService';
+import type { ActFullDto, UpdateChoiceDto, UpdateActDto } from '@/api';
+import ActEditorView from './ActEditorView';
 import type { NonNullPartial } from '@/types/utils';
 import { useBuildContext } from '../BuildContext';
 import { useDebounce } from '@/shared/hooks/useDebounce';
 
-const StoryActEditor = () => {
+const ActEditor = () => {
     const params = useParams();
     const storyId = Number(params.storyId);
-    const storyActId = Number(params.storyActId);
+    const actId = Number(params.actId);
     const navigate = useNavigate();
     const location = useLocation();
-    const {onDeleteStoryAct} = useBuildContext();
+    const {onDeleteAct} = useBuildContext();
 
-    const [act, setAct] = useState<StoryActFullDto | null>(null);
+    const [act, setAct] = useState<ActFullDto | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
 
     const fetchData = async () => {
         try {
             setLoading(true);
-            const data = await getStoryAct(storyId, storyActId);
+            const data = await getAct(storyId, actId);
             setAct(data);
         } catch (err) {
-            setError(`Failed to fetch story act: ${err instanceof Error ? err.message : err}`);
+            setError(`Failed to fetch act: ${err instanceof Error ? err.message : err}`);
         } finally {
             setLoading(false);
         }
@@ -40,31 +40,31 @@ const StoryActEditor = () => {
         }
         
         fetchData();
-    }, [storyId, storyActId]);
+    }, [storyId, actId]);
 
     // Debounced API update functions
-    const debouncedUpdateStoryAct = useDebounce(async (updates: UpdateStoryActDto) => {
+    const debouncedUpdateAct = useDebounce(async (updates: UpdateActDto) => {
         try {
-            await updateStoryAct(storyId, storyActId, updates);
+            await updateAct(storyId, actId, updates);
         } catch (err) {
-            setError(`Failed to update story act: ${err instanceof Error ? err.message : err}`);
+            setError(`Failed to update act: ${err instanceof Error ? err.message : err}`);
         }
     }, 500);
 
     const debouncedUpdateChoice = useDebounce(async (updates: UpdateChoiceDto, choiceId: number) => {
         try {
-            await updateChoice(storyId, storyActId, choiceId, updates);
+            await updateChoice(storyId, actId, choiceId, updates);
         } catch (err) {
             setError(`Failed to update choice: ${err instanceof Error ? err.message : err}`);
         }
     }, 500);
 
-    const handleUpdateStoryAct = (patch: NonNullPartial<UpdateStoryActDto>) => {
+    const handleUpdateAct = (patch: NonNullPartial<UpdateActDto>) => {
         // Immediately update UI state
         setAct(prev => ({...prev!, ...patch}));
         
         // Trigger debounced API call
-        debouncedUpdateStoryAct(patch);
+        debouncedUpdateAct(patch);
     };
 
     const handleUpdateChoice = (choiceId: number, patch: NonNullPartial<UpdateChoiceDto>) => {
@@ -82,11 +82,11 @@ const StoryActEditor = () => {
         debouncedUpdateChoice(patch, choiceId);
     };
 
-    const handleDeleteStoryAct = async () => {
+    const handleDeleteAct = async () => {
         try {
-            await onDeleteStoryAct(storyActId);
+            await onDeleteAct(actId);
             // Redirect to story overview page after deletion
-            navigate(`/build/stories/${storyId}`, { state: { message: 'Story act deleted.' } });
+            navigate(`/build/stories/${storyId}`, { state: { message: 'Act deleted.' } });
         } catch (err) {
             setError(`Failed to delete: ${err instanceof Error ? err.message : err}`);
         }
@@ -95,7 +95,7 @@ const StoryActEditor = () => {
     const handleAddChoice = async () => {
         if (!act) return;
         try {
-            const choice = await addChoice(storyId, storyActId, `Choice ${act.choices.length + 1}`);
+            const choice = await addChoice(storyId, actId, `Choice ${act.choices.length + 1}`);
             setAct(prev => ({ ...prev!, choices: [...prev!.choices, choice] }))
         } catch (err) {
             setError(`Failed to add choice: ${err instanceof Error ? err.message : err}`);
@@ -111,7 +111,7 @@ const StoryActEditor = () => {
                     choice.choiceId !== choiceId
                 )
             }))
-            await deleteChoice(storyId, storyActId, choiceId);
+            await deleteChoice(storyId, actId, choiceId);
         } catch (err) {
             setError(`Failed to delete choice: ${err instanceof Error ? err.message : err}`);
             setAct(previousAct); // rollback
@@ -119,7 +119,7 @@ const StoryActEditor = () => {
     };
 
     if (loading) {
-        return <div>Loading story act…</div>;
+        return <div>Loading act…</div>;
     }
 
     if (error) {
@@ -131,10 +131,10 @@ const StoryActEditor = () => {
     }
 
     return (
-        <StoryActEditorView
+        <ActEditorView
             act={act}
-            onUpdateAct={handleUpdateStoryAct}
-            onDeleteAct={handleDeleteStoryAct}
+            onUpdateAct={handleUpdateAct}
+            onDeleteAct={handleDeleteAct}
             onAddChoice={handleAddChoice}
             onUpdateChoice={handleUpdateChoice}
             onDeleteChoice={handleDeleteChoice}
@@ -142,4 +142,4 @@ const StoryActEditor = () => {
     );
 };
 
-export default StoryActEditor;
+export default ActEditor;

@@ -1,11 +1,11 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import type { CreateStoryActDto, StoryActMinimalDto } from '@/api';
-import { addStoryAct, deleteStoryAct, getAllStoryActs } from './BuildService';
+import type { CreateActDto, ActMinimalDto } from '@/api';
+import { addAct, deleteAct, getAllActs } from './BuildService';
 
 interface BuildContextType {
-    storyActs: StoryActMinimalDto[];
-    onAddStoryAct: (act: CreateStoryActDto) => Promise<StoryActMinimalDto>;
-    onDeleteStoryAct: (storyActId: number) => Promise<void>;
+    acts: ActMinimalDto[];
+    onAddAct: (act: CreateActDto) => Promise<ActMinimalDto>;
+    onDeleteAct: (actId: number) => Promise<void>;
     loading: boolean;
     error: string | null;
 }
@@ -18,15 +18,15 @@ interface BuildProviderProps {
 }
 
 export const BuildContextProvider: React.FC<BuildProviderProps> = ({ storyId, children }) => {
-    const [storyActs, setStoryActs] = useState<StoryActMinimalDto[]>([]);
+    const [acts, setActs] = useState<ActMinimalDto[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
     const fetchData = async () => {
         try {
             setLoading(true);
-            const data = await getAllStoryActs(storyId);
-            setStoryActs(data);
+            const data = await getAllActs(storyId);
+            setActs(data);
         } catch (err) {
             console.error(err);
             setError(`Failed to load acts: ${err instanceof Error ? err.message : String(err)}`);
@@ -39,20 +39,20 @@ export const BuildContextProvider: React.FC<BuildProviderProps> = ({ storyId, ch
         fetchData();
     }, [storyId]);
 
-    const onAddStoryAct = async (act: CreateStoryActDto) => {
-        const newAct = await addStoryAct(storyId, act);
+    const onAddAct = async (act: CreateActDto) => {
+        const newAct = await addAct(storyId, act);
         // Add the new act to the end of the list
-        setStoryActs(prev => [...prev, newAct]);
+        setActs(prev => [...prev, newAct]);
         return newAct;
     };
 
-    const onDeleteStoryAct = async (storyActId: number) => {
-        await deleteStoryAct(storyId, storyActId);
-        setStoryActs(prev => prev.filter(a => a.storyActId !== storyActId));
+    const onDeleteAct = async (actId: number) => {
+        await deleteAct(storyId, actId);
+        setActs(prev => prev.filter(a => a.actId !== actId));
     };
 
     return (
-        <BuildContext.Provider value={{ storyActs, onAddStoryAct, onDeleteStoryAct, loading, error }}>
+        <BuildContext.Provider value={{ acts, onAddAct, onDeleteAct, loading, error }}>
             {children}
         </BuildContext.Provider>
     );

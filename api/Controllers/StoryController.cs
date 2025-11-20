@@ -147,7 +147,7 @@ public class StoryController(
         await storyRepo.AddAct(act);
 
         logger.LogInformation(
-            "Added new story act {actId} to story {storyId}",
+            "Added new act {actId} to story {storyId}",
             act.ActId, storyId);
 
         return CreatedAtAction(
@@ -203,7 +203,7 @@ public class StoryController(
                 choice.Statements)).ToList());
         
         logger.LogInformation(
-            "Successful GET story act {actId} for story {storyId}",
+            "Successful GET act {actId} for story {storyId}",
             actId, storyId);
         
         return Ok(dto);
@@ -235,7 +235,7 @@ public class StoryController(
 
         await storyRepo.UpdateAct(act);
         logger.LogInformation(
-            "Updated story act {actId} for story{storyId}", actId, storyId);
+            "Updated act {actId} for story{storyId}", actId, storyId);
 
         // What to return depends on the needs of the client
         // 200 with content also appropriate
@@ -295,7 +295,7 @@ public class StoryController(
         
         await storyRepo.DeleteAct(act);
         logger.LogInformation(
-            "Deleted story act {actId} from story {storyId}", actId, storyId);
+            "Deleted act {actId} from story {storyId}", actId, storyId);
 
         return NoContent();
     }
@@ -436,7 +436,7 @@ public class StoryController(
     
     private NotFoundResult ActNotFound(int actId)
     {
-        logger.LogWarning("Request for non-existent story act {actId}", actId);
+        logger.LogWarning("Request for non-existent act {actId}", actId);
         return NotFound();
     }
     
@@ -449,7 +449,7 @@ public class StoryController(
     private BadRequestResult InvalidActForStory(int storyId, int actId)
     {
         logger.LogWarning(
-            "Story act {actId} is not part of story {storyId}",
+            "Act {actId} is not part of story {storyId}",
             actId, storyId);
         return BadRequest();
     }
@@ -457,7 +457,7 @@ public class StoryController(
     private BadRequestResult InvalidChoiceForAct(int actId, int choiceId)
     {
         logger.LogWarning(
-            "Choice {choiceId} is not part of story act {actId}",
+            "Choice {choiceId} is not part of act {actId}",
             choiceId, actId);
         return BadRequest();
     }

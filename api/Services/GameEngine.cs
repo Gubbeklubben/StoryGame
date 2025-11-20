@@ -5,7 +5,7 @@ namespace api.Services;
 /* A tree walk interpreter that executes player choices.
  * 
  * Implements a mini-language of boolean variables, if-else,
- * and goto story act statements, with a single scope tied to the
+ * and goto act statements, with a single scope tied to the
  * current game. Any imaginable variable implicitly pre-exists
  * in the scope with the value of false.
  *

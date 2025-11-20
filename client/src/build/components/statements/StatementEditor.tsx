@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Statement } from '@/api';
 import AssignVariableEditor from './types/AssignVariableEditor';
-import GotoStoryActEditor from './types/GotoStoryActEditor';
+import GotoActEditor from './types/GotoActEditor';
 import IfElseEditor from './types/IfElseEditor';
 
 const statementTypes: {
@@ -9,7 +9,7 @@ const statementTypes: {
     value: Statement['statementType'];
 }[] = [
     { label: "Assign Variable", value: "AssignVariable" },
-    { label: "Go to Story Act", value: "GotoStoryAct" },
+    { label: "Go to Story Act", value: "GotoAct" },
     { label: "Check Variable", value: "IfElse" },
 ];
 
@@ -26,8 +26,8 @@ const StatementEditor: React.FC<StatementEditorProps> = ({ statement, onUpdate, 
             case 'AssignVariable':
                 onUpdate({statementType, name: '', value: {value: true}});
                 break;
-            case 'GotoStoryAct':
-                onUpdate({statementType, storyActId: 0});
+            case 'GotoAct':
+                onUpdate({statementType, actId: 0});
                 break;
             case 'IfElse':
                 onUpdate({statementType, condition: {name: ''}, ifBranch: [], elseBranch: []});
@@ -45,8 +45,8 @@ const StatementEditor: React.FC<StatementEditorProps> = ({ statement, onUpdate, 
         switch (statement.statementType) {
             case 'AssignVariable':
                 return <AssignVariableEditor statement={statement} onUpdate={onUpdate} />;
-            case 'GotoStoryAct':
-                return <GotoStoryActEditor statement={statement} onUpdate={onUpdate} />;
+            case 'GotoAct':
+                return <GotoActEditor statement={statement} onUpdate={onUpdate} />;
             case 'IfElse':
                 return <IfElseEditor statement={statement} onUpdate={onUpdate} />;
         }

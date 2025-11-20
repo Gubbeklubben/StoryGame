@@ -9,7 +9,7 @@ import { useDebounce } from '@/shared/hooks/useDebounce';
 
 const StorySettingsEditor = () => {
     const storyId = Number(useParams().storyId);
-    const {storyActs} = useBuildContext();
+    const {acts} = useBuildContext();
 
     const [story, setStory] = useState<StoryFullDto | null>(null);
     const [loading, setLoading] = useState(true);
@@ -86,7 +86,7 @@ const StorySettingsEditor = () => {
     return (
         <StorySettingsEditorView
             story={story}
-            storyActs={storyActs}
+            acts={acts}
             onUpdate={handleUpdate}
             onDelete={handleDelete}
             successMessage={successMessage}
