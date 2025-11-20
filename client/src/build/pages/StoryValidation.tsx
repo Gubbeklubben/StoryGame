@@ -11,42 +11,42 @@ const StoryValidation = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
-        const fetchData = async () => {
-            if (!storyId) return;
+    const fetchData = async () => {
+        if (!storyId) return;
+        
+        setLoading(true);
+        setError(null);
+        try {
+            const numericStoryId = Number(storyId);
             
-            setLoading(true);
-            setError(null);
-            try {
-                const numericStoryId = Number(storyId);
-                
-                // First get validation results and list of acts
-                const [validationData, actsMinimal] = await Promise.all([
-                    getStaticAnalysis(numericStoryId),
-                    getAllActs(numericStoryId)
-                ]);
-                
-                setResult(validationData);
-                
-                // Then fetch full details for each act (including choices)
-                const actsFullPromises = actsMinimal.map(act => 
-                    getAct(numericStoryId, act.actId)
-                );
-                const actsFull = await Promise.all(actsFullPromises);
-                
-                // Create a map for quick lookup
-                const actsMap = new Map<number, ActFullDto>();
-                actsFull.forEach(act => actsMap.set(act.actId, act));
-                setActsData(actsMap);
-                
-            } catch (err) {
-                console.error(err);
-                setError(`Failed to validate story: ${err instanceof Error ? err.message : err}`);
-            } finally {
-                setLoading(false);
-            }
-        };
+            // First get validation results and list of acts
+            const [validationData, actsMinimal] = await Promise.all([
+                getStaticAnalysis(numericStoryId),
+                getAllActs(numericStoryId)
+            ]);
+            
+            setResult(validationData);
+            
+            // Then fetch full details for each act (including choices)
+            const actsFullPromises = actsMinimal.map(act => 
+                getAct(numericStoryId, act.actId)
+            );
+            const actsFull = await Promise.all(actsFullPromises);
+            
+            // Create a map for quick lookup
+            const actsMap = new Map<number, ActFullDto>();
+            actsFull.forEach(act => actsMap.set(act.actId, act));
+            setActsData(actsMap);
+            
+        } catch (err) {
+            console.error(err);
+            setError(`Failed to validate story: ${err instanceof Error ? err.message : err}`);
+        } finally {
+            setLoading(false);
+        }
+    };
 
+    useEffect(() => {
         fetchData();
     }, [storyId]);
 
@@ -289,7 +289,7 @@ const StoryValidation = () => {
                     <button 
                         type="button" 
                         className="btn btn-outline-secondary"
-                        onClick={() => window.location.reload()}
+                        onClick={fetchData}
                     >
                         Re-validate
                     </button>
