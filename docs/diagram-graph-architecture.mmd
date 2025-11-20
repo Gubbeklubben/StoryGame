@@ -1,20 +1,23 @@
 graph TD
     User["User<br/>(Browser)"]
-    DB[("SQLite DB<br/>AppDatabase.db<br/>AuthDatabase.db")]
+    DB[("SQLite Databases<br/>StoryDbContext: AppDbContext<br/>AuthDbContext: AuthDbContext")]
 
     subgraph Frontend["Frontend (React SPA)"]
         direction TB
         
         FE_Pages["React Components<br/>auth/ game/ build/<br/>home/ shared/ loader/"]
         
-        FE_Service["API Service Layer<br/>AuthService.ts<br/>GameService.ts<br/>BuildService.ts<br/>SharedService.ts<br/>apiFetch.ts"]
+        FE_Service["Service Layer<br/>auth/AuthService.ts<br/>game/GameService.ts<br/>build/BuildService.ts<br/>shared/SharedService.ts"]
         
-        FE_State["Global State<br/>AuthContext.tsx<br/>LoaderContext.tsx"]
+        FE_State["Global State<br/>AuthContext.tsx<br/>BuildContext.tsx<br/>LoaderContext.tsx"]
+        
+        FE_Utils["Utils<br/>utils/apiFetch.ts"]
         
         FE_Types["Generated Types<br/>api/generated/"]
 
         FE_Pages --> FE_Service
         FE_Pages --> FE_State
+        FE_Service --> FE_Utils
         FE_Service --> FE_State
         FE_Service --> FE_Types
     end
@@ -24,7 +27,9 @@ graph TD
 
         BE_Controllers["API Controllers<br/>AuthController.cs<br/>StoryController.cs<br/>GameController.cs"]
         
-        BE_Services["Service Layer<br/>GameEngine.cs<br/>UploadService.cs"]
+        BE_Services["Service Layer<br/>GameEngine.cs<br/>StoryAnalyser.cs<br/>ChoiceCfgBuilder.cs<br/>UploadService.cs"]
+        
+        BE_StaticAnalysis["Static Analysis<br/>DirectedGraph.cs<br/>BasicBlock.cs"]
         
         BE_DAL["Repository Layer<br/>StoryRepository.cs<br/>GameStateRepository.cs"]
         
@@ -33,14 +38,18 @@ graph TD
         BE_Controllers --> BE_Services
         BE_Controllers --> BE_DAL
         BE_Services --> BE_DAL
+        BE_Services --> BE_StaticAnalysis
         BE_DAL --> BE_DBContext
     end
+
+    FileStorage[("File Storage<br/>wwwroot/uploads")]
 
     User --> FE_Pages
 
     FE_Service -->|HTTP REST| BE_Controllers
     
     BE_DBContext -->|EF Core| DB
+    BE_Services -->|File I/O| FileStorage
 
     classDef default fill:#f9f9f9,stroke:#333,stroke-width:2px;
     classDef fe fill:#e6f7ff,stroke:#0056b3,stroke-width:2px;
@@ -49,6 +58,6 @@ graph TD
     classDef user fill:#fff8e1,stroke:#ffa000,stroke-width:2px;
 
     class User user;
-    class DB db;
-    class FE_Pages,FE_Service,FE_State,FE_Types fe;
-    class BE_Controllers,BE_Services,BE_DAL,BE_DBContext be;
+    class DB,FileStorage db;
+    class FE_Pages,FE_Service,FE_State,FE_Types,FE_Utils fe;
+    class BE_Controllers,BE_Services,BE_DAL,BE_DBContext,BE_StaticAnalysis be;
