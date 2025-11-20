@@ -207,9 +207,18 @@ const StoryValidation = () => {
                                     </h5>
                                     <p className="card-text">{formatted.description}</p>
                                     {formatted.context && (
-                                        <div className="text-muted small">
+                                        <div className="text-muted small mb-2">
                                             <strong>Location:</strong> {formatted.context}
                                         </div>
+                                    )}
+                                    {error.actId && (
+                                        <Link 
+                                            to={`/build/stories/${storyId}/acts/${error.actId}`}
+                                            className="btn btn-sm btn-danger"
+                                        >
+                                            <i className="bi bi-arrow-right me-1"></i>
+                                            Go to Act
+                                        </Link>
                                     )}
                                 </div>
                             </div>
@@ -238,9 +247,31 @@ const StoryValidation = () => {
                                     </h5>
                                     <p className="card-text">{formatted.description}</p>
                                     {formatted.context && (
-                                        <div className="text-muted small">
+                                        <div className="text-muted small mb-2">
                                             <strong>Location:</strong> {formatted.context}
                                         </div>
+                                    )}
+                                    {warning.actId && (
+                                        <Link 
+                                            to={`/build/stories/${storyId}/acts/${warning.actId}`}
+                                            className="btn btn-sm"
+                                            style={{
+                                                backgroundColor: '#ffc107',
+                                                borderColor: '#ffc107',
+                                                color: '#000'
+                                            }}
+                                            onMouseEnter={(e) => {
+                                                e.currentTarget.style.backgroundColor = '#e0a800';
+                                                e.currentTarget.style.borderColor = '#d39e00';
+                                            }}
+                                            onMouseLeave={(e) => {
+                                                e.currentTarget.style.backgroundColor = '#ffc107';
+                                                e.currentTarget.style.borderColor = '#ffc107';
+                                            }}
+                                        >
+                                            <i className="bi bi-arrow-right me-1"></i>
+                                            Go to Act
+                                        </Link>
                                     )}
                                 </div>
                             </div>
