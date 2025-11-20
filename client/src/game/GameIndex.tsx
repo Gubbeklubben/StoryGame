@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { StoryMinimalDto, GameStateDto } from '@/api';
+import SearchBar from '../shared/SearchBar';
 import StoryList from '../shared/StoryList';
+import { useStoryFilter } from '../shared/useStoryFilter';
 import * as SharedService from '../shared/SharedService';
 import { getCurrentGameState } from './GameService';
 import ContinueGameBanner from './ContinueGameBanner';
@@ -10,7 +12,8 @@ const GameIndex = () => {
     const [gameState, setGameState] = useState<GameStateDto | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [searchQuery, setSearchQuery] = useState('');
+    
+    const { searchQuery, setSearchQuery, filteredStories } = useStoryFilter(stories);
 
     useEffect(() => {
         const load = async () => {
@@ -56,10 +59,7 @@ const GameIndex = () => {
         setGameState(null);
     };
 
-    const filteredStories = stories.filter(story => 
-        story.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
-        (story.description && story.description.toLowerCase().includes(searchQuery.toLowerCase()))
-    );
+
 
     if (loading) {
         return <div className="container"><p className="text-muted">Loading stories…</p></div>;
@@ -79,26 +79,16 @@ const GameIndex = () => {
             )}
 
             <div className="container mt-4">
+                <SearchBar 
+                    onSearchChange={setSearchQuery}
+                    placeholder="Search stories by title or description..."
+                />
                 
-                <div className="mb-4">
-                    <input
-                        type="text"
-                        className="form-control"
-                        placeholder="Search stories by title or description..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                    />
-                </div>
-
                 <StoryList
                     stories={filteredStories}
                     mode="game"
-                    heading="Available Stories"
-                    emptyMessage={
-                         searchQuery 
-                         ? "No stories match your search." 
-                         : "No stories available."
-                    }
+                    heading="Available Stories" 
+                    emptyMessage={searchQuery.trim() ? "No stories match your search." : "No stories available."}
                 />
             </div>
         </>
