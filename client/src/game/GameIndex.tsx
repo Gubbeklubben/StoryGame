@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { StoryMinimalDto, GameStateDto } from '@/api';
 import SearchBar from '../shared/SearchBar';
 import StoryList from '../shared/StoryList';
-import { useStoryFilter } from '../shared/useStoryFilter';
+import { useStoryFilter } from '../shared/hooks/useStoryFilter';
 import * as SharedService from '../shared/SharedService';
 import { getCurrentGameState } from './GameService';
 import ContinueGameBanner from './ContinueGameBanner';

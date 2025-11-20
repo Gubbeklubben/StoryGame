@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import SearchBar from '../../shared/SearchBar';
 import StoryList from '../../shared/StoryList';
-import { useStoryFilter } from '../../shared/useStoryFilter';
+import { useStoryFilter } from '../../shared/hooks/useStoryFilter';
 import * as SharedService from '../../shared/SharedService';
 import * as BuildService from '../BuildService';
 import type { StoryMinimalDto } from '@/api';
