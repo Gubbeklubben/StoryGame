@@ -6,7 +6,7 @@ const Navbar = () => {
 
     return (
         <header className="sticky-top">
-            <nav className="navbar navbar-expand-md navbar-dark header-retro" role="navigation">
+            <nav className="navbar navbar-expand-xl navbar-dark header-retro" role="navigation">
                 <div className="container-fluid">
                     <Link to="/" className="navbar-brand d-flex align-items-center">
                         <img src="/img/pixel-avatar.svg" alt="logo" width="32" height="32" className="me-2 rounded" />
