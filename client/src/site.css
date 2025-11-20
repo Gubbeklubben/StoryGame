@@ -102,6 +102,12 @@ button:focus {
     text-shadow: var(--text-outline-shadow);
 }
 
+/* ensure navbar fills the full width and keeps consistent height/alignment */
+.navbar {
+    min-height: var(--nav-height);
+    align-items: center;
+}
+
 .navbar .nav-link.active,
 .navbar .nav-link[aria-current="page"] {
     color: var(--highlight);
@@ -110,7 +116,7 @@ button:focus {
 
 .navbar .nav-link {
     display: inline-flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 0.35rem;
 }
 

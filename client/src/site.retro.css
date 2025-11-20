@@ -37,7 +37,16 @@ body.theme-retro {
 /* --- Header --- */
 .theme-retro .header-retro {
     background: var(--retro-background);
+    background-size: cover;
+    width: 100%;
+    padding: 0.5rem 0;
     border-bottom: var(--retro-border-width) dotted var(--retro-border-color);
+}
+
+/* ensure the header wrapper (sticky-top) also shows the retro background edge-to-edge */
+.theme-retro header.sticky-top {
+    background: var(--retro-background);
+    background-size: cover;
 }
 
 /* --- Cards --- */
