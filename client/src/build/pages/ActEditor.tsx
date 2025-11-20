@@ -14,7 +14,7 @@ const ActEditor = () => {
     const actId = Number(params.actId);
     const navigate = useNavigate();
     const location = useLocation();
-    const {onDeleteAct} = useBuildContext();
+    const {onDeleteAct, error: buildContextError} = useBuildContext();
 
     const [act, setAct] = useState<ActFullDto | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
@@ -134,7 +134,11 @@ const ActEditor = () => {
     }
 
     return <>
-        {error && <ErrorBanner message={error} />}
+        {(error || buildContextError) &&
+            <ErrorBanner message={
+                [buildContextError, error].filter(Boolean) as string[]
+            } />
+        }
         <ActEditorView
             act={act}
             onUpdateAct={handleUpdateAct}

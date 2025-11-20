@@ -10,7 +10,7 @@ import { ErrorBanner } from '@/shared/AlertBanner';
 
 const StorySettingsEditor = () => {
     const storyId = Number(useParams().storyId);
-    const {acts} = useBuildContext();
+    const {acts, loading: buildContextLoading, error: buildContextError} = useBuildContext();
 
     const [story, setStory] = useState<StoryFullDto | null>(null);
     const [loading, setLoading] = useState(true);
@@ -75,16 +75,20 @@ const StorySettingsEditor = () => {
         }
     };
 
-    if (loading) {
+    if (loading || buildContextLoading) {
         return <div className="container"><p className="text-muted">Loading story…</p></div>;
     }
 
     if (!story) {
-        return <div className="container"><p className="text-muted">Story not found…</p></div>;
+        return <div className="container"><p className="text-muted">Story not found.</p></div>;
     }
 
     return <>
-        {error && <ErrorBanner message={error} />}
+        {(error || buildContextError) &&
+            <ErrorBanner message={
+                [buildContextError, error].filter(Boolean) as string[]
+            } />
+        }
         <StorySettingsEditorView
             story={story}
             acts={acts}

@@ -1,6 +1,7 @@
 import type { GotoAct } from '@/api';
 import { Link } from 'react-router-dom';
 import { useBuildContext } from '../../../BuildContext';
+import { ErrorBanner } from '@/shared/AlertBanner';
 
 interface GotoActEditorProps {
     statement: GotoAct;
@@ -9,9 +10,17 @@ interface GotoActEditorProps {
 
 const GotoActEditor: React.FC<GotoActEditorProps> = ({ statement, onUpdate }) => {
 
-    const { acts } = useBuildContext();
+    const { acts, loading, error } = useBuildContext();
 
     const handleActChange = (actId: number) => onUpdate({ ...statement, actId })
+
+    if (loading) {
+        return <div>Loading acts…</div>;
+    }
+
+    if (error) {
+        return <ErrorBanner message={error} />;
+    }
     
     return (
         <div className="col-auto">
