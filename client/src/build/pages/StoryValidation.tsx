@@ -1,24 +1,44 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { getStaticAnalysis } from '../BuildService';
-import type { StaticAnalysisResultDto, Error as ValidationError } from '@/api';
+import { getStaticAnalysis, getAllActs, getAct } from '../BuildService';
+import type { StaticAnalysisResultDto, Error as ValidationError, ActMinimalDto, ActFullDto } from '@/api';
 import { ErrorType } from '@/api';
 
 const StoryValidation = () => {
     const { storyId } = useParams<{ storyId: string }>();
     const [result, setResult] = useState<StaticAnalysisResultDto | null>(null);
+    const [actsData, setActsData] = useState<Map<number, ActFullDto>>(new Map());
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        const fetchValidation = async () => {
+        const fetchData = async () => {
             if (!storyId) return;
             
             setLoading(true);
             setError(null);
             try {
-                const data = await getStaticAnalysis(Number(storyId));
-                setResult(data);
+                const numericStoryId = Number(storyId);
+                
+                // First get validation results and list of acts
+                const [validationData, actsMinimal] = await Promise.all([
+                    getStaticAnalysis(numericStoryId),
+                    getAllActs(numericStoryId)
+                ]);
+                
+                setResult(validationData);
+                
+                // Then fetch full details for each act (including choices)
+                const actsFullPromises = actsMinimal.map(act => 
+                    getAct(numericStoryId, act.actId)
+                );
+                const actsFull = await Promise.all(actsFullPromises);
+                
+                // Create a map for quick lookup
+                const actsMap = new Map<number, ActFullDto>();
+                actsFull.forEach(act => actsMap.set(act.actId, act));
+                setActsData(actsMap);
+                
             } catch (err) {
                 console.error(err);
                 setError(`Failed to validate story: ${err instanceof Error ? err.message : err}`);
@@ -27,8 +47,57 @@ const StoryValidation = () => {
             }
         };
 
-        fetchValidation();
+        fetchData();
     }, [storyId]);
+
+    const getActName = (actId: number): string => {
+        const act = actsData.get(actId);
+        return act ? act.title : `Act ${actId}`;
+    };
+
+    const getChoiceName = (actId: number, choiceId: number): string => {
+        const act = actsData.get(actId);
+        if (!act) return `Choice ${choiceId}`;
+        
+        const choice = act.choices.find(c => c.choiceId === choiceId);
+        return choice ? `"${choice.text}"` : `Choice ${choiceId}`;
+    };
+
+    const getStatementDescription = (actId: number, choiceId: number, stmtIndex: number): string => {
+        const act = actsData.get(actId);
+        if (!act) return `statement ${stmtIndex}`;
+        
+        const choice = act.choices.find(c => c.choiceId === choiceId);
+        if (!choice || !choice.statements[stmtIndex]) return `statement ${stmtIndex}`;
+        
+        // For now, just return the index since statements don't have display names
+        return `statement ${stmtIndex + 1}`;
+    };
+
+    const formatErrorMessage = (error: ValidationError): { title: string; description: string; context: string } => {
+        const actName = error.actId ? getActName(error.actId) : '';
+        const choiceName = error.actId && error.choiceId ? getChoiceName(error.actId, error.choiceId) : '';
+        const stmtDesc = error.actId && error.choiceId && error.stmtIndex !== null && error.stmtIndex !== undefined
+            ? getStatementDescription(error.actId, error.choiceId, error.stmtIndex) 
+            : '';
+
+        let context = '';
+        if (actName) {
+            context = `In act "${actName}"`;
+            if (choiceName) {
+                context += `, choice ${choiceName}`;
+                if (stmtDesc) {
+                    context += `, ${stmtDesc}`;
+                }
+            }
+        }
+
+        return {
+            title: getErrorTypeDisplay(error.errorType),
+            description: error.errorMessage,
+            context: context
+        };
+    };
 
     const getErrorTypeDisplay = (errorType: ErrorType): string => {
         const errorTypeNames: Record<ErrorType, string> = {
@@ -128,23 +197,24 @@ const StoryValidation = () => {
                     <p className="text-muted mb-3">
                         These issues prevent your story from working correctly and must be fixed.
                     </p>
-                    {errors.map((error, index) => (
-                        <div key={index} className="card mb-2 border-danger">
-                            <div className="card-body">
-                                <h5 className="card-title text-danger">
-                                    {getErrorTypeDisplay(error.errorType)}
-                                </h5>
-                                <p className="card-text">{error.errorMessage}</p>
-                                {error.actId && (
-                                    <div className="text-muted small">
-                                        <strong>Act ID:</strong> {error.actId}
-                                        {error.choiceId && <>, <strong>Choice ID:</strong> {error.choiceId}</>}
-                                        {error.stmtIndex !== null && <>, <strong>Statement:</strong> {error.stmtIndex}</>}
-                                    </div>
-                                )}
+                    {errors.map((error, index) => {
+                        const formatted = formatErrorMessage(error);
+                        return (
+                            <div key={index} className="card mb-2 border-danger">
+                                <div className="card-body">
+                                    <h5 className="card-title text-danger">
+                                        {formatted.title}
+                                    </h5>
+                                    <p className="card-text">{formatted.description}</p>
+                                    {formatted.context && (
+                                        <div className="text-muted small">
+                                            <strong>Location:</strong> {formatted.context}
+                                        </div>
+                                    )}
+                                </div>
                             </div>
-                        </div>
-                    ))}
+                        );
+                    })}
                 </div>
             )}
 
@@ -158,23 +228,24 @@ const StoryValidation = () => {
                     <p className="text-muted mb-3">
                         These issues may indicate unused content or potential improvements.
                     </p>
-                    {warnings.map((warning, index) => (
-                        <div key={index} className="card mb-2 border-warning">
-                            <div className="card-body">
-                                <h5 className="card-title text-warning">
-                                    {getErrorTypeDisplay(warning.errorType)}
-                                </h5>
-                                <p className="card-text">{warning.errorMessage}</p>
-                                {warning.actId && (
-                                    <div className="text-muted small">
-                                        <strong>Act ID:</strong> {warning.actId}
-                                        {warning.choiceId && <>, <strong>Choice ID:</strong> {warning.choiceId}</>}
-                                        {warning.stmtIndex !== null && <>, <strong>Statement:</strong> {warning.stmtIndex}</>}
-                                    </div>
-                                )}
+                    {warnings.map((warning, index) => {
+                        const formatted = formatErrorMessage(warning);
+                        return (
+                            <div key={index} className="card mb-2 border-warning">
+                                <div className="card-body">
+                                    <h5 className="card-title text-warning">
+                                        {formatted.title}
+                                    </h5>
+                                    <p className="card-text">{formatted.description}</p>
+                                    {formatted.context && (
+                                        <div className="text-muted small">
+                                            <strong>Location:</strong> {formatted.context}
+                                        </div>
+                                    )}
+                                </div>
                             </div>
-                        </div>
-                    ))}
+                        );
+                    })}
                 </div>
             )}
 
