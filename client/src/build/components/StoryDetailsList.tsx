@@ -20,6 +20,7 @@ const StoryDetailsList = ({ storyId, activeActId }: StoryDetailsListProps) => {
             const act = await onAddAct({ title: `New Act ${acts.length + 1}` });
             navigate(`/build/stories/${storyId}/acts/${act.actId}`, { state: { act } });
         } catch (err) {
+            console.error(err);
             setError(`Failed to add act: ${err instanceof Error ? err.message : err}`);
         }
     }

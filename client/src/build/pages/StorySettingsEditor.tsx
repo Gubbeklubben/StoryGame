@@ -51,6 +51,7 @@ const StorySettingsEditor = () => {
         try {
             await updateStory(storyId, updates);
         } catch (err) {
+            console.error(err);
             setError(`Failed to update story settings: ${err instanceof Error ? err.message : err}`);
         }
     }, 500);

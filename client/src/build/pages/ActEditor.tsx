@@ -27,6 +27,7 @@ const ActEditor = () => {
             const data = await getAct(storyId, actId);
             setAct(data);
         } catch (err) {
+            console.error(err);
             setError(`Failed to fetch act: ${err instanceof Error ? err.message : err}`);
         } finally {
             setLoading(false);
@@ -50,6 +51,7 @@ const ActEditor = () => {
         try {
             await updateAct(storyId, actId, updates);
         } catch (err) {
+            console.error(err);
             setError(`Failed to update act: ${err instanceof Error ? err.message : err}`);
         }
     }, 500);
@@ -59,6 +61,7 @@ const ActEditor = () => {
         try {
             await updateChoice(storyId, actId, choiceId, updates);
         } catch (err) {
+            console.error(err);
             setError(`Failed to update choice: ${err instanceof Error ? err.message : err}`);
         }
     }, 500);
@@ -93,6 +96,7 @@ const ActEditor = () => {
             // Redirect to story overview page after deletion
             navigate(`/build/stories/${storyId}`, { state: { message: 'Act deleted.' } });
         } catch (err) {
+            console.error(err);
             setError(`Failed to delete: ${err instanceof Error ? err.message : err}`);
         }
     };
@@ -104,6 +108,7 @@ const ActEditor = () => {
             const choice = await addChoice(storyId, actId, `Choice ${act.choices.length + 1}`);
             setAct(prev => ({ ...prev!, choices: [...prev!.choices, choice] }))
         } catch (err) {
+            console.error(err);
             setError(`Failed to add choice: ${err instanceof Error ? err.message : err}`);
         }
     };
@@ -120,6 +125,7 @@ const ActEditor = () => {
             }))
             await deleteChoice(storyId, actId, choiceId);
         } catch (err) {
+            console.error(err);
             setError(`Failed to delete choice: ${err instanceof Error ? err.message : err}`);
             setAct(previousAct); // rollback
         }
