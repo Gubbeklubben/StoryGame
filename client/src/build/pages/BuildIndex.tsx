@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import SearchBar from '../../shared/SearchBar';
 import StoryList from '../../shared/StoryList';
+import { useStoryFilter } from '../../shared/hooks/useStoryFilter';
 import * as SharedService from '../../shared/SharedService';
 import * as BuildService from '../BuildService';
 import type { StoryMinimalDto } from '@/api';
@@ -10,9 +12,9 @@ const BuildIndex = () => {
     const [stories, setStories] = useState<StoryMinimalDto[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [searchQuery, setSearchQuery] = useState(''); 
     
     const navigate = useNavigate();
+    const { searchQuery, setSearchQuery, filteredStories } = useStoryFilter(stories);
 
     useEffect(() => {
         const load = async () => {
@@ -29,10 +31,7 @@ const BuildIndex = () => {
         load();
     }, []);
 
-    const filteredStories = stories.filter(story => 
-        story.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
-        (story.description && story.description.toLowerCase().includes(searchQuery.toLowerCase()))
-    );
+
 
     const handleCreateStory = async () => {
         setIsCreating(true);
@@ -64,7 +63,7 @@ const BuildIndex = () => {
         <div className="container">
             {error && <div className="alert alert-danger mt-3" role="alert">{error}</div>}
 
-            <div className="d-flex justify-content-center mb-3 mt-3">
+            <div className="d-flex justify-content-center mb-3">
                 <button
                     className="btn btn-success btn-lg"
                     onClick={handleCreateStory}
@@ -73,26 +72,17 @@ const BuildIndex = () => {
                     {isCreating ? 'Creating...' : '+ New Story'}
                 </button>
             </div>
-
-            <div className="mb-4">
-                <input
-                    type="text"
-                    className="form-control"
-                    placeholder="Search stories by title or description..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                />
-            </div>
-
+            
+            <SearchBar 
+                onSearchChange={setSearchQuery}
+                placeholder="Search stories by title or description..."
+            />
+            
             <StoryList
-                stories={filteredStories} 
+                stories={filteredStories}
                 mode="build"
                 heading="Your Stories"
-                emptyMessage={
-                    searchQuery 
-                    ? "No stories match your search." 
-                    : "No stories available. Create your first story to get started!"
-                }
+                emptyMessage={searchQuery.trim() ? "No stories match your search." : "No stories available. Create your first story to get started!"}
             />
         </div>
     );
