@@ -20,9 +20,17 @@ const StorySettingsEditorView: React.FC<StorySettingsEditorViewProps> = ({
     successMessage
 }) => {
     return <>
-        <div className="d-flex justify-content-between align-items-center">
-            <h1 className="h3">Story Settings</h1>
+        <div className="d-flex justify-content-between align-items-center gap-2">
+            <h1 className="h3 flex-grow-1">Story Settings</h1>
+            <Link 
+                to={`/build/stories/${story.storyId}/validate`}
+                className="btn btn-sm btn-outline-warning"
+            >
+                <i className="bi bi-check-circle me-2"></i>
+                Validate Story
+            </Link>
             <button type="button" className="btn btn-sm btn-danger" onClick={onDelete} >
+                <i className="bi bi-trash me-2"></i>
                 Delete Story
             </button>
         </div>
@@ -71,16 +79,6 @@ const StorySettingsEditorView: React.FC<StorySettingsEditorViewProps> = ({
                     <div className="text-light">Select the starting act for this story.</div>
                 </>}
             </div>
-        </div>
-        
-        <div className="mt-4 d-flex justify-content-center">
-            <Link 
-                to={`/build/stories/${story.storyId}/validate`}
-                className="btn btn-outline-primary"
-            >
-                <i className="bi bi-check-circle me-2"></i>
-                Validate Story
-            </Link>
         </div>
     </>;
 };
