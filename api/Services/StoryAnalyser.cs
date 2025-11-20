@@ -13,7 +13,7 @@ public class StoryAnalyser(IChoiceCfgBuilder choiceCfgBuilder) :
 
     public IReadOnlyList<Error> Analyse(Story story)
     {
-        if (story.RootActId == null)
+        if (story.RootActId == 0)
             _errors.Add(MissingRootAct());
         
         foreach (var act in story.Acts)
@@ -30,9 +30,9 @@ public class StoryAnalyser(IChoiceCfgBuilder choiceCfgBuilder) :
                     act.ActId,
                     act.Title));
         }
-        IEnumerable<Act> unreachable = story.RootActId == null
+        IEnumerable<Act> unreachable = story.RootActId == 0
             ? story.Acts
-            : _storyGraph.UnreachableNodes(story.RootActId.Value);
+            : _storyGraph.UnreachableNodes(story.RootActId);
 
         foreach (var act in unreachable)
         {

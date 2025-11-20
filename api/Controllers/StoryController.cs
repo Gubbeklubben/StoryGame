@@ -146,6 +146,17 @@ public class StoryController(
         
         await storyRepo.AddAct(act);
 
+        /* If story has no root, set this act as root. Probably best
+         * implemented in a transaction together with adding the act,
+         * but neither the repo, nor the controller, is the place for
+         * such logic, so this will do, for the time being.
+         */
+        if (story.RootActId == 0)
+        {
+            story.RootActId = act.ActId;
+            await storyRepo.UpdateStory(story);
+        }
+
         logger.LogInformation(
             "Added new act {actId} to story {storyId}",
             act.ActId, storyId);
