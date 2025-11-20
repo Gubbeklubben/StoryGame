@@ -9,7 +9,8 @@ import type {
     UpdateChoiceDto,
     UpdateActDto,
     UpdateStoryDto,
-    UploadedImageDto
+    UploadedImageDto,
+    StaticAnalysisResultDto
 } from '@/api';
 import apiFetch from '../utils/apiFetch';
 
@@ -40,6 +41,15 @@ export const updateStory = async (storyId: number, data: UpdateStoryDto): Promis
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data)
+        });
+}
+
+export const getStaticAnalysis = async (storyId: number): Promise<StaticAnalysisResultDto> => {
+    return await apiFetch<StaticAnalysisResultDto>(
+        `${API_URL}/api/stories/${storyId}/static-analysis`,
+        {
+            method: 'GET',
+            headers: getAuthHeaders()
         });
 }
 
