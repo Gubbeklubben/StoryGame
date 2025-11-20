@@ -6,10 +6,11 @@ import type { NonNullPartial } from '@/types/utils';
 import StorySettingsEditorView from './StorySettingsEditorView';
 import { useBuildContext } from '../BuildContext';
 import { useDebounce } from '@/shared/hooks/useDebounce';
+import { ErrorBanner } from '@/shared/AlertBanner';
 
 const StorySettingsEditor = () => {
     const storyId = Number(useParams().storyId);
-    const {acts} = useBuildContext();
+    const {acts, loading: buildContextLoading, error: buildContextError} = useBuildContext();
 
     const [story, setStory] = useState<StoryFullDto | null>(null);
     const [loading, setLoading] = useState(true);
@@ -20,8 +21,9 @@ const StorySettingsEditor = () => {
     const successMessage = location.state?.message;
 
     const fetchData = async () => {
+        setLoading(true);
+        setError(null);
         try {
-            setLoading(true);
             const data = await getStory(storyId);
             setStory(data);
         } catch (err) {
@@ -45,9 +47,11 @@ const StorySettingsEditor = () => {
 
     // Debounced API update function
     const debouncedUpdateStory = useDebounce(async (updates: UpdateStoryDto) => {
+        setError(null);
         try {
             await updateStory(storyId, updates);
         } catch (err) {
+            console.error(err);
             setError(`Failed to update story settings: ${err instanceof Error ? err.message : err}`);
         }
     }, 500);
@@ -62,6 +66,7 @@ const StorySettingsEditor = () => {
 
     const handleDelete = async () => {
         if (!confirm('Are you sure you want to delete this Story? This action cannot be undone.')) return;
+        setError(null);
         try {
             await deleteStory(storyId);
             navigate('/build');
@@ -71,19 +76,20 @@ const StorySettingsEditor = () => {
         }
     };
 
-    if (loading) {
+    if (loading || buildContextLoading) {
         return <div className="container"><p className="text-muted">Loading story…</p></div>;
     }
 
-    if (error) {
-        return <div className="container"><div className="alert alert-danger">{error}</div></div>;
-    }
-
     if (!story) {
-        return <div className="container"><p className="text-muted">Story not found…</p></div>;
+        return <div className="container"><p className="text-muted">Story not found.</p></div>;
     }
 
-    return (
+    return <>
+        {(error || buildContextError) &&
+            <ErrorBanner message={
+                [buildContextError, error].filter(Boolean) as string[]
+            } />
+        }
         <StorySettingsEditorView
             story={story}
             acts={acts}
@@ -91,7 +97,7 @@ const StorySettingsEditor = () => {
             onDelete={handleDelete}
             successMessage={successMessage}
         />
-    );
+    </>;
 };
 
 export default StorySettingsEditor;

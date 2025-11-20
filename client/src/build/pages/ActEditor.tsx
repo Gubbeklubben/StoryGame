@@ -6,6 +6,7 @@ import ActEditorView from './ActEditorView';
 import type { NonNullPartial } from '@/types/utils';
 import { useBuildContext } from '../BuildContext';
 import { useDebounce } from '@/shared/hooks/useDebounce';
+import { ErrorBanner } from '@/shared/AlertBanner';
 
 const ActEditor = () => {
     const params = useParams();
@@ -13,18 +14,20 @@ const ActEditor = () => {
     const actId = Number(params.actId);
     const navigate = useNavigate();
     const location = useLocation();
-    const {onDeleteAct} = useBuildContext();
+    const {onDeleteAct, error: buildContextError} = useBuildContext();
 
     const [act, setAct] = useState<ActFullDto | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
 
     const fetchData = async () => {
+        setLoading(true);
+        setError(null);
         try {
-            setLoading(true);
             const data = await getAct(storyId, actId);
             setAct(data);
         } catch (err) {
+            console.error(err);
             setError(`Failed to fetch act: ${err instanceof Error ? err.message : err}`);
         } finally {
             setLoading(false);
@@ -44,17 +47,21 @@ const ActEditor = () => {
 
     // Debounced API update functions
     const debouncedUpdateAct = useDebounce(async (updates: UpdateActDto) => {
+        setError(null);
         try {
             await updateAct(storyId, actId, updates);
         } catch (err) {
+            console.error(err);
             setError(`Failed to update act: ${err instanceof Error ? err.message : err}`);
         }
     }, 500);
 
     const debouncedUpdateChoice = useDebounce(async (updates: UpdateChoiceDto, choiceId: number) => {
+        setError(null);
         try {
             await updateChoice(storyId, actId, choiceId, updates);
         } catch (err) {
+            console.error(err);
             setError(`Failed to update choice: ${err instanceof Error ? err.message : err}`);
         }
     }, 500);
@@ -83,26 +90,31 @@ const ActEditor = () => {
     };
 
     const handleDeleteAct = async () => {
+        setError(null);
         try {
             await onDeleteAct(actId);
             // Redirect to story overview page after deletion
             navigate(`/build/stories/${storyId}`, { state: { message: 'Act deleted.' } });
         } catch (err) {
+            console.error(err);
             setError(`Failed to delete: ${err instanceof Error ? err.message : err}`);
         }
     };
 
     const handleAddChoice = async () => {
         if (!act) return;
+        setError(null);
         try {
             const choice = await addChoice(storyId, actId, `Choice ${act.choices.length + 1}`);
             setAct(prev => ({ ...prev!, choices: [...prev!.choices, choice] }))
         } catch (err) {
+            console.error(err);
             setError(`Failed to add choice: ${err instanceof Error ? err.message : err}`);
         }
     };
 
     const handleDeleteChoice = async (choiceId: number) => {
+        setError(null);
         const previousAct = act;
         try {
             setAct(prev => ({
@@ -113,6 +125,7 @@ const ActEditor = () => {
             }))
             await deleteChoice(storyId, actId, choiceId);
         } catch (err) {
+            console.error(err);
             setError(`Failed to delete choice: ${err instanceof Error ? err.message : err}`);
             setAct(previousAct); // rollback
         }
@@ -122,15 +135,16 @@ const ActEditor = () => {
         return <div>Loading act…</div>;
     }
 
-    if (error) {
-        return <div className="alert alert-danger">{error}</div>;
-    }
-
     if (!act) {
         return <div>Story Act not found.</div>;
     }
 
-    return (
+    return <>
+        {(error || buildContextError) &&
+            <ErrorBanner message={
+                [buildContextError, error].filter(Boolean) as string[]
+            } />
+        }
         <ActEditorView
             act={act}
             onUpdateAct={handleUpdateAct}
@@ -139,7 +153,7 @@ const ActEditor = () => {
             onUpdateChoice={handleUpdateChoice}
             onDeleteChoice={handleDeleteChoice}
         />
-    );
+    </>;
 };
 
 export default ActEditor;

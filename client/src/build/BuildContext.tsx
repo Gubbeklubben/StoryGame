@@ -23,8 +23,9 @@ export const BuildContextProvider: React.FC<BuildProviderProps> = ({ storyId, ch
     const [error, setError] = useState<string | null>(null);
 
     const fetchData = async () => {
+        setLoading(true);
+        setError(null);
         try {
-            setLoading(true);
             const data = await getAllActs(storyId);
             setActs(data);
         } catch (err) {

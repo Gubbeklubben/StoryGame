@@ -6,6 +6,7 @@ import { useStoryFilter } from '../../shared/hooks/useStoryFilter';
 import * as SharedService from '../../shared/SharedService';
 import * as BuildService from '../BuildService';
 import type { StoryMinimalDto } from '@/api';
+import { ErrorBanner } from '@/shared/AlertBanner';
 
 const BuildIndex = () => {
     const [isCreating, setIsCreating] = useState(false);
@@ -16,19 +17,21 @@ const BuildIndex = () => {
     const navigate = useNavigate();
     const { searchQuery, setSearchQuery, filteredStories } = useStoryFilter(stories);
 
+    const fetchData = async () => {
+        setError(null);
+        try {
+            const data = await SharedService.fetchStories();
+            setStories(data);
+        } catch (err) {
+            console.error(err);
+            setError(`Failed to get list of stories: ${err instanceof Error ? err.message : err}`);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
-        const load = async () => {
-            try {
-                const data = await SharedService.fetchStories();
-                setStories(data);
-            } catch (err) {
-                console.error(err);
-                setError(`Failed to get list of stories: ${err instanceof Error ? err.message : err}`);
-            } finally {
-                setLoading(false);
-            }
-        };
-        load();
+        fetchData();
     }, []);
 
 
@@ -36,7 +39,6 @@ const BuildIndex = () => {
     const handleCreateStory = async () => {
         setIsCreating(true);
         setError(null);
-
         try {
             const story = await BuildService.createStory({
                 title: 'New Story',
@@ -55,13 +57,9 @@ const BuildIndex = () => {
         return <div className="container"><p className="text-muted">Loading stories…</p></div>;
     }
 
-    if (error) {
-        return <div className="container"><div className="alert alert-danger">{error}</div></div>;
-    }
-
     return (
         <div className="container">
-            {error && <div className="alert alert-danger mt-3" role="alert">{error}</div>}
+            {error && <ErrorBanner message={error} />}
 
             <div className="d-flex justify-content-center mb-3">
                 <button

@@ -1,5 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useBuildContext } from '../BuildContext';
+import { ErrorBanner } from '@/shared/AlertBanner';
+import { useState } from 'react';
 
 interface StoryDetailsListProps {
     storyId: number;
@@ -8,12 +10,19 @@ interface StoryDetailsListProps {
 
 const StoryDetailsList = ({ storyId, activeActId }: StoryDetailsListProps) => {
     const navigate = useNavigate();
+    const [error, setError] = useState<string | null>(null);
 
-    const { acts, onAddAct } = useBuildContext();
+    const { acts, onAddAct, loading, error: buildContextError } = useBuildContext();
 
     const handleAddAct = async () => {
-        const act = await onAddAct({ title: `New Act ${acts.length + 1}` });
-        navigate(`/build/stories/${storyId}/acts/${act.actId}`, { state: { act } });
+        setError(null);
+        try {
+            const act = await onAddAct({ title: `New Act ${acts.length + 1}` });
+            navigate(`/build/stories/${storyId}/acts/${act.actId}`, { state: { act } });
+        } catch (err) {
+            console.error(err);
+            setError(`Failed to add act: ${err instanceof Error ? err.message : err}`);
+        }
     }
 
     const handleNavigateToStorySettings = () => {
@@ -46,35 +55,41 @@ const StoryDetailsList = ({ storyId, activeActId }: StoryDetailsListProps) => {
                 </button>
             </div>
 
-            <div>
-                {acts.length === 0 ? (
-                    <div className="text-secondary">
-                        No acts yet
-                    </div>
-                ) : (
-                    <ul className="list-group">
-                        {acts.map((act) => {
-                            const isActive = act.actId === activeActId;
-                            return (
-                                <li
-                                    key={act.actId}
-                                    className={`list-group-item p-0 ${isActive ? 'active' : ''}`}
-                                >
-                                    <button
-                                        type="button"
-                                        className={`d-block w-100 px-3 py-2 text-start border-0 bg-transparent
-                                            ${isActive ? 'text-white' : 'text-dark'}`}
-                                        onClick={() => handleNavigateToAct(act.actId)}
-                                        style={{ textDecoration: 'none' }}
+            {loading ? (
+                <div>Loading acts…</div>
+            ) : (error || buildContextError) ? (
+                <ErrorBanner message={[error, buildContextError].filter(Boolean) as string[]} />
+            ) : (
+                <div>
+                    {acts.length === 0 ? (
+                        <div className="text-secondary">
+                            No acts yet
+                        </div>
+                    ) : (
+                        <ul className="list-group">
+                            {acts.map(act => {
+                                const isActive = act.actId === activeActId;
+                                return (
+                                    <li
+                                        key={act.actId}
+                                        className={`list-group-item p-0 ${isActive ? 'active' : ''}`}
                                     >
-                                        {act.title}
-                                    </button>
-                                </li>
-                            );
-                        })}
-                    </ul>
-                )}
-            </div>
+                                        <button
+                                            type="button"
+                                            className={`d-block w-100 px-3 py-2 text-start border-0 bg-transparent
+                                                ${isActive ? 'text-white' : 'text-dark'}`}
+                                            onClick={() => handleNavigateToAct(act.actId)}
+                                            style={{ textDecoration: 'none' }}
+                                        >
+                                            {act.title}
+                                        </button>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    )}
+                </div>
+            )}
         </div>
     );
 };
