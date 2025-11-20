@@ -9,19 +9,6 @@ export function useAutoResizeTextarea(value?: string) {
         const el = ref.current;
         if (!el) return;
 
-        const resize = () => {
-            el.style.height = 'auto';
-            el.style.height = `${el.scrollHeight}px`;
-        };
-
-        el.addEventListener('input', resize);
-        return () => el.removeEventListener('input', resize);
-    }, []);
-
-    useLayoutEffect(() => {
-        const el = ref.current;
-        if (!el) return;
-
         el.style.height = 'auto';
         el.style.height = `${el.scrollHeight}px`;
     }, [value]);
