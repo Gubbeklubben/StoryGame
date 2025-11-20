@@ -121,3 +121,16 @@ export const deleteChoice = async (storyId: number, actId: number, choiceId: num
             method: 'DELETE',
         });
 };
+
+export const uploadActImage = async (storyId: number, actId: number, file: File): Promise<{ filePath: string }> => {
+    return apiFetch<{ filePath: string }>(
+        `${API_URL}/api/stories/${storyId}/acts/${actId}/image`,
+        {
+            method: 'PATCH',
+            body: (() => {
+                const formData = new FormData();
+                formData.append('file', file);
+                return formData;
+            })()
+        });
+};

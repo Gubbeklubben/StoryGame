@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { addChoice, deleteChoice, getAct, updateChoice, updateAct } from '../BuildService';
+import { addChoice, deleteChoice, getAct, updateChoice, updateAct, uploadActImage } from '../BuildService';
 import type { ActFullDto, UpdateChoiceDto, UpdateActDto } from '@/api';
 import ActEditorView from './ActEditorView';
 import type { NonNullPartial } from '@/types/utils';
@@ -41,11 +41,9 @@ const ActEditor = () => {
             setLoading(false);
             return;
         }
-        
         fetchData();
     }, [storyId, actId]);
 
-    // Debounced API update functions
     const debouncedUpdateAct = useDebounce(async (updates: UpdateActDto) => {
         setError(null);
         try {
@@ -67,33 +65,34 @@ const ActEditor = () => {
     }, 500);
 
     const handleUpdateAct = (patch: NonNullPartial<UpdateActDto>) => {
-        // Immediately update UI state
         setAct(prev => ({...prev!, ...patch}));
-        
-        // Trigger debounced API call
         debouncedUpdateAct(patch);
     };
 
     const handleUpdateChoice = (choiceId: number, patch: NonNullPartial<UpdateChoiceDto>) => {
-        // Immediately update UI state
         setAct(prev => ({
             ...prev!,
             choices: prev!.choices.map(choice =>
-                choice.choiceId === choiceId
-                    ? { ...choice, ...patch }
-                    : choice
+                choice.choiceId === choiceId ? { ...choice, ...patch } : choice
             ),
         }));
-        
-        // Trigger debounced API call
         debouncedUpdateChoice(patch, choiceId);
+    };
+
+    const handleImageUpload = async (file: File) => {
+        if (!act) return;
+        try {
+            const result = await uploadActImage(storyId, actId, file);
+            setAct(prev => ({ ...prev!, imagePath: result.filePath }));
+        } catch (err) {
+            setError(`Failed to upload image: ${err instanceof Error ? err.message : err}`);
+        }
     };
 
     const handleDeleteAct = async () => {
         setError(null);
         try {
             await onDeleteAct(actId);
-            // Redirect to story overview page after deletion
             navigate(`/build/stories/${storyId}`, { state: { message: 'Act deleted.' } });
         } catch (err) {
             console.error(err);
@@ -119,15 +118,13 @@ const ActEditor = () => {
         try {
             setAct(prev => ({
                 ...prev!,
-                choices: prev!.choices.filter(choice =>
-                    choice.choiceId !== choiceId
-                )
+                choices: prev!.choices.filter(choice => choice.choiceId !== choiceId)
             }))
             await deleteChoice(storyId, actId, choiceId);
         } catch (err) {
             console.error(err);
             setError(`Failed to delete choice: ${err instanceof Error ? err.message : err}`);
-            setAct(previousAct); // rollback
+            setAct(previousAct);
         }
     };
 
@@ -152,6 +149,7 @@ const ActEditor = () => {
             onAddChoice={handleAddChoice}
             onUpdateChoice={handleUpdateChoice}
             onDeleteChoice={handleDeleteChoice}
+            onUploadImage={handleImageUpload}
         />
     </>;
 };

@@ -7,11 +7,13 @@ interface CurrentActViewProps {
     onChoiceSelected: (choice: ChoiceMinimalDto) => void;
 }
 
+const API_URL = import.meta.env.VITE_API_URL;
+
 const CurrentActView: React.FC<CurrentActViewProps> = ({ act, onChoiceSelected }) => {
 
     const imageUrl = useMemo(() => {
         if (act.imagePath) {
-            return `/${act.imagePath}`;
+            return `${API_URL}/${act.imagePath.replace(/^\//, '')}`;
         }
 
         const random = Math.floor(Math.random() * 9) + 1;
