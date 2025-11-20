@@ -12,7 +12,7 @@ export type { CreateActDto } from './models/CreateActDto';
 export type { CreateChoiceDto } from './models/CreateChoiceDto';
 export type { CreateStoryDto } from './models/CreateStoryDto';
 export type { Error } from './models/Error';
-export { ErrorType } from './models/ErrorType';
+export type { ErrorType } from './models/ErrorType';
 export type { ExecuteChoiceDto } from './models/ExecuteChoiceDto';
 export type { GameStateDto } from './models/GameStateDto';
 export type { GotoAct } from './models/GotoAct';
