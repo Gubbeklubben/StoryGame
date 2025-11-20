@@ -1,33 +1,52 @@
+%% ERD: Core domain entities
+%% Purpose: Show main entities and relationships to support database/schema discussion.
+
 erDiagram
-    Stories {
-        int StoryId PK
-        string Title
-        string Description
-        int RootActId "Nullable"
-    }
+  STORY {
+    int StoryId PK
+    string Title
+    string Description
+    int RootActId FK
+  }
 
-    Acts {
-        int ActId PK
-        string Title
-        string Description
-        string ImagePath "Nullable"
-        int StoryId FK
-    }
+  ACT {
+    int ActId PK
+    string Title
+    string Description
+    string ImagePath
+    int StoryId FK
+  }
 
-    Choices {
-        int ChoiceId PK
-        string Text
-        json Statements "IList<Statement>"
-        int ActId FK
-    }
+  CHOICE {
+    int ChoiceId PK
+    string Text
+    json Statements
+    int ActId FK
+  }
 
-    GameStates {
-        int GameStateId PK
-        int CurrentActId FK
-        string AuthUserId
-        json Environment "Dictionary"
-    }
+  GAME_STATE {
+    int GameStateId PK
+    string AuthUserId FK
+    int CurrentActId FK
+    json Environment
+  }
 
-    Stories ||--|{ Acts : has
-    Acts ||--|{ Choices : offers
-    Acts ||--o{ GameStates : "current act for"
+  AUTH_USER {
+    string Id PK
+    string UserName
+    string Email
+    string PasswordHash
+  }
+
+  %% Relationships
+  STORY ||--o{ ACT : "has"
+  STORY ||--o| ACT : "root_act"
+  ACT ||--o{ CHOICE : "provides"
+  AUTH_USER ||--o{ GAME_STATE : "owns"
+  ACT ||--o{ GAME_STATE : "current_act_for"
+
+%% Notes:
+%% - AuthUser extends ASP.NET Identity IdentityUser (includes Email, EmailConfirmed, etc.)
+%% - Environment in GameState stores boolean variables (Dictionary<string, bool>)
+%% - Statements in Choice stores execution logic (list of Statement objects: AssignVariable, GotoStoryAct, IfElse)
+%% - Story.RootActId points to the starting Act for the story

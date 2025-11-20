@@ -1,53 +1,39 @@
 flowchart TD
-    Start([GameEngine.ExecuteChoice<br/>choice, gameState]) --> SetState[Set _gameState = gameState]
-    SetState --> GetStatements[Get choice.Statements list]
-    GetStatements --> ForEach{For each<br/>Statement}
+    %% _stopExecution retains its previous value; code does not reset it here.
+    Start(["GameEngine.Execute\nstatements, gameState"]) --> Init["Store _gameState reference"]
+    Init --> Loop{"for each\nStatement"}
     
-    ForEach -->|Next Statement| CheckType{Statement Type?}
-    ForEach -->|All Done| ClearState[Set _gameState = null]
-    ClearState --> End([Return])
+    Loop -->|next statement| CheckStop{"_stopExecution already true?"}
+    Loop -->|no more statements| Cleanup["Clear _gameState reference"]
+    Cleanup --> End([Return])
     
-    CheckType -->|AssignVariable| EvalExpr[Evaluate Expression]
-    CheckType -->|GotoAct| Goto
-    CheckType -->|IfElse| EvalCond
+    CheckStop -->|Yes| Break["Break out of loop"]
+    Break --> Cleanup
+    CheckStop -->|No| Dispatch{"Statement type"}
     
-    %% AssignVariable Branch
-    EvalExpr --> CheckExprType{Expression Type?}
-    CheckExprType -->|Literal| ReturnLiteral[Return literal.Value]
-    CheckExprType -->|Variable| LookupVar{Variable exists<br/>in Environment?}
-    LookupVar -->|Yes| ReturnVar["Return Environment(name)"]
-    LookupVar -->|No| ReturnFalse[Return false]
-    ReturnLiteral --> SetEnv
-    ReturnVar --> SetEnv
-    ReturnFalse --> SetEnv
-    SetEnv["Environment(name) = result"] --> ForEach
+    %% AssignVariable
+    Dispatch -->|AssignVariable| Evaluate["Evaluate stmt.Value expression"]
+    Evaluate --> UpdateEnv["Environment[stmt.Name] = result"]
+    UpdateEnv --> Loop
     
-    %% GotoAct Branch
-    Goto[Set CurrentActId = actId] --> ForEach
+    %% GotoAct
+    Dispatch -->|GotoAct| SetAct["Set CurrentActId = stmt.ActId"]
+    SetAct --> MarkStop["Set _stopExecution = true"]
+    MarkStop --> Loop
     
-    %% IfElse Branch
-    EvalCond[Evaluate Condition Expression] --> CheckCondType{Expression Type?}
-    CheckCondType -->|Literal| ReturnCondLit[Return literal.Value]
-    CheckCondType -->|Variable| LookupCondVar{Variable exists?}
-    LookupCondVar -->|Yes| ReturnCondVar["Return Environment(name)"]
-    LookupCondVar -->|No| ReturnCondFalse[Return false]
+    %% IfElse
+    Dispatch -->|IfElse| ResolveVar{"Environment contains\ncondition.Name?"}
+    ResolveVar -->|Yes: true| ExecIf["Execute IfBranch\nrecursive call"]
+    ResolveVar -->|No: false| ExecElse["Execute ElseBranch\nrecursive call"]
     
-    ReturnCondLit --> CheckResult{Condition<br/>Result?}
-    ReturnCondVar --> CheckResult
-    ReturnCondFalse --> CheckResult
-    
-    CheckResult -->|true| ExecIf[Execute IfBranch<br/>statements recursively]
-    CheckResult -->|false| ExecElse[Execute ElseBranch<br/>statements recursively]
-    
-    ExecIf --> ForEach
-    ExecElse --> ForEach
+    ExecIf --> Loop
+    ExecElse --> Loop
     
     %% Styling
     classDef startEnd fill:#d4edda,stroke:#28a745,stroke-width:2px
     classDef process fill:#d1ecf1,stroke:#0c5460,stroke-width:2px
     classDef decision fill:#fff3cd,stroke:#856404,stroke-width:2px
-    classDef action fill:#f8d7da,stroke:#721c24,stroke-width:2px
     
     class Start,End startEnd
-    class SetState,GetStatements,EvalExpr,SetEnv,Goto,EvalCond,ExecIf,ExecElse,ClearState,ReturnLiteral,ReturnVar,ReturnFalse,ReturnCondLit,ReturnCondVar,ReturnCondFalse process
-    class ForEach,CheckType,CheckExprType,LookupVar,CheckCondType,LookupCondVar,CheckResult decision
+    class Init,Cleanup,Break,Evaluate,UpdateEnv,SetAct,MarkStop,ExecIf,ExecElse process
+    class Loop,CheckStop,Dispatch,ResolveVar decision
