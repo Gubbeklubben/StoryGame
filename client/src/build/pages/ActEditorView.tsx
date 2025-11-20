@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import type { ActFullDto, UpdateActDto, UpdateChoiceDto } from '@/api';
 import type { NonNullPartial } from '@/types/utils';
 import ChoiceListEditor from '../components/ChoiceListEditor';
@@ -25,10 +25,18 @@ const ActEditorView: React.FC<ActEditorViewProps> = ({
     onUploadImage,
 }) => {
     
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
     const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files.length > 0) {
             onUploadImage(e.target.files[0]);
         }
+        // Optional: Reset value so you can select the same file again if needed
+        e.target.value = '';
+    };
+
+    const handleUploadClick = () => {
+        fileInputRef.current?.click();
     };
 
     return <>
@@ -60,14 +68,28 @@ const ActEditorView: React.FC<ActEditorViewProps> = ({
                 
                 <div>
                     <label className="form-label">Act Image</label>
-                    
-                    <div className="d-flex flex-column gap-2">
-                        <input 
-                            type="file" 
-                            accept="image/*"
-                            className="form-control" 
-                            onChange={onFileChange}
-                        />
+                        
+                        <div className="d-flex flex-column gap-2">
+                            {/* The Hidden Input */}
+                            <input 
+                                type="file" 
+                                accept="image/*"
+                                ref={fileInputRef}
+                                style={{ display: 'none' }} // Completely hides the Norwegian text
+                                onChange={onFileChange}
+                            />
+
+                            {/* The Visible Custom Button */}
+                            <div>
+                                <button 
+                                    type="button" 
+                                    className="btn btn-secondary"
+                                    onClick={handleUploadClick}
+                                >
+                                    {/* Icons are nice here, e.g., <i className="bi bi-upload"></i> */}
+                                    Upload Image
+                                </button>
+                            </div>
 
                         {act.imagePath && (
                             <div className="mt-2">
