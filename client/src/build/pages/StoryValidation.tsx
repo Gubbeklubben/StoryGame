@@ -250,12 +250,12 @@ const StoryValidation = () => {
             )}
 
             {/* Summary and Actions */}
-            <div className="mt-4 p-3 bg-light rounded">
-                <h4>What's Next?</h4>
+            <div className="mt-4 p-3 bg-light rounded text-dark">
+                <h4 className="text-dark">What's Next?</h4>
                 {result.ok ? (
-                    <p>Your story is ready! You can publish it for others to play.</p>
+                    <p className="text-dark">Your story is ready! You can publish it for others to play.</p>
                 ) : (
-                    <div>
+                    <div className="text-dark">
                         <p>To fix these issues:</p>
                         <ul>
                             <li><strong>Missing Root Act:</strong> Set a starting act in Story Settings</li>
