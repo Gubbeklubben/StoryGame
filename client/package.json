@@ -8,8 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "generate:types:win": "powershell -Command \"$env:NODE_TLS_REJECT_UNAUTHORIZED=0; npx openapi-typescript-codegen --input https://localhost:7228/swagger/v1/swagger.json --output src/api/generated --exportServices false --exportModels true --exportSchemas false --exportCore false\"",
-    "generate:types:nix":                        "env NODE_TLS_REJECT_UNAUTHORIZED=0  npx openapi-typescript-codegen --input https://localhost:7228/swagger/v1/swagger.json --output src/api/generated --exportServices false --exportModels true --exportSchemas false --exportCore false"
+    "generate:types:win": "powershell -Command \"$env:NODE_TLS_REJECT_UNAUTHORIZED=0; npx openapi-typescript-codegen --input http://localhost:5036/swagger/v1/swagger.json --output src/api/generated --exportServices false --exportModels true --exportSchemas false --exportCore false --useUnionTypes\"",
+    "generate:types:nix":                        "env NODE_TLS_REJECT_UNAUTHORIZED=0  npx openapi-typescript-codegen --input http://localhost:5036/swagger/v1/swagger.json --output src/api/generated --exportServices false --exportModels true --exportSchemas false --exportCore false --useUnionTypes"
   },
   "dependencies": {
     "@types/jquery": "^3.5.33",
