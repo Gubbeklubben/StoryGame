@@ -30,11 +30,11 @@ public class GameController(
         if (story == null)
             return StoryNotFound(storyId);
 
-        if (story.RootActId == null)
+        if (story.RootActId == 0)
             return HasNoRootAct(storyId);
         
         var rootAct = await storyRepo.FindAct(
-            story.RootActId.Value, includeChoices: true);
+            story.RootActId, includeChoices: true);
         
         if (rootAct == null)
             return RootActNotFound(storyId, story.RootActId);
