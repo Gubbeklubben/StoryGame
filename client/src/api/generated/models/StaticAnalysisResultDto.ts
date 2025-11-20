@@ -4,7 +4,6 @@
 /* eslint-disable */
 import type { Error } from './Error';
 export type StaticAnalysisResultDto = {
-    readonly errorTypes: Array<any>;
     storyId: number;
     ok: boolean;
     errors: Array<Error>;

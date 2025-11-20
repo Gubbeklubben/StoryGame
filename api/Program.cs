@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json.Serialization;
 using api.DAL;
 using api.Handlers;
 using api.Models;
@@ -26,6 +27,9 @@ builder.Services.AddControllers()
             // Include statement/expression fields
             options.JsonSerializerOptions.IncludeFields = true;
             options.JsonSerializerOptions.WriteIndented = false;
+
+            // Serialize enums as strings
+            options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
         }
     );
 builder.Services.AddDbContext<StoryDbContext>(options =>

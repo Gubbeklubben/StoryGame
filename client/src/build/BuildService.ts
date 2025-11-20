@@ -49,7 +49,6 @@ export const getStaticAnalysis = async (storyId: number): Promise<StaticAnalysis
         `${API_URL}/api/stories/${storyId}/static-analysis`,
         {
             method: 'GET',
-            headers: getAuthHeaders()
         });
 }
 

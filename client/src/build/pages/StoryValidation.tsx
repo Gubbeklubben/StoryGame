@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { getStaticAnalysis, getAllActs, getAct } from '../BuildService';
-import type { StaticAnalysisResultDto, Error as ValidationError, ActMinimalDto, ActFullDto } from '@/api';
-import { ErrorType } from '@/api';
+import type { StaticAnalysisResultDto, Error as ValidationError, ActFullDto } from '@/api';
+import type { ErrorType } from '@/api';
 
 const StoryValidation = () => {
     const { storyId } = useParams<{ storyId: string }>();
@@ -100,24 +100,21 @@ const StoryValidation = () => {
     };
 
     const getErrorTypeDisplay = (errorType: ErrorType): string => {
-        const errorTypeNames: Record<ErrorType, string> = {
-            [ErrorType._0]: 'Missing Root Act',           // MissingRootAct
-            [ErrorType._1]: 'Unused Act',                 // UnusedAct
-            [ErrorType._2]: 'Unreachable Act',            // UnreachableAct
-            [ErrorType._3]: 'Missing Goto Act Statement', // MissingGotoActStatement
-            [ErrorType._4]: 'Invalid Goto Act Statement', // InvalidGotoActStatement
-            [ErrorType._5]: 'Unreachable Statements'      // UnreachableStatements
-        };
-        return errorTypeNames[errorType] || `Error Type ${errorType}`;
+        return errorType.replace(/([a-z])([A-Z])/g, '$1 $2');
     };
 
     const getErrorSeverity = (errorType: ErrorType): 'error' | 'warning' => {
-        // Critical errors that prevent story from working
-        if (errorType === ErrorType._0 || errorType === ErrorType._3 || errorType === ErrorType._4) {
-            return 'error';
+        switch (errorType) {
+            case 'MissingRootAct':
+            case 'MissingGotoActStatement':
+            case 'InvalidGotoActStatement':
+                return 'error';
+                
+            case 'UnusedAct':
+            case 'UnreachableAct':
+            case 'UnreachableStatements':
+                return 'warning';
         }
-        // Warnings for code quality issues (unused/unreachable content)
-        return 'warning';
     };
 
     if (loading) {
