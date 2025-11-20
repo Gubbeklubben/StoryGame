@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import type { StoryMinimalDto, GameStateDto } from '@/api';
 import StoryList from '../shared/StoryList';
@@ -11,6 +10,7 @@ const GameIndex = () => {
     const [gameState, setGameState] = useState<GameStateDto | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [searchQuery, setSearchQuery] = useState('');
 
     useEffect(() => {
         const load = async () => {
@@ -33,7 +33,6 @@ const GameIndex = () => {
                 if (existingGameState.status === 'fulfilled') {
                     const gameStateValue = existingGameState.value;
                     // Only show continue banner if game has actual story choices (i.e., hasn't ended)
-                    // Ended games have empty choices array and show hardcoded "New Game"/"Home" links instead
                     if (gameStateValue.choices && gameStateValue.choices.length > 0) {
                         setGameState(gameStateValue);
                     } else {
@@ -57,6 +56,11 @@ const GameIndex = () => {
         setGameState(null);
     };
 
+    const filteredStories = stories.filter(story => 
+        story.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+        (story.description && story.description.toLowerCase().includes(searchQuery.toLowerCase()))
+    );
+
     if (loading) {
         return <div className="container"><p className="text-muted">Loading stories…</p></div>;
     }
@@ -73,12 +77,30 @@ const GameIndex = () => {
                     onDismiss={handleDismissContinue}
                 />
             )}
-            <StoryList
-                stories={stories}
-                mode="game"
-                heading="Available Stories"
-                emptyMessage="No stories available."
-            />
+
+            <div className="container mt-4">
+                
+                <div className="mb-4">
+                    <input
+                        type="text"
+                        className="form-control"
+                        placeholder="Search stories by title or description..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                    />
+                </div>
+
+                <StoryList
+                    stories={filteredStories}
+                    mode="game"
+                    heading="Available Stories"
+                    emptyMessage={
+                         searchQuery 
+                         ? "No stories match your search." 
+                         : "No stories available."
+                    }
+                />
+            </div>
         </>
     );
 }
