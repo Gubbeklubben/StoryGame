@@ -41,6 +41,7 @@ const StoryDetailsList = ({ storyId, activeActId }: StoryDetailsListProps) => {
                     className="btn btn-primary w-100"
                     onClick={handleNavigateToStorySettings}
                 >
+                    <i className="bi bi-gear me-2"></i>
                     Story Settings
                 </button>
             </div>
@@ -48,9 +49,10 @@ const StoryDetailsList = ({ storyId, activeActId }: StoryDetailsListProps) => {
             <div>
                 <button
                     type="button"
-                    className="btn btn-primary w-100"
+                    className="btn btn-outline-info w-100"
                     onClick={handleAddAct}
                 >
+                    <i className="bi bi-plus-lg me-2"></i>
                     Add New Act
                 </button>
             </div>
@@ -58,7 +60,7 @@ const StoryDetailsList = ({ storyId, activeActId }: StoryDetailsListProps) => {
             <div>
                 <Link
                     to={`/build/stories/${storyId}/validate`}
-                    className="btn btn-outline-success w-100"
+                    className="btn btn-outline-warning w-100"
                 >
                     <i className="bi bi-check-circle me-2"></i>
                     Validate Story
@@ -82,7 +84,7 @@ const StoryDetailsList = ({ storyId, activeActId }: StoryDetailsListProps) => {
                                 return (
                                     <li
                                         key={act.actId}
-                                        className={`list-group-item p-0 ${isActive ? 'active' : ''}`}
+                                        className={`list-group-item list-group-item-action p-0 ${isActive ? 'active' : ''}`}
                                     >
                                         <button
                                             type="button"
