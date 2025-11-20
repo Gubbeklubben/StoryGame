@@ -63,6 +63,7 @@ export default function RegisterPage() {
                             id="username"
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
+                            maxLength={16}
                             required
                             disabled={loading}
                         />

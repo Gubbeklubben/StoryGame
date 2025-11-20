@@ -62,6 +62,7 @@ export default function LoginPage() {
                             onChange={(e) => setUsername(e.target.value)}
                             required
                             disabled={loading}
+                            maxLength={16}
                         />
                     </div>
 
