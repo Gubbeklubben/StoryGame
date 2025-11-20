@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import type { ActFullDto, UpdateActDto, UpdateChoiceDto } from '@/api';
 import type { NonNullPartial } from '@/types/utils';
 import ChoiceListEditor from '../components/ChoiceListEditor';
+import useAutoResizeTextarea from '@/shared/hooks/useAutoResizeTextarea';
 
 interface ActEditorViewProps {
     act: ActFullDto;
@@ -60,6 +61,7 @@ const ActEditorView: React.FC<ActEditorViewProps> = ({
                 <div>
                     <label>Description</label>
                     <textarea
+                        ref={useAutoResizeTextarea(act.description ?? '')}
                         value={act.description ?? ''}
                         onChange={(e) => onUpdateAct({ description: e.target.value })}
                         className="form-control"

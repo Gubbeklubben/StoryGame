@@ -1,5 +1,6 @@
 import type { ActMinimalDto, StoryFullDto, UpdateStoryDto } from "@/api";
 import { SuccessBanner } from "@/shared/AlertBanner";
+import useAutoResizeTextarea from '@/shared/hooks/useAutoResizeTextarea';
 import type { NonNullPartial } from "@/types/utils";
 
 interface StorySettingsEditorViewProps {
@@ -40,6 +41,7 @@ const StorySettingsEditorView: React.FC<StorySettingsEditorViewProps> = ({
             <div>
                 <label>Description</label>
                 <textarea
+                    ref={useAutoResizeTextarea(story.description ?? '')}
                     value={story.description ?? ''}
                     onChange={e => onUpdate({ description: e.target.value })}
                     className="form-control"
