@@ -53,9 +53,9 @@ public class GameEngine :
         _gameState!.Environment[stmt.Name] = Evaluate(stmt.Value);
     }
 
-    public void VisitGotoStoryAct(GotoStoryAct stmt)
+    public void VisitGotoAct(GotoAct stmt)
     {
-        _gameState!.CurrentActId = stmt.StoryActId;
+        _gameState!.CurrentActId = stmt.ActId;
         _stopExecution = true;
     }
 

@@ -6,15 +6,15 @@ public interface IStoryRepository
 {
     Task AddStory(Story story);
     Task<ICollection<Story>> GetAllStories();
-    Task<Story?> FindStory(int storyId, bool includeStoryActs = false, bool includeChoices = false);
+    Task<Story?> FindStory(int storyId, bool includeActs = false, bool includeChoices = false);
     Task UpdateStory(Story story);
     Task DeleteStory(Story story);
-    Task AddStoryAct(StoryAct storyAct);
-    Task<StoryAct?> FindStoryAct(int storyActId, bool includeChoices = false);
-    Task UpdateStoryAct(StoryAct storyAct);
-    Task DeleteStoryAct(StoryAct storyAct);
+    Task AddAct(Act act);
+    Task<Act?> FindAct(int actId, bool includeChoices = false);
+    Task UpdateAct(Act act);
+    Task DeleteAct(Act act);
     Task AddChoice(Choice choice);
-    Task<Choice?> FindChoice(int choiceId, bool includeStoryAct = false);
+    Task<Choice?> FindChoice(int choiceId, bool includeAct = false);
     Task UpdateChoice(Choice choice);
     Task DeleteChoice(Choice choice);
 }

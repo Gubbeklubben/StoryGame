@@ -18,13 +18,13 @@ public class GameEngineTests
     }
     
     [Fact]
-    public void TestGotoStoryAct()
+    public void TestGotoAct()
     {
         const int targetId = 10;
         var gameState = new GameState(0, "AuthUserId");
         var gameEngine = new GameEngine();
         
-        gameEngine.Execute([new GotoStoryAct(targetId)], gameState);
+        gameEngine.Execute([new GotoAct(targetId)], gameState);
         Assert.Equal(targetId, gameState.CurrentActId);
     }
     
@@ -117,7 +117,7 @@ public class GameEngineTests
     {
         var statements = new List<Statement>
         {
-            new GotoStoryAct(10),
+            new GotoAct(10),
             new AssignVariable("Unreachable", true)
         };
         var gameState = new GameState(0, "AuthUserId");
@@ -134,7 +134,7 @@ public class GameEngineTests
         var innerIfStmt = new IfElse(
             new Variable("Undefined"),
             [],
-            [new GotoStoryAct(10)]);
+            [new GotoAct(10)]);
 
         var outerIfStmt = new IfElse(
             new Variable("Undefined"),

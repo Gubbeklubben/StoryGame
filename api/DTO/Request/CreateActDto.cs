@@ -3,7 +3,7 @@ using api.DAL;
 
 namespace api.DTO.Request;
 
-public record CreateStoryActDto(
+public record CreateActDto(
     [Required]
     [MaxLength(StoryDbContext.DefaultStringMaxLength)]
     string Title,

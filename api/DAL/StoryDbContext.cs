@@ -11,7 +11,7 @@ public class StoryDbContext(DbContextOptions<StoryDbContext> options) : DbContex
     public const int DescriptionMaxLength = 2000;
 
     public DbSet<Story> Stories { get; set; }
-    public DbSet<StoryAct> StoryActs { get; set; }
+    public DbSet<Act> Acts { get; set; }
     public DbSet<Choice> Choices { get; set; }
     public DbSet<GameState>  GameStates { get; set; }
     
@@ -25,7 +25,7 @@ public class StoryDbContext(DbContextOptions<StoryDbContext> options) : DbContex
     {
         base.OnModelCreating(modelBuilder);
         ConfigureStory(modelBuilder);
-        ConfigureStoryAct(modelBuilder);
+        ConfigureAct(modelBuilder);
         ConfigureChoice(modelBuilder);
         ConfigureGameState(modelBuilder);
     }
@@ -42,7 +42,7 @@ public class StoryDbContext(DbContextOptions<StoryDbContext> options) : DbContex
     private static void ConfigureStory(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Story>()
-            .HasMany(story => story.StoryActs)
+            .HasMany(story => story.Acts)
             .WithOne()
             .HasForeignKey(act => act.StoryId)
             .OnDelete(DeleteBehavior.Cascade);
@@ -53,15 +53,15 @@ public class StoryDbContext(DbContextOptions<StoryDbContext> options) : DbContex
             .HasMaxLength(DescriptionMaxLength);
     }
 
-    private static void ConfigureStoryAct(ModelBuilder modelBuilder)
+    private static void ConfigureAct(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<StoryAct>()
-            .HasMany(storyAct => storyAct.Choices)
-            .WithOne(choice => choice.StoryAct)
+        modelBuilder.Entity<Act>()
+            .HasMany(act => act.Choices)
+            .WithOne(choice => choice.Act)
             .OnDelete(DeleteBehavior.Cascade);
         
-        modelBuilder.Entity<StoryAct>()
-            .Property(storyAct => storyAct.Description)
+        modelBuilder.Entity<Act>()
+            .Property(act => act.Description)
             .IsRequired(false)
             .HasMaxLength(DescriptionMaxLength);
     }

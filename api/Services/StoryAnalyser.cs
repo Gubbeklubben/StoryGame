@@ -8,40 +8,40 @@ public class StoryAnalyser(IChoiceCfgBuilder choiceCfgBuilder) :
     IStoryAnalyser, Statement.IVisitor<string>, Expression.IVisitor<string>
 {
     private readonly List<Error> _errors = [];
-    private readonly DirectedGraph<StoryAct> _storyGraph = new();
-    private readonly HashSet<int> _targetedStoryActs = [];
+    private readonly DirectedGraph<Act> _storyGraph = new();
+    private readonly HashSet<int> _targetedActs = [];
 
     public IReadOnlyList<Error> Analyse(Story story)
     {
-        if (story.RootStoryActId == null)
-            _errors.Add(MissingRootStoryAct());
+        if (story.RootActId == null)
+            _errors.Add(MissingRootAct());
         
-        foreach (var storyAct in story.StoryActs)
-            _storyGraph.AddNode(storyAct.StoryActId, storyAct);
+        foreach (var act in story.Acts)
+            _storyGraph.AddNode(act.ActId, act);
 
-        foreach (var choice in story.StoryActs.SelectMany(act => act.Choices))
+        foreach (var choice in story.Acts.SelectMany(act => act.Choices))
             ValidateChoice(choice);
 
-        foreach (var storyAct in story.StoryActs)
+        foreach (var act in story.Acts)
         {
-            if (storyAct.StoryActId != story.RootStoryActId
-                    && !_targetedStoryActs.Contains(storyAct.StoryActId))
-                _errors.Add(UnusedStoryAct(
-                    storyAct.StoryActId,
-                    storyAct.Title));
+            if (act.ActId != story.RootActId
+                    && !_targetedActs.Contains(act.ActId))
+                _errors.Add(UnusedAct(
+                    act.ActId,
+                    act.Title));
         }
-        IEnumerable<StoryAct> unreachable = story.RootStoryActId == null
-            ? story.StoryActs
-            : _storyGraph.UnreachableNodes(story.RootStoryActId.Value);
+        IEnumerable<Act> unreachable = story.RootActId == null
+            ? story.Acts
+            : _storyGraph.UnreachableNodes(story.RootActId.Value);
 
-        foreach (var storyAct in unreachable)
+        foreach (var act in unreachable)
         {
-            if (!_targetedStoryActs.Contains(storyAct.StoryActId))
+            if (!_targetedActs.Contains(act.ActId))
                 continue;
             
-            _errors.Add(UnreachableStoryAct(
-                storyAct.StoryActId,
-                storyAct.Title));
+            _errors.Add(UnreachableAct(
+                act.ActId,
+                act.Title));
         }
 
         return _errors.AsReadOnly();
@@ -53,8 +53,8 @@ public class StoryAnalyser(IChoiceCfgBuilder choiceCfgBuilder) :
 
         if (cfg.NodeCount == 0)
         {
-            _errors.Add(MissingGotoStoryActStatement(
-                choice.StoryActId,
+            _errors.Add(MissingGotoActStatement(
+                choice.ActId,
                 choice.ChoiceId,
                 choice.Text,
                 []));
@@ -68,7 +68,7 @@ public class StoryAnalyser(IChoiceCfgBuilder choiceCfgBuilder) :
                      Where(basicBlock => basicBlock.Statements.Any()))
         {
             _errors.Add(UnreachableStatements(
-                choice.StoryActId,
+                choice.ActId,
                 choice.ChoiceId,
                 basicBlock));
         }
@@ -78,35 +78,35 @@ public class StoryAnalyser(IChoiceCfgBuilder choiceCfgBuilder) :
     {
         foreach (var item in path.SelectMany(block => block.Enumerate()))
         {
-            if (item.stmt is not GotoStoryAct gotoStmt)
+            if (item.stmt is not GotoAct gotoStmt)
                 continue;
             
-            if (gotoStmt.StoryActId == choice.StoryActId)
+            if (gotoStmt.ActId == choice.ActId)
             {
-                _errors.Add(InvalidGotoStoryActStatement(
+                _errors.Add(InvalidGotoActStatement(
                     "Self pointing goto statement",
-                    choice.StoryActId,
+                    choice.ActId,
                     choice.ChoiceId,
                     item.idx));
                 return;
             }
             try
             {
-                _storyGraph.AddEdge(choice.StoryActId, gotoStmt.StoryActId);
-                _targetedStoryActs.Add(gotoStmt.StoryActId);
+                _storyGraph.AddEdge(choice.ActId, gotoStmt.ActId);
+                _targetedActs.Add(gotoStmt.ActId);
             }
             catch (ArgumentException)
             {
-                _errors.Add(InvalidGotoStoryActStatement(
-                    $"No such story act: {choice.StoryActId}",
-                    choice.StoryActId,
+                _errors.Add(InvalidGotoActStatement(
+                    $"No such story act: {choice.ActId}",
+                    choice.ActId,
                     choice.ChoiceId,
                     item.idx));
             }
             return;
         }
-        _errors.Add(MissingGotoStoryActStatement(
-            choice.StoryActId,
+        _errors.Add(MissingGotoActStatement(
+            choice.ActId,
             choice.ChoiceId,
             choice.Text,
             path));
@@ -133,9 +133,9 @@ public class StoryAnalyser(IChoiceCfgBuilder choiceCfgBuilder) :
         return $"{stmt.Name} = {stmt.Value.Accept(this)};";
     }
 
-    public string VisitGotoStoryAct(GotoStoryAct stmt)
+    public string VisitGotoAct(GotoAct stmt)
     {
-        return $"goto story act {stmt.StoryActId};";
+        return $"goto act {stmt.ActId};";
     }
 
     public string VisitIfElse(IfElse stmt)
@@ -153,66 +153,66 @@ public class StoryAnalyser(IChoiceCfgBuilder choiceCfgBuilder) :
         return expr.Name;
     }
 
-    private static Error MissingRootStoryAct()
+    private static Error MissingRootAct()
     {
         return new Error(
-            ErrorType.MissingRootStoryAct,
+            ErrorType.MissingRootAct,
             "Story has no root act");
     }
 
-    private static Error UnusedStoryAct(int storyActId, string title)
+    private static Error UnusedAct(int actId, string title)
     {
         return new Error(
-            ErrorType.UnusedStoryAct,
+            ErrorType.UnusedAct,
             $"Story act '{title}' is never used",
-            StoryActId: storyActId);
+            ActId: actId);
     }
 
-    private static Error UnreachableStoryAct(int storyActId, string title)
+    private static Error UnreachableAct(int actId, string title)
     {
         return new Error(
-            ErrorType.UnreachableStoryAct,
+            ErrorType.UnreachableAct,
             $"Story act '{title}' is unreachable",
-            StoryActId: storyActId);
+            ActId: actId);
     }
 
-    private Error MissingGotoStoryActStatement(
-        int storyActId,
+    private Error MissingGotoActStatement(
+        int actId,
         int choiceId,
         string choiceText,
         IReadOnlyList<BasicBlock> path)
     {
         return new Error(
-            ErrorType.MissingGotoStoryActStatement,
+            ErrorType.MissingGotoActStatement,
             $"Missing goto statement in choice '{choiceText}', path: {Stringify(path)}",
-            StoryActId: storyActId,
+            ActId: actId,
             ChoiceId: choiceId,
             Path: path.SelectMany(block => block.Indices()));
     }
 
-    private static Error InvalidGotoStoryActStatement(
+    private static Error InvalidGotoActStatement(
         string message,
-        int storyActId,
+        int actId,
         int choiceId,
         int stmtIndex)
     {
         return new Error(
-            ErrorType.InvalidGotoStoryActStatement,
+            ErrorType.InvalidGotoActStatement,
             message,
-            StoryActId: storyActId,
+            ActId: actId,
             ChoiceId: choiceId,
             StmtIndex: stmtIndex);
     }
 
     private static Error UnreachableStatements(
-        int storyActId,
+        int actId,
         int choiceId,
         BasicBlock block)
     {
         return new Error(
             ErrorType.UnreachableStatements,
             $"Unreachable statements",
-            StoryActId: storyActId,
+            ActId: actId,
             ChoiceId: choiceId,
             Path: block.Indices());
     }

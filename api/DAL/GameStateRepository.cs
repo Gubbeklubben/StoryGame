@@ -5,9 +5,9 @@ namespace api.DAL;
 
 public class GameStateRepository(StoryDbContext context) : IGameStateRepository
 {
-    public async Task<GameState?> FindByAuthUserId(string authUserId, bool includeStoryAct = false)
+    public async Task<GameState?> FindByAuthUserId(string authUserId, bool includeAct = false)
     {
-        if (!includeStoryAct)
+        if (!includeAct)
             return await context.GameStates.FirstOrDefaultAsync(
                 gs => gs.AuthUserId == authUserId);
         

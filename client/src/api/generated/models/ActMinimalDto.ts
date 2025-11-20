@@ -2,8 +2,8 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-export type GotoStoryAct = {
-    storyActId: number;
-    readonly statementType: 'GotoStoryAct';
+export type ActMinimalDto = {
+    actId: number;
+    title: string;
 };
 

@@ -6,6 +6,6 @@ export type StoryFullDto = {
     storyId: number;
     title: string;
     description?: string | null;
-    rootStoryActId?: number | null;
+    rootActId?: number | null;
 };
 

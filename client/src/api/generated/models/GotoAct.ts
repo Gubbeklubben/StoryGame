@@ -2,8 +2,8 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-export type UpdateStoryActDto = {
-    title?: string | null;
-    description?: string | null;
+export type GotoAct = {
+    actId: number;
+    readonly statementType: 'GotoAct';
 };
 

@@ -2,10 +2,10 @@ namespace api.StaticAnalysis;
 
 public enum ErrorType
 {
-    MissingRootStoryAct,
-    UnusedStoryAct,
-    UnreachableStoryAct,
-    MissingGotoStoryActStatement,
-    InvalidGotoStoryActStatement,
+    MissingRootAct,
+    UnusedAct,
+    UnreachableAct,
+    MissingGotoActStatement,
+    InvalidGotoActStatement,
     UnreachableStatements
 }

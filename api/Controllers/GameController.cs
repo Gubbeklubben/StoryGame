@@ -30,14 +30,14 @@ public class GameController(
         if (story == null)
             return StoryNotFound(storyId);
 
-        if (story.RootStoryActId == null)
+        if (story.RootActId == null)
             return HasNoRootAct(storyId);
         
-        var rootAct = await storyRepo.FindStoryAct(
-            story.RootStoryActId.Value, includeChoices: true);
+        var rootAct = await storyRepo.FindAct(
+            story.RootActId.Value, includeChoices: true);
         
         if (rootAct == null)
-            return RootActNotFound(storyId, story.RootStoryActId);
+            return RootActNotFound(storyId, story.RootActId);
         
         var gameState = await gameStateRepo.FindByAuthUserId(user.Id);
         return gameState != null
@@ -53,7 +53,7 @@ public class GameController(
         if (user == null)
             return Unauthorized();
         
-        var gameState = await gameStateRepo.FindByAuthUserId(user.Id, includeStoryAct: true);
+        var gameState = await gameStateRepo.FindByAuthUserId(user.Id, includeAct: true);
         if (gameState == null)
             return HasNoGameState(user);
         
@@ -61,7 +61,7 @@ public class GameController(
             .FirstOrDefault(choice => choice.Text == dto.Text);
 
         if (choice == null)
-            return InvalidChoice(user, gameState.CurrentAct.StoryActId);
+            return InvalidChoice(user, gameState.CurrentAct.ActId);
                 
         gameEngine.Execute(choice.Statements, gameState);
         await gameStateRepo.UpdateGameState(gameState);
@@ -77,7 +77,7 @@ public class GameController(
         if (user == null)
             return Unauthorized();
         
-        var gameState = await gameStateRepo.FindByAuthUserId(user.Id, includeStoryAct: true);
+        var gameState = await gameStateRepo.FindByAuthUserId(user.Id, includeAct: true);
         if (gameState != null)
             return Ok(CreateResponseDto(gameState));
         
@@ -86,7 +86,7 @@ public class GameController(
     }
 
     private async Task<ActionResult<GameStateDto>> CreateGameState(
-        StoryAct rootAct,
+        Act rootAct,
         AuthUser user)
     {
         var gameState = new GameState(rootAct, user.Id);
@@ -97,7 +97,7 @@ public class GameController(
 
     private async Task<ActionResult<GameStateDto>> ResetGameState(
         GameState gameState,
-        StoryAct rootAct,
+        Act rootAct,
         AuthUser user)
     {
         gameState.CurrentAct = rootAct;
@@ -132,10 +132,10 @@ public class GameController(
         });
     }
     
-    private NotFoundObjectResult RootActNotFound(int storyId, int? storyActId)
+    private NotFoundObjectResult RootActNotFound(int storyId, int? actId)
     {
         const string title = "Failed to start game";
-        var detail = $"Root with storyActId {storyActId} not found for story {storyId}";
+        var detail = $"Root with actId {actId} not found for story {storyId}";
         logger.LogWarning("{title}: {detail}", title, detail);
         
         return NotFound(new ProblemDetails
@@ -177,10 +177,10 @@ public class GameController(
         });
     }
 
-    private BadRequestObjectResult InvalidChoice(AuthUser user, int storyActId)
+    private BadRequestObjectResult InvalidChoice(AuthUser user, int actId)
     {
         const string title = "Invalid choice";
-        var detail = $"Invalid choice submitted for user {user.UserName}, storyAct {storyActId}";
+        var detail = $"Invalid choice submitted for user {user.UserName}, act {actId}";
         logger.LogWarning("{title}: {detail}", title, detail);
         
         return BadRequest(new ProblemDetails

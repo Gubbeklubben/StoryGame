@@ -4,7 +4,7 @@ namespace api.Models;
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "statementType")]
 [JsonDerivedType(typeof(AssignVariable), typeDiscriminator: "AssignVariable")]
-[JsonDerivedType(typeof(GotoStoryAct), typeDiscriminator: "GotoStoryAct")]
+[JsonDerivedType(typeof(GotoAct), typeDiscriminator: "GotoAct")]
 [JsonDerivedType(typeof(IfElse), typeDiscriminator: "IfElse")]
 public abstract record Statement
 {
@@ -15,14 +15,14 @@ public abstract record Statement
     public interface IVoidVisitor
     {
         void VisitAssignVariable(AssignVariable stmt);
-        void VisitGotoStoryAct(GotoStoryAct stmt);
+        void VisitGotoAct(GotoAct stmt);
         void VisitIfElse(IfElse stmt);
     }
 
     public interface IVisitor<out TR>
     {
         TR VisitAssignVariable(AssignVariable stmt);
-        TR VisitGotoStoryAct(GotoStoryAct stmt);
+        TR VisitGotoAct(GotoAct stmt);
         TR VisitIfElse(IfElse stmt);
     }
 
@@ -51,16 +51,16 @@ public record AssignVariable(string Name, Literal Value) : Statement
 }
 
 [method: JsonConstructor]
-public record GotoStoryAct(int StoryActId) : Statement
+public record GotoAct(int ActId) : Statement
 {
     public override void Accept(IVoidVisitor visitor)
     {
-        visitor.VisitGotoStoryAct(this);
+        visitor.VisitGotoAct(this);
     }
 
     public override TR Accept<TR>(IVisitor<TR> visitor)
     {
-        return visitor.VisitGotoStoryAct(this);
+        return visitor.VisitGotoAct(this);
     }
 }
 

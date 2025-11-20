@@ -54,7 +54,7 @@ public class ChoiceCfgBuilderTests
             new List<Statement>
             {
                 new AssignVariable("testVar", true),
-                new GotoStoryAct(0),
+                new GotoAct(0),
                 new AssignVariable("testVar2", true),
             };
         var graph = new ChoiceCfgBuilder().BuildChoiceCfg(
@@ -217,8 +217,8 @@ public class ChoiceCfgBuilderTests
     public void TestIfGotoElseEmptySubsequentGoto()
     {
         var condition = new Variable("condition");
-        var conditionalGoto = new GotoStoryAct(0);
-        var subsequentGoto = new GotoStoryAct(1);
+        var conditionalGoto = new GotoAct(0);
+        var subsequentGoto = new GotoAct(1);
         var statements = new List<Statement>
         {
             new IfElse(
@@ -283,7 +283,7 @@ public class ChoiceCfgBuilderTests
             _result.Add(stmt);
         }
 
-        public void VisitGotoStoryAct(GotoStoryAct stmt)
+        public void VisitGotoAct(GotoAct stmt)
         {
             _result.Add(stmt);
         }

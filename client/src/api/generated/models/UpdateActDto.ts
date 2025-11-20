@@ -2,8 +2,8 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-export type CreateStoryActDto = {
-    title: string;
+export type UpdateActDto = {
+    title?: string | null;
     description?: string | null;
 };
 
