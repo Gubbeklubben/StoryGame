@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import type { ActMinimalDto, StoryFullDto, UpdateStoryDto } from "@/api";
 import { SuccessBanner } from "@/shared/AlertBanner";
 import useAutoResizeTextarea from '@/shared/hooks/useAutoResizeTextarea';
@@ -70,6 +71,16 @@ const StorySettingsEditorView: React.FC<StorySettingsEditorViewProps> = ({
                     <div className="text-light">Select the starting act for this story.</div>
                 </>}
             </div>
+        </div>
+        
+        <div className="mt-4 d-flex justify-content-center">
+            <Link 
+                to={`/build/stories/${story.storyId}/validate`}
+                className="btn btn-outline-primary"
+            >
+                <i className="bi bi-check-circle me-2"></i>
+                Validate Story
+            </Link>
         </div>
     </>;
 };

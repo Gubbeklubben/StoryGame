@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useBuildContext } from '../BuildContext';
 import { ErrorBanner } from '@/shared/AlertBanner';
 import { useState } from 'react';
@@ -53,6 +53,16 @@ const StoryDetailsList = ({ storyId, activeActId }: StoryDetailsListProps) => {
                 >
                     Add New Act
                 </button>
+            </div>
+
+            <div>
+                <Link
+                    to={`/build/stories/${storyId}/validate`}
+                    className="btn btn-outline-success w-100"
+                >
+                    <i className="bi bi-check-circle me-2"></i>
+                    Validate Story
+                </Link>
             </div>
 
             {loading ? (
