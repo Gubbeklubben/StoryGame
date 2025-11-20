@@ -117,14 +117,14 @@ body.theme-retro {
 }
 
 /* --- Buttons --- */
-.theme-retro .btn-warning {
+.theme-retro .btn-play {
     background-color: var(--retro-border-color);
     color: var(--retro-dark);
     border-color: rgba(var(--c-black), 0.12);
 }
 
-.theme-retro .btn-warning:hover,
-.theme-retro .btn-warning:focus {
+.theme-retro .btn-play:hover,
+.theme-retro .btn-play:focus {
     background-color: var(--retro-dark);
     color: var(--retro-border-color);
     box-shadow: var(--retro-glow-small);

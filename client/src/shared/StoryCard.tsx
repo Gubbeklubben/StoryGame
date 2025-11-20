@@ -45,7 +45,7 @@ const StoryCard: React.FC<Props> = ({ story, mode }) => {
                     {mode === 'game' ? (
                         <button
                             type="button"
-                            className="btn btn-warning"
+                            className="btn btn-warning btn-play"
                             aria-label={`Play ${title}`}
                             aria-describedby={`story-${storyId}-desc`}
                             onClick={handlePlay}
