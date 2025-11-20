@@ -90,6 +90,10 @@ button:focus {
     line-height: 60px;
 }
 
+.bi {
+    vertical-align: 3px;
+}
+
 #active-content-anchor {
     scroll-margin-top: calc(var(--nav-height) + 8px);
 }

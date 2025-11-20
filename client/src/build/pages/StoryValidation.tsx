@@ -169,7 +169,7 @@ const StoryValidation = () => {
             {/* Overall Status */}
             <div className={`alert ${result.ok ? 'alert-success' : 'alert-warning'} mb-4`}>
                 <div className="d-flex align-items-center">
-                    <i className={`bi ${result.ok ? 'bi-check-circle' : 'bi-exclamation-triangle'} me-2`}></i>
+                    <i className={`bi ${result.ok ? 'bi-check-circle' : 'bi-exclamation-triangle'} me-3 fs-1 lh-1`}></i>
                     <div>
                         <h4 className="mb-1">
                             {result.ok ? 'Story is Valid!' : 'Story has Issues'}
@@ -188,10 +188,10 @@ const StoryValidation = () => {
             {errors.length > 0 && (
                 <div className="mb-4">
                     <h3 className="text-danger">
-                        <i className="bi bi-x-circle me-2"></i>
+                        <i className="bi bi-x-circle me-2 lh-1"></i>
                         Errors ({errors.length})
                     </h3>
-                    <p className="text-muted mb-3">
+                    <p className="text-light mb-3">
                         These issues prevent your story from working correctly and must be fixed.
                     </p>
                     {errors.map((error, index) => {
@@ -213,7 +213,7 @@ const StoryValidation = () => {
                                             to={`/build/stories/${storyId}/acts/${error.actId}`}
                                             className="btn btn-sm btn-danger"
                                         >
-                                            <i className="bi bi-arrow-right me-1"></i>
+                                            <i className="bi bi-arrow-right me-2 lh-1"></i>
                                             Go to Act
                                         </Link>
                                     )}
@@ -231,7 +231,7 @@ const StoryValidation = () => {
                         <i className="bi bi-exclamation-triangle me-2"></i>
                         Warnings ({warnings.length})
                     </h3>
-                    <p className="text-muted mb-3">
+                    <p className="text-light mb-3">
                         These issues may indicate unused content or potential improvements.
                     </p>
                     {warnings.map((warning, index) => {
@@ -253,7 +253,7 @@ const StoryValidation = () => {
                                             to={`/build/stories/${storyId}/acts/${warning.actId}`}
                                             className="btn btn-sm btn-warning"
                                         >
-                                            <i className="bi bi-arrow-right me-1"></i>
+                                            <i className="bi bi-arrow-right me-2 lh-1"></i>
                                             Go to Act
                                         </Link>
                                     )}
