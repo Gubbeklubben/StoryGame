@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import type { ActFullDto, UpdateActDto, UpdateChoiceDto } from '@/api';
 import type { NonNullPartial } from '@/types/utils';
 import ChoiceListEditor from '../components/ChoiceListEditor';
@@ -10,7 +10,10 @@ interface ActEditorViewProps {
     onAddChoice: () => void;
     onUpdateChoice: (choiceId: number, patch: NonNullPartial<UpdateChoiceDto>) => void;
     onDeleteChoice: (choiceId: number) => void;
+    onUploadImage: (file: File) => void;
 }
+
+const API_URL = import.meta.env.VITE_API_URL;
 
 const ActEditorView: React.FC<ActEditorViewProps> = ({
     act,
@@ -19,7 +22,23 @@ const ActEditorView: React.FC<ActEditorViewProps> = ({
     onAddChoice,
     onUpdateChoice,
     onDeleteChoice,
+    onUploadImage,
 }) => {
+    
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (e.target.files && e.target.files.length > 0) {
+            onUploadImage(e.target.files[0]);
+        }
+        // Reset value so the user can select the same file again if needed
+        e.target.value = '';
+    };
+
+    const handleUploadClick = () => {
+        fileInputRef.current?.click();
+    };
+
     return <>
         <div className="d-flex justify-content-between align-items-center">
             <h1 className="h3">Editing Act</h1>
@@ -46,17 +65,48 @@ const ActEditorView: React.FC<ActEditorViewProps> = ({
                         className="form-control"
                     />
                 </div>
-                {/* TODO: Show a thumbnail instead of filling the entire screen*/}
-                {/*act.imagePath && (
-                    <div>
-                        <label className="fw-bold">Image:</label>
-                        <img 
-                            src={`/${act.imagePath}`} 
-                            alt={act.title} 
-                            className="img-fluid rounded mt-2" 
-                        />
+                
+                <div>
+                    <label className="form-label">Act Image</label>
+                        
+                        <div className="d-flex flex-column gap-2">
+                            {/* Hidden file input control */}
+                            <input 
+                                type="file" 
+                                accept="image/*"
+                                ref={fileInputRef}
+                                style={{ display: 'none' }}
+                                onChange={onFileChange}
+                            />
+
+                            {/* Custom styled button to handle user interaction for file uploads */}
+                            <div>
+                                <button 
+                                    type="button" 
+                                    className="btn btn-secondary"
+                                    onClick={handleUploadClick}
+                                >
+                                    Upload Image
+                                </button>
+                            </div>
+
+                        {/* Thumbnail of uploaded image */}
+                        {act.imagePath && (
+                            <div className="mt-2">
+                                <img 
+                                    src={`${API_URL}/${act.imagePath}`}
+                                    alt={act.title} 
+                                    className="img-thumbnail"
+                                    style={{ 
+                                        maxHeight: '200px', 
+                                        width: 'auto',
+                                        objectFit: 'contain' 
+                                    }}
+                                />
+                            </div>
+                        )}
                     </div>
-                )*/}
+                </div>
             </div>
 
             <ChoiceListEditor

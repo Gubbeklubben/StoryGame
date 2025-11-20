@@ -8,7 +8,8 @@ import type {
     StoryMinimalDto,
     UpdateChoiceDto,
     UpdateActDto,
-    UpdateStoryDto
+    UpdateStoryDto,
+    UploadedImageDto
 } from '@/api';
 import apiFetch from '../utils/apiFetch';
 
@@ -119,5 +120,16 @@ export const deleteChoice = async (storyId: number, actId: number, choiceId: num
         `${API_URL}/api/stories/${storyId}/acts/${actId}/choices/${choiceId}`,
         {
             method: 'DELETE',
+        });
+};
+
+export const uploadActImage = async (storyId: number, actId: number, file: File): Promise<UploadedImageDto> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return apiFetch<UploadedImageDto>(
+        `${API_URL}/api/stories/${storyId}/acts/${actId}/image`,
+        {
+            method: 'PATCH',
+            body: formData,
         });
 };

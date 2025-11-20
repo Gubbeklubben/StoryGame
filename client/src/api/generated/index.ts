@@ -27,5 +27,6 @@ export type { StoryMinimalDto } from './models/StoryMinimalDto';
 export type { UpdateActDto } from './models/UpdateActDto';
 export type { UpdateChoiceDto } from './models/UpdateChoiceDto';
 export type { UpdateStoryDto } from './models/UpdateStoryDto';
+export type { UploadedImageDto } from './models/UploadedImageDto';
 export type { UserInfoDto } from './models/UserInfoDto';
 export type { Variable } from './models/Variable';
