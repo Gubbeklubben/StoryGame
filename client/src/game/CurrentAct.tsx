@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { ChoiceMinimalDto, GameStateDto } from '@/api';
 import { getCurrentGameState, executeChoice } from './GameService';
 import CurrentActView from './CurrentActView';
+import { ErrorBanner } from '@/shared/AlertBanner';
 
 /**
  * This is the "smart" container component for the game screen.
@@ -52,20 +53,17 @@ const CurrentAct = () => {
         return null;
     }
 
-    if (error) {
-        return <div className="container text-center mt-5 alert alert-danger">{error}</div>;
-    }
-
     if (!act) {
         return <div className="container text-center mt-5 alert alert-danger">No active game state found.</div>;
     }
 
-    return (
+    return <>
+        {error && <ErrorBanner message={error} />}
         <CurrentActView
             act={act}
             onChoiceSelected={handleChoiceSelected}
         />
-    );
+    </>;
 };
 
 export default CurrentAct;

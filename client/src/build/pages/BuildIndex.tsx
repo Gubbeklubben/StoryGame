@@ -6,6 +6,7 @@ import { useStoryFilter } from '../../shared/hooks/useStoryFilter';
 import * as SharedService from '../../shared/SharedService';
 import * as BuildService from '../BuildService';
 import type { StoryMinimalDto } from '@/api';
+import { ErrorBanner } from '@/shared/AlertBanner';
 
 const BuildIndex = () => {
     const [isCreating, setIsCreating] = useState(false);
@@ -55,13 +56,9 @@ const BuildIndex = () => {
         return <div className="container"><p className="text-muted">Loading stories…</p></div>;
     }
 
-    if (error) {
-        return <div className="container"><div className="alert alert-danger">{error}</div></div>;
-    }
-
     return (
         <div className="container">
-            {error && <div className="alert alert-danger mt-3" role="alert">{error}</div>}
+            {error && <ErrorBanner message={error} />}
 
             <div className="d-flex justify-content-center mb-3">
                 <button

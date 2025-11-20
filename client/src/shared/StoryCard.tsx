@@ -3,6 +3,7 @@ import type { StoryMinimalDto } from '@/api';
 import { useNavigate } from 'react-router-dom';
 import { startGame } from '../game/GameService';
 import { ApiError } from '../utils/apiFetch';
+import { ErrorBanner } from './AlertBanner';
 
 type Props = {
     story: StoryMinimalDto;
@@ -41,7 +42,7 @@ const StoryCard: React.FC<Props> = ({ story, mode }) => {
             data-story-id={storyId}
         >
             <div className="card-body d-flex flex-column text-center">
-                {error && <div className="alert alert-danger text-center" role="alert">{error}</div>}
+                {error && <ErrorBanner message={error} />}
                 <h5 id={`story-${storyId}-title`}>{title}</h5>
                 <p id={`story-${storyId}-desc`} className="small">{description}</p>
                 <div className="mt-auto text-center">

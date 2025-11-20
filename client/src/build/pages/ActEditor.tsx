@@ -6,6 +6,7 @@ import ActEditorView from './ActEditorView';
 import type { NonNullPartial } from '@/types/utils';
 import { useBuildContext } from '../BuildContext';
 import { useDebounce } from '@/shared/hooks/useDebounce';
+import { ErrorBanner } from '@/shared/AlertBanner';
 
 const ActEditor = () => {
     const params = useParams();
@@ -122,15 +123,12 @@ const ActEditor = () => {
         return <div>Loading act…</div>;
     }
 
-    if (error) {
-        return <div className="alert alert-danger">{error}</div>;
-    }
-
     if (!act) {
         return <div>Story Act not found.</div>;
     }
 
-    return (
+    return <>
+        {error && <ErrorBanner message={error} />}
         <ActEditorView
             act={act}
             onUpdateAct={handleUpdateAct}
@@ -139,7 +137,7 @@ const ActEditor = () => {
             onUpdateChoice={handleUpdateChoice}
             onDeleteChoice={handleDeleteChoice}
         />
-    );
+    </>;
 };
 
 export default ActEditor;

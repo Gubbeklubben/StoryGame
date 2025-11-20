@@ -4,6 +4,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import * as authService from './AuthService';
 import { validateUserRegistration } from './userValidator';
 import PasswordHelp from './PasswordHelp';
+import { ErrorBanner } from '@/shared/AlertBanner';
 
 export default function RegisterPage() {
     const [username, setUsername] = useState('');
@@ -46,11 +47,7 @@ export default function RegisterPage() {
             <div className="home-container rounded-3 py-4 px-5 mt-5">
                 <h1 className="text-center text-outline mb-4">Register</h1>
 
-                {error && (
-                    <div className="alert alert-danger text-center" role="alert" style={{ whiteSpace: 'pre-line' }}>
-                        {error}
-                    </div>
-                )}
+                {error && <ErrorBanner message={error} />}
 
                 <form onSubmit={handleSubmit}>
                     <div className="mb-4">

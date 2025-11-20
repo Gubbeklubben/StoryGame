@@ -6,6 +6,7 @@ import type { NonNullPartial } from '@/types/utils';
 import StorySettingsEditorView from './StorySettingsEditorView';
 import { useBuildContext } from '../BuildContext';
 import { useDebounce } from '@/shared/hooks/useDebounce';
+import { ErrorBanner } from '@/shared/AlertBanner';
 
 const StorySettingsEditor = () => {
     const storyId = Number(useParams().storyId);
@@ -75,15 +76,12 @@ const StorySettingsEditor = () => {
         return <div className="container"><p className="text-muted">Loading story…</p></div>;
     }
 
-    if (error) {
-        return <div className="container"><div className="alert alert-danger">{error}</div></div>;
-    }
-
     if (!story) {
         return <div className="container"><p className="text-muted">Story not found…</p></div>;
     }
 
-    return (
+    return <>
+        {error && <ErrorBanner message={error} />}
         <StorySettingsEditorView
             story={story}
             acts={acts}
@@ -91,7 +89,7 @@ const StorySettingsEditor = () => {
             onDelete={handleDelete}
             successMessage={successMessage}
         />
-    );
+    </>;
 };
 
 export default StorySettingsEditor;

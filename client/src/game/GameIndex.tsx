@@ -6,6 +6,7 @@ import { useStoryFilter } from '../shared/hooks/useStoryFilter';
 import * as SharedService from '../shared/SharedService';
 import { getCurrentGameState } from './GameService';
 import ContinueGameBanner from './ContinueGameBanner';
+import { ErrorBanner } from '@/shared/AlertBanner';
 
 const GameIndex = () => {
     const [stories, setStories] = useState<StoryMinimalDto[]>([]);
@@ -65,34 +66,29 @@ const GameIndex = () => {
         return <div className="container"><p className="text-muted">Loading stories…</p></div>;
     }
 
-    if (error) {
-        return <div className="container"><div className="alert alert-danger">{error}</div></div>;
-    }
+    return <>
+        {error && <ErrorBanner message={error} />}
+        {gameState && (
+            <ContinueGameBanner 
+                gameState={gameState} 
+                onDismiss={handleDismissContinue}
+            />
+        )}
 
-    return (
-        <>
-            {gameState && (
-                <ContinueGameBanner 
-                    gameState={gameState} 
-                    onDismiss={handleDismissContinue}
-                />
-            )}
-
-            <div className="container mt-4">
-                <SearchBar 
-                    onSearchChange={setSearchQuery}
-                    placeholder="Search stories by title or description..."
-                />
-                
-                <StoryList
-                    stories={filteredStories}
-                    mode="game"
-                    heading="Available Stories" 
-                    emptyMessage={searchQuery.trim() ? "No stories match your search." : "No stories available."}
-                />
-            </div>
-        </>
-    );
+        <div className="container mt-4">
+            <SearchBar 
+                onSearchChange={setSearchQuery}
+                placeholder="Search stories by title or description..."
+            />
+            
+            <StoryList
+                stories={filteredStories}
+                mode="game"
+                heading="Available Stories" 
+                emptyMessage={searchQuery.trim() ? "No stories match your search." : "No stories available."}
+            />
+        </div>
+    </>
 }
 
 export default GameIndex;

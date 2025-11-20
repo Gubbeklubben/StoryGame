@@ -1,4 +1,5 @@
 import type { ActMinimalDto, StoryFullDto, UpdateStoryDto } from "@/api";
+import { SuccessBanner } from "@/shared/AlertBanner";
 import type { NonNullPartial } from "@/types/utils";
 
 interface StorySettingsEditorViewProps {
@@ -24,11 +25,7 @@ const StorySettingsEditorView: React.FC<StorySettingsEditorViewProps> = ({
             </button>
         </div>
 
-        {successMessage && (
-            <div className="alert alert-success text-center" role="alert">
-                {successMessage}
-            </div>
-        )}
+        {successMessage && <SuccessBanner message={successMessage} />}
 
         <div className="d-grid gap-2 p-3 border rounded">
             <div>
