@@ -5,7 +5,7 @@ namespace api.Services;
 /* A tree walk interpreter that executes player choices.
  * 
  * Implements a mini-language of boolean variables, if-else,
- * and goto story act statements, with a single scope tied to the
+ * and goto act statements, with a single scope tied to the
  * current game. Any imaginable variable implicitly pre-exists
  * in the scope with the value of false.
  *
@@ -53,9 +53,9 @@ public class GameEngine :
         _gameState!.Environment[stmt.Name] = Evaluate(stmt.Value);
     }
 
-    public void VisitGotoStoryAct(GotoStoryAct stmt)
+    public void VisitGotoAct(GotoAct stmt)
     {
-        _gameState!.CurrentActId = stmt.StoryActId;
+        _gameState!.CurrentActId = stmt.ActId;
         _stopExecution = true;
     }
 

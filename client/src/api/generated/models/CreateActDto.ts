@@ -2,13 +2,8 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { ChoiceDto } from './ChoiceDto';
-export type StoryActFullDto = {
-    storyId: number;
-    storyActId: number;
+export type CreateActDto = {
     title: string;
     description?: string | null;
-    imagePath?: string | null;
-    choices: Array<ChoiceDto>;
 };
 

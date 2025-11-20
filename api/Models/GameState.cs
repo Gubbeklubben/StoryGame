@@ -6,11 +6,11 @@ public class GameState(
 {
     public int GameStateId { get; private set;}
     public int CurrentActId { get; set; } = currentActId;
-    public StoryAct CurrentAct { get; set; } = null!;
+    public Act CurrentAct { get; set; } = null!;
     public readonly string AuthUserId = authUserId;
     public Dictionary<string, bool> Environment { get; private set; } = [];
 
     public GameState(
-        StoryAct currentAct,
-        string authUserId) : this(currentAct.StoryActId, authUserId) {}
+        Act currentAct,
+        string authUserId) : this(currentAct.ActId, authUserId) {}
 }

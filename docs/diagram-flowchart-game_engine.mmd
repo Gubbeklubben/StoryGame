@@ -8,7 +8,7 @@ flowchart TD
     ClearState --> End([Return])
     
     CheckType -->|AssignVariable| EvalExpr[Evaluate Expression]
-    CheckType -->|GotoStoryAct| Goto
+    CheckType -->|GotoAct| Goto
     CheckType -->|IfElse| EvalCond
     
     %% AssignVariable Branch
@@ -22,8 +22,8 @@ flowchart TD
     ReturnFalse --> SetEnv
     SetEnv["Environment(name) = result"] --> ForEach
     
-    %% GotoStoryAct Branch
-    Goto[Set CurrentActId = storyActId] --> ForEach
+    %% GotoAct Branch
+    Goto[Set CurrentActId = actId] --> ForEach
     
     %% IfElse Branch
     EvalCond[Evaluate Condition Expression] --> CheckCondType{Expression Type?}

@@ -1,9 +1,9 @@
-import type { StoryActFullDto, UpdateChoiceDto } from "@/api"
+import type { ActFullDto, UpdateChoiceDto } from "@/api"
 import ChoiceEditor from "./ChoiceEditor";
 import type { NonNullPartial } from "@/types/utils";
 
 interface ChoiceListEditorLayoutProps {
-    act: StoryActFullDto;
+    act: ActFullDto;
     onAddChoice: () => void;
     onUpdateChoice: (choiceId: number, patch: NonNullPartial<UpdateChoiceDto>) => void;
     onDeleteChoice: (choiceId: number) => void;

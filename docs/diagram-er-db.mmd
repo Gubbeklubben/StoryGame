@@ -3,11 +3,11 @@ erDiagram
         int StoryId PK
         string Title
         string Description
-        int RootStoryActId "Nullable"
+        int RootActId "Nullable"
     }
 
-    StoryActs {
-        int StoryActId PK
+    Acts {
+        int ActId PK
         string Title
         string Description
         string ImagePath "Nullable"
@@ -18,7 +18,7 @@ erDiagram
         int ChoiceId PK
         string Text
         json Statements "IList<Statement>"
-        int StoryActId FK
+        int ActId FK
     }
 
     GameStates {
@@ -28,6 +28,6 @@ erDiagram
         json Environment "Dictionary"
     }
 
-    Stories ||--|{ StoryActs : has
-    StoryActs ||--|{ Choices : offers
-    StoryActs ||--o{ GameStates : "current act for"
+    Stories ||--|{ Acts : has
+    Acts ||--|{ Choices : offers
+    Acts ||--o{ GameStates : "current act for"

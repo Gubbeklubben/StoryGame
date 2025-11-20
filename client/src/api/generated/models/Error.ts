@@ -6,7 +6,7 @@ import type { ErrorType } from './ErrorType';
 export type Error = {
     errorType: ErrorType;
     errorMessage: string;
-    storyActId?: number | null;
+    actId?: number | null;
     choiceId?: number | null;
     stmtIndex?: number | null;
     path?: Array<number> | null;

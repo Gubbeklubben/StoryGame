@@ -3,25 +3,25 @@ import { useBuildContext } from '../BuildContext';
 
 interface StoryDetailsListProps {
     storyId: number;
-    activeStoryActId?: number;
+    activeActId?: number;
 }
 
-const StoryDetailsList = ({ storyId, activeStoryActId }: StoryDetailsListProps) => {
+const StoryDetailsList = ({ storyId, activeActId }: StoryDetailsListProps) => {
     const navigate = useNavigate();
 
-    const { storyActs, onAddStoryAct } = useBuildContext();
+    const { acts, onAddAct } = useBuildContext();
 
-    const handleAddStoryAct = async () => {
-        const act = await onAddStoryAct({ title: `New Act ${storyActs.length + 1}` });
-        navigate(`/build/stories/${storyId}/acts/${act.storyActId}`, { state: { act } });
+    const handleAddAct = async () => {
+        const act = await onAddAct({ title: `New Act ${acts.length + 1}` });
+        navigate(`/build/stories/${storyId}/acts/${act.actId}`, { state: { act } });
     }
 
     const handleNavigateToStorySettings = () => {
         navigate(`/build/stories/${storyId}`);
     };
 
-    const handleNavigateToStoryAct = (storyActId: number) => {
-        navigate(`/build/stories/${storyId}/acts/${storyActId}`);
+    const handleNavigateToAct = (actId: number) => {
+        navigate(`/build/stories/${storyId}/acts/${actId}`);
     };
 
     return (
@@ -40,7 +40,7 @@ const StoryDetailsList = ({ storyId, activeStoryActId }: StoryDetailsListProps) 
                 <button
                     type="button"
                     className="btn btn-primary w-100"
-                    onClick={handleAddStoryAct}
+                    onClick={handleAddAct}
                 >
                     Add New Act
                 </button>
@@ -48,23 +48,23 @@ const StoryDetailsList = ({ storyId, activeStoryActId }: StoryDetailsListProps) 
 
             <div>
                 <ul className="list-group">
-                    {storyActs.length === 0 ? (
+                    {acts.length === 0 ? (
                         <li className="list-group-item text-muted text-center">
                             No acts yet
                         </li>
                     ) : (
-                        storyActs.map((act) => {
-                            const isActive = act.storyActId === activeStoryActId;
+                        acts.map((act) => {
+                            const isActive = act.actId === activeActId;
                             return (
                                 <li
-                                    key={act.storyActId}
+                                    key={act.actId}
                                     className={`list-group-item p-0 ${isActive ? 'active' : ''}`}
                                 >
                                     <button
                                         type="button"
                                         className={`d-block w-100 px-3 py-2 text-start border-0 bg-transparent
                                             ${isActive ? 'text-white' : 'text-dark'}`}
-                                        onClick={() => handleNavigateToStoryAct(act.storyActId)}
+                                        onClick={() => handleNavigateToAct(act.actId)}
                                         style={{ textDecoration: 'none' }}
                                     >
                                         {act.title}

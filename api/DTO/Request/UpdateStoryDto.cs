@@ -10,4 +10,4 @@ public record UpdateStoryDto(
     [MaxLength(StoryDbContext.DescriptionMaxLength)]
     string? Description,
     
-    int? RootStoryActId);
+    int? RootActId);

@@ -15,25 +15,25 @@ public class StoryRepository(StoryDbContext context) : IStoryRepository
     public async Task<ICollection<Story>> GetAllStories()
     {
         return await context.Stories
-            .Include(s => s.StoryActs)
+            .Include(s => s.Acts)
             .ToListAsync();
     }
     
     public async Task<Story?> FindStory(
         int storyId,
-        bool includeStoryActs = false,
+        bool includeActs = false,
         bool includeChoices = false)
     {
-        if (!includeStoryActs)
+        if (!includeActs)
             return await context.Stories.FindAsync(storyId);
         
         if (!includeChoices)
             return await context.Stories
-                .Include(story => story.StoryActs)
+                .Include(story => story.Acts)
                 .FirstOrDefaultAsync(story => story.StoryId == storyId);
 
         return await context.Stories
-            .Include(story => story.StoryActs)
+            .Include(story => story.Acts)
             .ThenInclude(act => act.Choices)
             .AsSingleQuery()
             .FirstOrDefaultAsync(story => story.StoryId == storyId);
@@ -53,34 +53,34 @@ public class StoryRepository(StoryDbContext context) : IStoryRepository
         await context.SaveChangesAsync();
     }
 
-    public async Task AddStoryAct(StoryAct storyAct)
+    public async Task AddAct(Act act)
     {
-        ArgumentNullException.ThrowIfNull(storyAct);
-        context.StoryActs.Add(storyAct);
+        ArgumentNullException.ThrowIfNull(act);
+        context.Acts.Add(act);
         await context.SaveChangesAsync();
     }
 
-    public async Task<StoryAct?> FindStoryAct(int storyActId, bool includeChoices = false)
+    public async Task<Act?> FindAct(int actId, bool includeChoices = false)
     {
         if (!includeChoices)
-            return await context.StoryActs.FindAsync(storyActId);
+            return await context.Acts.FindAsync(actId);
         
-        return await context.StoryActs
+        return await context.Acts
             .Include(act => act.Choices)
-            .FirstOrDefaultAsync(act => act.StoryActId == storyActId);
+            .FirstOrDefaultAsync(act => act.ActId == actId);
     }
 
-    public async Task UpdateStoryAct(StoryAct storyAct)
+    public async Task UpdateAct(Act act)
     {
-        ArgumentNullException.ThrowIfNull(storyAct);
-        context.StoryActs.Update(storyAct);
+        ArgumentNullException.ThrowIfNull(act);
+        context.Acts.Update(act);
         await context.SaveChangesAsync();
     }
 
-    public async Task DeleteStoryAct(StoryAct storyAct)
+    public async Task DeleteAct(Act act)
     {
-        ArgumentNullException.ThrowIfNull(storyAct);
-        context.StoryActs.Remove(storyAct);
+        ArgumentNullException.ThrowIfNull(act);
+        context.Acts.Remove(act);
         await context.SaveChangesAsync();
     }
 
@@ -91,13 +91,13 @@ public class StoryRepository(StoryDbContext context) : IStoryRepository
         await context.SaveChangesAsync();
     }
 
-    public async Task<Choice?> FindChoice(int choiceId, bool includeStoryAct = false)
+    public async Task<Choice?> FindChoice(int choiceId, bool includeAct = false)
     {
-        if (!includeStoryAct)
+        if (!includeAct)
             return await context.Choices.FindAsync(choiceId);
 
         return await context.Choices
-            .Include(choice => choice.StoryAct)
+            .Include(choice => choice.Act)
             .FirstOrDefaultAsync(choice => choice.ChoiceId == choiceId);
     }
 

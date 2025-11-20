@@ -36,16 +36,16 @@ public sealed class StoryAnalyserTests : IDisposable
         return story;
     }
 
-    private StoryAct CreateStoryAct(string title = "Test Story Act")
+    private Act CreateAct(string title = "Test Story Act")
     {
-        var storyAct = new StoryAct
+        var act = new Act
         {
             Title = title,
             Description = "Description",
         };
-        _context.StoryActs.Add(storyAct);
+        _context.Acts.Add(act);
         _context.SaveChanges();
-        return storyAct;
+        return act;
     }
     
     private Choice CreateChoice(string text)
@@ -74,179 +74,179 @@ public sealed class StoryAnalyserTests : IDisposable
     public void TestEmptyMissingGotoInvalid()
     {
         var story = CreateStory();
-        var act = CreateStoryAct();
+        var act = CreateAct();
         var choice = CreateChoice("Test");
         
         act.Choices.Add(choice);
-        story.StoryActs.Add(act);
-        story.RootStoryActId = act.StoryActId;
+        story.Acts.Add(act);
+        story.RootActId = act.ActId;
         _context.SaveChanges();
 
         var errors = Analyse(story);
         
         Assert.Single(errors);
-        Assert.Equal(ErrorType.MissingGotoStoryActStatement, errors[0].ErrorType);
+        Assert.Equal(ErrorType.MissingGotoActStatement, errors[0].ErrorType);
     }
     
     [Fact]
     public void TestNonEmptyMissingGotoInvalid()
     {
         var story = CreateStory();
-        var act = CreateStoryAct();
+        var act = CreateAct();
         var choice = CreateChoice("Test");
         
         choice.Statements.Add(new AssignVariable("TestVar", true));
         act.Choices.Add(choice);
-        story.StoryActs.Add(act);
-        story.RootStoryActId = act.StoryActId;
+        story.Acts.Add(act);
+        story.RootActId = act.ActId;
         _context.SaveChanges();
 
         var errors = Analyse(story);
         
         Assert.Single(errors);
-        Assert.Equal(ErrorType.MissingGotoStoryActStatement, errors[0].ErrorType);
+        Assert.Equal(ErrorType.MissingGotoActStatement, errors[0].ErrorType);
     }
 
     [Fact]
     public void TestSelfPointingGotoInvalid()
     {
         var story = CreateStory();
-        var storyAct = CreateStoryAct();
+        var act = CreateAct();
         var choice = CreateChoice("Self pointing choice");
         
-        choice.Statements.Add(new GotoStoryAct(storyAct.StoryActId));
-        storyAct.Choices.Add(choice);
-        story.StoryActs.Add(storyAct);
-        story.RootStoryActId = storyAct.StoryActId;
+        choice.Statements.Add(new GotoAct(act.ActId));
+        act.Choices.Add(choice);
+        story.Acts.Add(act);
+        story.RootActId = act.ActId;
         _context.SaveChanges();
 
         var errors = Analyse(story);
 
         Assert.Single(errors);
-        Assert.Equal(ErrorType.InvalidGotoStoryActStatement, errors[0].ErrorType);
+        Assert.Equal(ErrorType.InvalidGotoActStatement, errors[0].ErrorType);
     }
 
     [Fact]
     public void TestMissingRootActInvalid()
     {
         var story = CreateStory();
-        var storyAct = CreateStoryAct();
+        var act = CreateAct();
         
-        story.StoryActs.Add(storyAct);
+        story.Acts.Add(act);
         _context.SaveChanges();
 
         var errors = Analyse(story);
         var errorTypes = errors.Select(error => error.ErrorType).ToHashSet();
         
         Assert.Equal(2, errors.Count);
-        Assert.Contains(ErrorType.MissingRootStoryAct, errorTypes);
-        Assert.Contains(ErrorType.UnusedStoryAct, errorTypes);
+        Assert.Contains(ErrorType.MissingRootAct, errorTypes);
+        Assert.Contains(ErrorType.UnusedAct, errorTypes);
     }
     
     [Fact]
-    public void TestUnusedStoryActInvalid()
+    public void TestUnusedActInvalid()
     {
         var story = CreateStory();
-        var root = CreateStoryAct();
-        var usedChild = CreateStoryAct("Used child");
-        var unusedChild = CreateStoryAct("Abused child");
+        var root = CreateAct();
+        var usedChild = CreateAct("Used child");
+        var unusedChild = CreateAct("Abused child");
         var choice = CreateChoice("Used Child");
         
-        choice.Statements.Add(new GotoStoryAct(usedChild.StoryActId));
+        choice.Statements.Add(new GotoAct(usedChild.ActId));
         root.Choices.Add(choice);
-        story.StoryActs.Add(root);
-        story.StoryActs.Add(usedChild);
-        story.StoryActs.Add(unusedChild);
-        story.RootStoryActId = root.StoryActId;
+        story.Acts.Add(root);
+        story.Acts.Add(usedChild);
+        story.Acts.Add(unusedChild);
+        story.RootActId = root.ActId;
         _context.SaveChanges();
         
         var errors =  Analyse(story);
         
         Assert.Single(errors);
-        Assert.Equal(ErrorType.UnusedStoryAct, errors[0].ErrorType);
-        Assert.Equal(unusedChild.StoryActId, errors[0].StoryActId);
+        Assert.Equal(ErrorType.UnusedAct, errors[0].ErrorType);
+        Assert.Equal(unusedChild.ActId, errors[0].ActId);
     }
 
     [Fact]
-    public void TestUnreachableStoryAct()
+    public void TestUnreachableAct()
     {
         var story = CreateStory();
-        var root = CreateStoryAct("Root");
-        var child = CreateStoryAct("Child");
-        var grandChild = CreateStoryAct("Grandchild");
+        var root = CreateAct("Root");
+        var child = CreateAct("Child");
+        var grandChild = CreateAct("Grandchild");
         var childChoice = CreateChoice("Goto Grandchild");
         
-        childChoice.Statements.Add(new GotoStoryAct(grandChild.StoryActId));
+        childChoice.Statements.Add(new GotoAct(grandChild.ActId));
         child.Choices.Add(childChoice);
-        story.StoryActs.Add(root);
-        story.StoryActs.Add(child);
-        story.StoryActs.Add(grandChild);
-        story.RootStoryActId = root.StoryActId;
+        story.Acts.Add(root);
+        story.Acts.Add(child);
+        story.Acts.Add(grandChild);
+        story.RootActId = root.ActId;
         _context.SaveChanges();
 
         var errors = Analyse(story);
         var errorTypes = errors.Select(error => error.ErrorType).ToHashSet();
         
         Assert.Equal(2, errors.Count);
-        Assert.Contains(ErrorType.UnusedStoryAct, errorTypes);
-        Assert.Contains(ErrorType.UnreachableStoryAct, errorTypes);
+        Assert.Contains(ErrorType.UnusedAct, errorTypes);
+        Assert.Contains(ErrorType.UnreachableAct, errorTypes);
         
         var unreachableId = errors.FirstOrDefault(error =>
-                error.ErrorType == ErrorType.UnreachableStoryAct)!.StoryActId;
+                error.ErrorType == ErrorType.UnreachableAct)!.ActId;
         
-        Assert.Equal(grandChild.StoryActId, unreachableId);
+        Assert.Equal(grandChild.ActId, unreachableId);
     }
 
     [Fact]
     public void TestConditionalBranchMissingGotoInvalid()
     {
         var story = CreateStory();
-        var root = CreateStoryAct();
-        var child1 = CreateStoryAct();
-        var child2 = CreateStoryAct();
+        var root = CreateAct();
+        var child1 = CreateAct();
+        var child2 = CreateAct();
         var choice1 = CreateChoice("Child1");
         
         choice1.Statements.Add(new AssignVariable("TestVar", true));
         choice1.Statements.Add(
             new IfElse(
                 new Variable("TestVar"),
-                [new GotoStoryAct(child1.StoryActId)],
+                [new GotoAct(child1.ActId)],
                 [new AssignVariable("Oops", true)])
             );
 
         var choice2 = CreateChoice("Child2");
-        choice2.Statements.Add(new GotoStoryAct(child2.StoryActId));
+        choice2.Statements.Add(new GotoAct(child2.ActId));
         
         root.Choices.Add(choice1);
         root.Choices.Add(choice2);
-        story.StoryActs.Add(root);
-        story.StoryActs.Add(child1);
-        story.StoryActs.Add(child2);
-        story.RootStoryActId = root.StoryActId;
+        story.Acts.Add(root);
+        story.Acts.Add(child1);
+        story.Acts.Add(child2);
+        story.RootActId = root.ActId;
         _context.SaveChanges();
         
         var errors =  Analyse(story);
         
         Assert.Single(errors);
-        Assert.Equal(ErrorType.MissingGotoStoryActStatement, errors[0].ErrorType);
-        Assert.Equal(root.StoryActId, errors[0].StoryActId);
+        Assert.Equal(ErrorType.MissingGotoActStatement, errors[0].ErrorType);
+        Assert.Equal(root.ActId, errors[0].ActId);
     }
     
     [Fact]
     public void TestUnreachableStatementsInvalid()
     {
         var story =  CreateStory();
-        var root = CreateStoryAct("Root");
-        var child = CreateStoryAct("Child");
+        var root = CreateAct("Root");
+        var child = CreateAct("Child");
         var choice =  CreateChoice("Choice");
         
-        choice.Statements.Add(new GotoStoryAct(child.StoryActId));
+        choice.Statements.Add(new GotoAct(child.ActId));
         choice.Statements.Add(new AssignVariable("x", true));
         
         root.Choices.Add(choice);
-        story.StoryActs.Add(root);
-        story.StoryActs.Add(child);
-        story.RootStoryActId = root.StoryActId;
+        story.Acts.Add(root);
+        story.Acts.Add(child);
+        story.RootActId = root.ActId;
         _context.SaveChanges();
         
         var errors = Analyse(story);
@@ -260,12 +260,12 @@ public sealed class StoryAnalyserTests : IDisposable
     public void TestValidStory()
     {
         var story = CreateStory();
-        var root = CreateStoryAct("Root");
-        var child1 =  CreateStoryAct("Child1");
-        var child2 = CreateStoryAct("Child2");
-        var child3 = CreateStoryAct("Child3");
-        var grandchild1 = CreateStoryAct("Grandchild1");
-        var end = CreateStoryAct("End");
+        var root = CreateAct("Root");
+        var child1 =  CreateAct("Child1");
+        var child2 = CreateAct("Child2");
+        var child3 = CreateAct("Child3");
+        var grandchild1 = CreateAct("Grandchild1");
+        var end = CreateAct("End");
         
         var choice1 =  CreateChoice("Choice1");
         var choice2 = CreateChoice("Choice2");
@@ -275,16 +275,16 @@ public sealed class StoryAnalyserTests : IDisposable
         var tryToGetToEnd = CreateChoice("TryToGetToEnd");
         
         choice1.Statements.Add(new AssignVariable("Child1Visited", true));
-        choice1.Statements.Add(new GotoStoryAct(child1.StoryActId));
-        choice2.Statements.Add(new GotoStoryAct(child2.StoryActId));
-        choice3.Statements.Add(new GotoStoryAct(child3.StoryActId));
-        fastForward.Statements.Add(new GotoStoryAct(end.StoryActId));
-        gotoGrandChild.Statements.Add(new GotoStoryAct(grandchild1.StoryActId));
+        choice1.Statements.Add(new GotoAct(child1.ActId));
+        choice2.Statements.Add(new GotoAct(child2.ActId));
+        choice3.Statements.Add(new GotoAct(child3.ActId));
+        fastForward.Statements.Add(new GotoAct(end.ActId));
+        gotoGrandChild.Statements.Add(new GotoAct(grandchild1.ActId));
         tryToGetToEnd.Statements.Add(
             new IfElse(
                 new Variable("Child1Visited"),
-                [new GotoStoryAct(end.StoryActId)],
-                [new GotoStoryAct(root.StoryActId)]));
+                [new GotoAct(end.ActId)],
+                [new GotoAct(root.ActId)]));
         
         root.Choices.Add(choice1);
         root.Choices.Add(choice2);
@@ -293,14 +293,14 @@ public sealed class StoryAnalyserTests : IDisposable
         child2.Choices.Add(gotoGrandChild);
         grandchild1.Choices.Add(tryToGetToEnd);
         
-        story.StoryActs.Add(root);
-        story.StoryActs.Add(child1);
-        story.StoryActs.Add(child2);
-        story.StoryActs.Add(child3);
-        story.StoryActs.Add(grandchild1);
-        story.StoryActs.Add(end);
+        story.Acts.Add(root);
+        story.Acts.Add(child1);
+        story.Acts.Add(child2);
+        story.Acts.Add(child3);
+        story.Acts.Add(grandchild1);
+        story.Acts.Add(end);
         
-        story.RootStoryActId = root.StoryActId;
+        story.RootActId = root.ActId;
         _context.SaveChanges();
         
         var errors = Analyse(story);

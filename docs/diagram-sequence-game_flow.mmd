@@ -52,7 +52,7 @@ sequenceDiagram
     Service->>API: 13. POST /api/game/execute-choice
     activate API
     
-    API->>DAL: 14. FindByAuthUserId(userId, includeStoryAct: true)
+    API->>DAL: 14. FindByAuthUserId(userId, includeAct: true)
     activate DAL
     DAL->>DB: 15. Query for GameState with CurrentAct
     DB-->>DAL: 

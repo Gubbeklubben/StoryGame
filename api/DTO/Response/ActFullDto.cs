@@ -1,8 +1,8 @@
 namespace api.DTO.Response;
 
-public record StoryActFullDto(
+public record ActFullDto(
     int StoryId,
-    int StoryActId, 
+    int ActId, 
     string Title,
     string? Description,
     string? ImagePath,

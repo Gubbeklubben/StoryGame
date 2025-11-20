@@ -5,6 +5,6 @@
 export type UpdateStoryDto = {
     title?: string | null;
     description?: string | null;
-    rootStoryActId?: number | null;
+    rootActId?: number | null;
 };
 

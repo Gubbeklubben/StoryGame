@@ -1,9 +1,9 @@
-import type { StoryActMinimalDto, StoryFullDto, UpdateStoryDto } from "@/api";
+import type { ActMinimalDto, StoryFullDto, UpdateStoryDto } from "@/api";
 import type { NonNullPartial } from "@/types/utils";
 
 interface StorySettingsEditorViewProps {
     story: StoryFullDto;
-    storyActs: StoryActMinimalDto[];
+    acts: ActMinimalDto[];
     onUpdate: (patch: NonNullPartial<UpdateStoryDto>) => void;
     onDelete: () => void;
     successMessage: string;
@@ -11,7 +11,7 @@ interface StorySettingsEditorViewProps {
 
 const StorySettingsEditorView: React.FC<StorySettingsEditorViewProps> = ({
     story,
-    storyActs,
+    acts,
     onUpdate,
     onDelete,
     successMessage
@@ -52,19 +52,19 @@ const StorySettingsEditorView: React.FC<StorySettingsEditorViewProps> = ({
             </div>
             <div>
                 <label>Root Act</label>
-                {storyActs.length === 0 ? (
+                {acts.length === 0 ? (
                     <select className="form-select" disabled>
                         <option>No acts yet</option>
                     </select>
                 ) : (
                     <select
                         className="form-select"
-                        value={story.rootStoryActId ?? 0}
-                        onChange={e => onUpdate({ rootStoryActId: Number(e.target.value) })}
+                        value={story.rootActId ?? 0}
+                        onChange={e => onUpdate({ rootActId: Number(e.target.value) })}
                     >
-                        {storyActs.map(
-                            (act: StoryActMinimalDto) => (
-                                <option key={act.storyActId} value={act.storyActId}>
+                        {acts.map(
+                            (act: ActMinimalDto) => (
+                                <option key={act.actId} value={act.actId}>
                                     {act.title}
                                 </option>
                             )

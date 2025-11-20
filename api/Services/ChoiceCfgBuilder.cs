@@ -39,7 +39,7 @@ public class ChoiceCfgBuilder :
         _currStmtIndex++;
     }
 
-    public void VisitGotoStoryAct(GotoStoryAct stmt)
+    public void VisitGotoAct(GotoAct stmt)
     {
         _currBlock.Add(stmt);
         _currStmtIndex++;
