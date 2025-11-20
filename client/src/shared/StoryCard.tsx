@@ -16,6 +16,7 @@ const StoryCard: React.FC<Props> = ({ story, mode }) => {
     const navigate = useNavigate();
 
     const handlePlay = async () => {
+        setError(null);
         try {
             await startGame(storyId);
             navigate('/game/current-act');

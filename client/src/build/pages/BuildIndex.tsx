@@ -17,19 +17,21 @@ const BuildIndex = () => {
     const navigate = useNavigate();
     const { searchQuery, setSearchQuery, filteredStories } = useStoryFilter(stories);
 
+    const fetchData = async () => {
+        setError(null);
+        try {
+            const data = await SharedService.fetchStories();
+            setStories(data);
+        } catch (err) {
+            console.error(err);
+            setError(`Failed to get list of stories: ${err instanceof Error ? err.message : err}`);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
-        const load = async () => {
-            try {
-                const data = await SharedService.fetchStories();
-                setStories(data);
-            } catch (err) {
-                console.error(err);
-                setError(`Failed to get list of stories: ${err instanceof Error ? err.message : err}`);
-            } finally {
-                setLoading(false);
-            }
-        };
-        load();
+        fetchData();
     }, []);
 
 
@@ -37,7 +39,6 @@ const BuildIndex = () => {
     const handleCreateStory = async () => {
         setIsCreating(true);
         setError(null);
-
         try {
             const story = await BuildService.createStory({
                 title: 'New Story',

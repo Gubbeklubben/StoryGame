@@ -21,8 +21,9 @@ const ActEditor = () => {
     const [error, setError] = useState<string | null>(null);
 
     const fetchData = async () => {
+        setLoading(true);
+        setError(null);
         try {
-            setLoading(true);
             const data = await getAct(storyId, actId);
             setAct(data);
         } catch (err) {
@@ -45,6 +46,7 @@ const ActEditor = () => {
 
     // Debounced API update functions
     const debouncedUpdateAct = useDebounce(async (updates: UpdateActDto) => {
+        setError(null);
         try {
             await updateAct(storyId, actId, updates);
         } catch (err) {
@@ -53,6 +55,7 @@ const ActEditor = () => {
     }, 500);
 
     const debouncedUpdateChoice = useDebounce(async (updates: UpdateChoiceDto, choiceId: number) => {
+        setError(null);
         try {
             await updateChoice(storyId, actId, choiceId, updates);
         } catch (err) {
@@ -84,6 +87,7 @@ const ActEditor = () => {
     };
 
     const handleDeleteAct = async () => {
+        setError(null);
         try {
             await onDeleteAct(actId);
             // Redirect to story overview page after deletion
@@ -95,6 +99,7 @@ const ActEditor = () => {
 
     const handleAddChoice = async () => {
         if (!act) return;
+        setError(null);
         try {
             const choice = await addChoice(storyId, actId, `Choice ${act.choices.length + 1}`);
             setAct(prev => ({ ...prev!, choices: [...prev!.choices, choice] }))
@@ -104,6 +109,7 @@ const ActEditor = () => {
     };
 
     const handleDeleteChoice = async (choiceId: number) => {
+        setError(null);
         const previousAct = act;
         try {
             setAct(prev => ({

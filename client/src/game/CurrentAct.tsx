@@ -12,21 +12,22 @@ const CurrentAct = () => {
     const [act, setAct] = useState<GameStateDto | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
+
+    const fetchData = async () => {
+        setError(null);
+        try {
+            const gameState = await getCurrentGameState();
+            setAct(gameState);
+        } catch (err) {
+            console.error(err);
+            setError(`Failed to get current game state: ${err instanceof Error ? err.message : err}`);
+        } finally {
+            setLoading(false);
+        }
+    }
     
     useEffect(() => {
-        const getData = async () => {
-            try {
-                const gameState = await getCurrentGameState();
-                setAct(gameState);
-            } catch (err) {
-                console.error(err);
-                setError(`Failed to get current game state: ${err instanceof Error ? err.message : err}`);
-            } finally {
-                setLoading(false);
-            }
-        }
-
-        getData();
+        fetchData();
     }, [])
 
     /**
@@ -36,7 +37,6 @@ const CurrentAct = () => {
     const handleChoiceSelected = async (choice: ChoiceMinimalDto) => {
         setLoading(true);
         setError(null);
-
         try {
             const nextAct = await executeChoice(choice);
             setAct(nextAct);

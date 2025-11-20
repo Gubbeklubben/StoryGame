@@ -21,8 +21,9 @@ const StorySettingsEditor = () => {
     const successMessage = location.state?.message;
 
     const fetchData = async () => {
+        setLoading(true);
+        setError(null);
         try {
-            setLoading(true);
             const data = await getStory(storyId);
             setStory(data);
         } catch (err) {
@@ -46,6 +47,7 @@ const StorySettingsEditor = () => {
 
     // Debounced API update function
     const debouncedUpdateStory = useDebounce(async (updates: UpdateStoryDto) => {
+        setError(null);
         try {
             await updateStory(storyId, updates);
         } catch (err) {
@@ -63,6 +65,7 @@ const StorySettingsEditor = () => {
 
     const handleDelete = async () => {
         if (!confirm('Are you sure you want to delete this Story? This action cannot be undone.')) return;
+        setError(null);
         try {
             await deleteStory(storyId);
             navigate('/build');
