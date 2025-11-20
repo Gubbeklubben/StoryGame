@@ -83,7 +83,7 @@ const ActEditor = () => {
         if (!act) return;
         try {
             const result = await uploadActImage(storyId, actId, file);
-            setAct(prev => ({ ...prev!, imagePath: result.filePath }));
+            setAct(prev => ({ ...prev!, ...result }));
         } catch (err) {
             setError(`Failed to upload image: ${err instanceof Error ? err.message : err}`);
         }

@@ -255,8 +255,7 @@ public class StoryController(
 
     [Authorize]
     [HttpPatch("{storyId:int}/acts/{actId:int}/image")]
-    // TODO: Return a DTO, and update method type to Task<ActionResult<NameOfDto>>
-    public async Task<IActionResult> UploadImage(
+    public async Task<ActionResult<UploadedImageDto>> UploadImage(
         int storyId,
         int actId,
         IFormFile file)
@@ -286,7 +285,7 @@ public class StoryController(
         act.ImagePath = fileUrl;
         await storyRepo.UpdateAct(act);
         
-        return Ok(new { filePath = fileUrl });
+        return Ok(new UploadedImageDto(fileUrl));
     }
     
     [Authorize]
