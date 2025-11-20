@@ -251,20 +251,7 @@ const StoryValidation = () => {
                                     {warning.actId && (
                                         <Link 
                                             to={`/build/stories/${storyId}/acts/${warning.actId}`}
-                                            className="btn btn-sm"
-                                            style={{
-                                                backgroundColor: '#ffc107',
-                                                borderColor: '#ffc107',
-                                                color: '#000'
-                                            }}
-                                            onMouseEnter={(e) => {
-                                                e.currentTarget.style.backgroundColor = '#e0a800';
-                                                e.currentTarget.style.borderColor = '#d39e00';
-                                            }}
-                                            onMouseLeave={(e) => {
-                                                e.currentTarget.style.backgroundColor = '#ffc107';
-                                                e.currentTarget.style.borderColor = '#ffc107';
-                                            }}
+                                            className="btn btn-sm btn-warning"
                                         >
                                             <i className="bi bi-arrow-right me-1"></i>
                                             Go to Act
