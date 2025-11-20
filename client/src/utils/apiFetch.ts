@@ -39,6 +39,16 @@ export async function apiFetch<T = any>(input: RequestInfo, init?: RequestInit, 
             }, opts.loaderDelay);
         }
 
+
+        const token = localStorage.getItem('token');
+        if (token) {
+            init ??= {};
+            init.headers = {
+                ...init.headers,
+                'Authorization': `Bearer ${token}`
+            }
+        }
+
         res = await fetch(input, init);
     }
     finally {

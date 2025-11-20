@@ -1,6 +1,5 @@
 import type { LoginDto, RegisterDto, UserInfoDto } from '@/api';
 import apiFetch from '../utils/apiFetch';
-import { getAuthHeaders } from '../utils/authHeaders';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
 
@@ -23,6 +22,5 @@ export async function register(userData: RegisterDto): Promise<void> {
 export async function getUserInfo(): Promise<UserInfoDto> {
     return apiFetch(`${API_URL}/api/auth/userinfo`, {
         method: 'GET',
-        headers: getAuthHeaders(),
     });
 }
