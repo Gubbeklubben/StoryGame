@@ -52,11 +52,9 @@ const StorySettingsEditorView: React.FC<StorySettingsEditorViewProps> = ({
             </div>
             <div>
                 <label>Root Act</label>
-                {acts.length === 0 ? (
-                    <select className="form-select" disabled>
-                        <option>No acts yet</option>
-                    </select>
-                ) : (
+                {acts.length === 0 ? <>
+                    <div className="text-secondary">Story has no acts yet.</div>
+                </> : <>
                     <select
                         className="form-select"
                         value={story.rootActId ?? 0}
@@ -70,8 +68,8 @@ const StorySettingsEditorView: React.FC<StorySettingsEditorViewProps> = ({
                             )
                         )}
                     </select>
-                )}
-                <div className="text-light">Select the starting act for this story.</div>
+                    <div className="text-light">Select the starting act for this story.</div>
+                </>}
             </div>
         </div>
     </>;

@@ -47,13 +47,13 @@ const StoryDetailsList = ({ storyId, activeActId }: StoryDetailsListProps) => {
             </div>
 
             <div>
-                <ul className="list-group">
-                    {acts.length === 0 ? (
-                        <li className="list-group-item text-muted text-center">
-                            No acts yet
-                        </li>
-                    ) : (
-                        acts.map((act) => {
+                {acts.length === 0 ? (
+                    <div className="text-secondary">
+                        No acts yet
+                    </div>
+                ) : (
+                    <ul className="list-group">
+                        {acts.map((act) => {
                             const isActive = act.actId === activeActId;
                             return (
                                 <li
@@ -71,9 +71,9 @@ const StoryDetailsList = ({ storyId, activeActId }: StoryDetailsListProps) => {
                                     </button>
                                 </li>
                             );
-                        })
-                    )}
-                </ul>
+                        })}
+                    </ul>
+                )}
             </div>
         </div>
     );
