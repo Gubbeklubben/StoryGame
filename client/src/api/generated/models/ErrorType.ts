@@ -2,4 +2,4 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-export type ErrorType = 0 | 1 | 2 | 3 | 4 | 5;
+export type ErrorType = 'MissingRootAct' | 'UnusedAct' | 'UnreachableAct' | 'MissingGotoActStatement' | 'InvalidGotoActStatement' | 'UnreachableStatements';
