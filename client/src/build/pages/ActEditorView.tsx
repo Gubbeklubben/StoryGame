@@ -31,7 +31,7 @@ const ActEditorView: React.FC<ActEditorViewProps> = ({
         if (e.target.files && e.target.files.length > 0) {
             onUploadImage(e.target.files[0]);
         }
-        // Optional: Reset value so you can select the same file again if needed
+        // Reset value so the user can select the same file again if needed
         e.target.value = '';
     };
 
@@ -70,31 +70,31 @@ const ActEditorView: React.FC<ActEditorViewProps> = ({
                     <label className="form-label">Act Image</label>
                         
                         <div className="d-flex flex-column gap-2">
-                            {/* The Hidden Input */}
+                            {/* Hidden file input control */}
                             <input 
                                 type="file" 
                                 accept="image/*"
                                 ref={fileInputRef}
-                                style={{ display: 'none' }} // Completely hides the Norwegian text
+                                style={{ display: 'none' }}
                                 onChange={onFileChange}
                             />
 
-                            {/* The Visible Custom Button */}
+                            {/* Custom styled button to handle user interaction for file uploads */}
                             <div>
                                 <button 
                                     type="button" 
                                     className="btn btn-secondary"
                                     onClick={handleUploadClick}
                                 >
-                                    {/* Icons are nice here, e.g., <i className="bi bi-upload"></i> */}
                                     Upload Image
                                 </button>
                             </div>
 
+                        {/* Thumbnail of uploaded image */}
                         {act.imagePath && (
                             <div className="mt-2">
                                 <img 
-                                    src={`${API_URL}/${act.imagePath.replace(/^\//, '')}`}
+                                    src={`${API_URL}/${act.imagePath}`}
                                     alt={act.title} 
                                     className="img-thumbnail"
                                     style={{ 
