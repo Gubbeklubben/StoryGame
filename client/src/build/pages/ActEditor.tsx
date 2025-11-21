@@ -3,7 +3,6 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { addChoice, deleteChoice, getAct, updateChoice, updateAct, uploadActImage } from '../BuildService';
 import type { ActFullDto, UpdateChoiceDto, UpdateActDto } from '@/api';
 import ActEditorView from './ActEditorView';
-import type { NonNullPartial } from '@/types/utils';
 import { useBuildContext } from '../BuildContext';
 import { useDebounce } from '@/shared/hooks/useDebounce';
 import { ErrorBanner } from '@/shared/AlertBanner';
@@ -66,12 +65,12 @@ const ActEditor = () => {
         }
     }, 500);
 
-    const handleUpdateAct = (patch: NonNullPartial<UpdateActDto>) => {
+    const handleUpdateAct = (patch: UpdateActDto) => {
         setAct(prev => ({...prev!, ...patch}));
         debouncedUpdateAct(patch);
     };
 
-    const handleUpdateChoice = (choiceId: number, patch: NonNullPartial<UpdateChoiceDto>) => {
+    const handleUpdateChoice = (choiceId: number, patch: UpdateChoiceDto) => {
         setAct(prev => ({
             ...prev!,
             choices: prev!.choices.map(choice =>

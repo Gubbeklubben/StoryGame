@@ -1,11 +1,10 @@
 import React from 'react';
 import type { ChoiceDto, Statement, UpdateChoiceDto } from '@/api';
 import StatementListEditor from './statements/StatementListEditor';
-import type { NonNullPartial } from '@/types/utils';
 
 interface ChoiceEditorProps {
     choice: ChoiceDto;
-    onUpdate: (patch: NonNullPartial<UpdateChoiceDto>) => void;
+    onUpdate: (patch: UpdateChoiceDto) => void;
     onDelete: () => void;
 }
 

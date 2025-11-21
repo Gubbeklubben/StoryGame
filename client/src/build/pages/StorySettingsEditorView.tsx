@@ -2,12 +2,11 @@ import { Link } from 'react-router-dom';
 import type { ActMinimalDto, StoryFullDto, UpdateStoryDto } from "@/api";
 import { SuccessBanner } from "@/shared/AlertBanner";
 import useAutoResizeTextarea from '@/shared/hooks/useAutoResizeTextarea';
-import type { NonNullPartial } from "@/types/utils";
 
 interface StorySettingsEditorViewProps {
     story: StoryFullDto;
     acts: ActMinimalDto[];
-    onUpdate: (patch: NonNullPartial<UpdateStoryDto>) => void;
+    onUpdate: (patch: UpdateStoryDto) => void;
     onDelete: () => void;
     successMessage: string;
 }

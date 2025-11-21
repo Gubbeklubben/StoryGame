@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getStory, updateStory, deleteStory } from '../BuildService';
 import type { StoryFullDto, UpdateStoryDto } from '@/api';
-import type { NonNullPartial } from '@/types/utils';
 import StorySettingsEditorView from './StorySettingsEditorView';
 import { useBuildContext } from '../BuildContext';
 import { useDebounce } from '@/shared/hooks/useDebounce';
@@ -56,7 +55,7 @@ const StorySettingsEditor = () => {
         }
     }, 500);
 
-    const handleUpdate = (patch: NonNullPartial<UpdateStoryDto>) => {
+    const handleUpdate = (patch: UpdateStoryDto) => {
         // Immediately update UI state
         setStory(prev => ({...prev!, ...patch}));
         
