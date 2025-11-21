@@ -1,9 +1,7 @@
-/**
- * Lightweight fetch wrapper that integrates with the global loader.
- * - Shows the loader after a short debounce to avoid flicker.
- * - Hides the loader on completion or error.
- * - Returns parsed JSON when content-type is JSON, otherwise text.
- */
+export const apiFetchConfig = {
+    onUnauthorized: undefined as ((message?: string) => void) | undefined
+};
+
 export type ApiFetchOptions = {
     showLoader?: boolean; // default: true
     loaderDelay?: number; // ms to wait before showing loader, default 150
@@ -19,7 +17,12 @@ export class ApiError extends Error {
     }
 }
 
-
+/**
+ * Lightweight fetch wrapper that integrates with the global loader.
+ * - Shows the loader after a short debounce to avoid flicker.
+ * - Hides the loader on completion or error.
+ * - Returns parsed JSON when content-type is JSON, otherwise text.
+ */
 export async function apiFetch<T = any>(input: RequestInfo, init?: RequestInit, opts?: ApiFetchOptions): Promise<T> {
     // Clone argument object and set defaults if not specified
     opts = {
@@ -67,18 +70,28 @@ export async function apiFetch<T = any>(input: RequestInfo, init?: RequestInit, 
 
     if (!res.ok) {
         console.error('Fetch failed:');
-        console.error('init:', init);
-        console.error('response body:', body);
+        console.error('Request options:', init);
+        console.error('Response body:', body);
+        
+        let message;
         if (isJson) {
-            let message = body.title;
+            message = body.title;
             if (body.detail)
                 message += '\n' + body.detail;
             if (body.errors)
-                message += '\n' + body.errors.join('\n');
-            throw new ApiError(message, res.status);
+                message += '\n' + Object.entries(body.errors as Record<string, string[]>)
+                    .flatMap(
+                        ([key, lines]) => lines.map(
+                            line => `${key}: ${line}`
+                        )).join('\n');
+
         } else {
-            throw new ApiError(body, res.status);
+            message = body;
         }
+
+        if (res.status === 401)
+            apiFetchConfig.onUnauthorized?.(message);
+        throw new ApiError(message, res.status)
     }
 
     return body;
