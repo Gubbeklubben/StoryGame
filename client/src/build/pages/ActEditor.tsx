@@ -14,7 +14,7 @@ const ActEditor = () => {
     const actId = Number(params.actId);
     const navigate = useNavigate();
     const location = useLocation();
-    const {onDeleteAct, error: buildContextError} = useBuildContext();
+    const {onUpdateAct, onDeleteAct, error: buildContextError} = useBuildContext();
 
     const [act, setAct] = useState<ActFullDto | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
@@ -48,6 +48,8 @@ const ActEditor = () => {
         setError(null);
         try {
             await updateAct(storyId, actId, updates);
+            if (updates.title)
+                onUpdateAct({actId, title: updates.title})
         } catch (err) {
             console.error(err);
             setError(`Failed to update act: ${err instanceof Error ? err.message : err}`);
