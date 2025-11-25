@@ -30,7 +30,7 @@ public class AuthController(
         return BadRequest(new
         {
             title = "Account creation failed.",
-            errors = result.Errors.Select(e => e.Description).ToArray(),
+            errors = result.Errors,
         });
     }
 

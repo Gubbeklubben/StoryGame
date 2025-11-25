@@ -23,11 +23,6 @@ const StoryCard: React.FC<Props> = ({ story, mode }) => {
         } catch (err) {
             console.error(err);
             setError(`Failed to start game: ${err instanceof Error ? err.message : err}`);
-
-            // If user not authenticated, redirect to login page            
-            if (err instanceof ApiError && err.status === 401) {
-                navigate('/login', { state: { error: 'You must log in to play.' } });
-            }
         }
     };
 
