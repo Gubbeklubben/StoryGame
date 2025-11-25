@@ -5,6 +5,7 @@ import { addAct, deleteAct, getAllActs } from './BuildService';
 interface BuildContextType {
     acts: ActMinimalDto[];
     onAddAct: (act: CreateActDto) => Promise<ActMinimalDto>;
+    onUpdateAct: (act: ActMinimalDto) => Promise<void>;
     onDeleteAct: (actId: number) => Promise<void>;
     loading: boolean;
     error: string | null;
@@ -47,13 +48,19 @@ export const BuildContextProvider: React.FC<BuildProviderProps> = ({ storyId, ch
         return newAct;
     };
 
+    const onUpdateAct = async (updatedAct: ActMinimalDto) => {
+        setActs(prev => prev.map(act =>
+            act.actId === updatedAct.actId ? updatedAct : act
+        ));
+    }
+
     const onDeleteAct = async (actId: number) => {
         await deleteAct(storyId, actId);
         setActs(prev => prev.filter(a => a.actId !== actId));
     };
 
     return (
-        <BuildContext.Provider value={{ acts, onAddAct, onDeleteAct, loading, error }}>
+        <BuildContext.Provider value={{ acts, onAddAct, onUpdateAct, onDeleteAct, loading, error }}>
             {children}
         </BuildContext.Provider>
     );
