@@ -23,6 +23,7 @@ const ChoiceListEditor: React.FC<ChoiceListEditorLayoutProps> = ({
                 {act.choices && act.choices.length > 0 ? (
                     act.choices.map(choice => (
                         <ChoiceEditor
+                            key={choice.choiceId}
                             choice={choice}
                             onUpdate={patch => onUpdateChoice(choice.choiceId, patch)}
                             onDelete={() => onDeleteChoice(choice.choiceId)}

@@ -1,9 +1,10 @@
-import {useCallback, useEffect, useState} from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { getStaticAnalysis } from '../BuildService';
-import type { StaticAnalysisResultDto } from '@/api';
+import type { Problem, StaticAnalysisResultDto } from '@/api';
 import StoryValidationView from './StoryValidationView';
 import { ErrorBanner } from '@/shared/AlertBanner';
+import type { ProblemProps } from '../components/ProblemList';
 
 const StoryValidation = () => {
     const storyId = Number(useParams().storyId);
@@ -11,7 +12,7 @@ const StoryValidation = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    const fetchData = useCallback(async () => {
+    const fetchData = async () => {
         if (!storyId) return;
 
         setLoading(true);
@@ -28,12 +29,19 @@ const StoryValidation = () => {
         } finally {
             setLoading(false);
         }
-    }, [storyId]);
+    };
 
     useEffect(() => {
-        fetchData().then();
-    }, [fetchData]);
+        fetchData();
+    }, [storyId]);
 
+    const mapProblemToProblemProps = (problems: Problem[]): ProblemProps[] => {
+        return problems.map(({actId, title, description}) => ({
+            url: actId ? `/build/stories/${storyId}/acts/${actId}` : undefined,
+            title,
+            description,
+        }));
+    }
 
     if (loading) {
         return (
@@ -58,20 +66,8 @@ const StoryValidation = () => {
         <StoryValidationView
             storyId={storyId}
             success={result.errors.length == 0}
-            errors={result.errors.map(e => (
-                {
-                    url: e.actId ? `/build/stories/${storyId}/acts/${e.actId}` : undefined,
-                    title: e.title,
-                    description: e.description
-                }
-            ))}
-            warnings={result.warnings.map(w => (
-                {
-                    url: w.actId ? `/build/stories/${storyId}/acts/${w.actId}` : undefined,
-                    title: w.title,
-                    description: w.description
-                }
-            ))}
+            errors={mapProblemToProblemProps(result.errors)}
+            warnings={mapProblemToProblemProps(result.warnings)}
         />
     )
 };
