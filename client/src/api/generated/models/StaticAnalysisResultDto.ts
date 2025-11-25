@@ -2,11 +2,10 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { Error } from './Error';
+import type { Problem } from './Problem';
 export type StaticAnalysisResultDto = {
-    readonly errorTypes: Array<any>;
     storyId: number;
-    ok: boolean;
-    errors: Array<Error>;
+    readonly warnings: Array<Problem>;
+    readonly errors: Array<Problem>;
 };
 

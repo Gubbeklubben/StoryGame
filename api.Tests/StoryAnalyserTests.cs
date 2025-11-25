@@ -59,15 +59,15 @@ public sealed class StoryAnalyserTests : IDisposable
         return choice;
     }
 
-    private IReadOnlyList<Error> Analyse(Story story)
+    private IReadOnlyList<Problem> Analyse(Story story)
     {
-        var storyAnalyser = new StoryAnalyser(new ChoiceCfgBuilder());
-        var errors = storyAnalyser.Analyse(story);
+        var storyAnalyser = new StoryAnalyser(new CfgBuilder());
+        var problems = storyAnalyser.Analyse(story);
         
-        foreach (var err in errors)
-            _output.WriteLine(err.ToString());
+        foreach (var problem in problems)
+            _output.WriteLine(problem.ToString());
         
-        return errors;
+        return problems;
     }
 
     [Fact]
@@ -82,10 +82,10 @@ public sealed class StoryAnalyserTests : IDisposable
         story.RootActId = act.ActId;
         _context.SaveChanges();
 
-        var errors = Analyse(story);
+        var problems = Analyse(story);
         
-        Assert.Single(errors);
-        Assert.Equal(ErrorType.MissingGotoActStatement, errors[0].ErrorType);
+        Assert.Single(problems);
+        Assert.Equal(ProblemType.MissingGotoAct, problems[0].Type);
     }
     
     [Fact]
@@ -101,10 +101,10 @@ public sealed class StoryAnalyserTests : IDisposable
         story.RootActId = act.ActId;
         _context.SaveChanges();
 
-        var errors = Analyse(story);
+        var problems = Analyse(story);
         
-        Assert.Single(errors);
-        Assert.Equal(ErrorType.MissingGotoActStatement, errors[0].ErrorType);
+        Assert.Single(problems);
+        Assert.Equal(ProblemType.MissingGotoAct, problems[0].Type);
     }
 
     [Fact]
@@ -120,10 +120,10 @@ public sealed class StoryAnalyserTests : IDisposable
         story.RootActId = act.ActId;
         _context.SaveChanges();
 
-        var errors = Analyse(story);
+        var problems = Analyse(story);
 
-        Assert.Single(errors);
-        Assert.Equal(ErrorType.InvalidGotoActStatement, errors[0].ErrorType);
+        Assert.Single(problems);
+        Assert.Equal(ProblemType.InvalidGotoAct, problems[0].Type);
     }
 
     [Fact]
@@ -135,12 +135,12 @@ public sealed class StoryAnalyserTests : IDisposable
         story.Acts.Add(act);
         _context.SaveChanges();
 
-        var errors = Analyse(story);
-        var errorTypes = errors.Select(error => error.ErrorType).ToHashSet();
+        var problems = Analyse(story);
+        var errorTypes = problems.Select(error => error.Type).ToHashSet();
         
-        Assert.Equal(2, errors.Count);
-        Assert.Contains(ErrorType.MissingRootAct, errorTypes);
-        Assert.Contains(ErrorType.UnusedAct, errorTypes);
+        Assert.Equal(2, problems.Count);
+        Assert.Contains(ProblemType.MissingRootAct, errorTypes);
+        Assert.Contains(ProblemType.UnusedAct, errorTypes);
     }
     
     [Fact]
@@ -160,11 +160,11 @@ public sealed class StoryAnalyserTests : IDisposable
         story.RootActId = root.ActId;
         _context.SaveChanges();
         
-        var errors =  Analyse(story);
+        var problems =  Analyse(story);
         
-        Assert.Single(errors);
-        Assert.Equal(ErrorType.UnusedAct, errors[0].ErrorType);
-        Assert.Equal(unusedChild.ActId, errors[0].ActId);
+        Assert.Single(problems);
+        Assert.Equal(ProblemType.UnusedAct, problems[0].Type);
+        Assert.Equal(unusedChild.ActId, problems[0].ActId);
     }
 
     [Fact]
@@ -184,15 +184,15 @@ public sealed class StoryAnalyserTests : IDisposable
         story.RootActId = root.ActId;
         _context.SaveChanges();
 
-        var errors = Analyse(story);
-        var errorTypes = errors.Select(error => error.ErrorType).ToHashSet();
+        var problems = Analyse(story);
+        var errorTypes = problems.Select(error => error.Type).ToHashSet();
         
-        Assert.Equal(2, errors.Count);
-        Assert.Contains(ErrorType.UnusedAct, errorTypes);
-        Assert.Contains(ErrorType.UnreachableAct, errorTypes);
+        Assert.Equal(2, problems.Count);
+        Assert.Contains(ProblemType.UnusedAct, errorTypes);
+        Assert.Contains(ProblemType.UnreachableAct, errorTypes);
         
-        var unreachableId = errors.FirstOrDefault(error =>
-                error.ErrorType == ErrorType.UnreachableAct)!.ActId;
+        var unreachableId = problems.FirstOrDefault(error =>
+                error.Type == ProblemType.UnreachableAct)!.ActId;
         
         Assert.Equal(grandChild.ActId, unreachableId);
     }
@@ -225,11 +225,11 @@ public sealed class StoryAnalyserTests : IDisposable
         story.RootActId = root.ActId;
         _context.SaveChanges();
         
-        var errors =  Analyse(story);
+        var problems =  Analyse(story);
         
-        Assert.Single(errors);
-        Assert.Equal(ErrorType.MissingGotoActStatement, errors[0].ErrorType);
-        Assert.Equal(root.ActId, errors[0].ActId);
+        Assert.Single(problems);
+        Assert.Equal(ProblemType.MissingGotoAct, problems[0].Type);
+        Assert.Equal(root.ActId, problems[0].ActId);
     }
     
     [Fact]
@@ -249,11 +249,10 @@ public sealed class StoryAnalyserTests : IDisposable
         story.RootActId = root.ActId;
         _context.SaveChanges();
         
-        var errors = Analyse(story);
+        var problems = Analyse(story);
 
-        Assert.Single(errors);
-        Assert.Equal(ErrorType.UnreachableStatements, errors[0].ErrorType);
-        Assert.Equal([1], errors[0].Path ?? []);
+        Assert.Single(problems);
+        Assert.Equal(ProblemType.UnreachableStatements, problems[0].Type);
     }
     
     [Fact]
@@ -303,9 +302,9 @@ public sealed class StoryAnalyserTests : IDisposable
         story.RootActId = root.ActId;
         _context.SaveChanges();
         
-        var errors = Analyse(story);
+        var problems = Analyse(story);
         
-        Assert.Empty(errors);
+        Assert.Empty(problems);
     }
     
     // Dispose runs once per test method

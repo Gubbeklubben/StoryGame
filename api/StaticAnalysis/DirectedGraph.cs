@@ -7,9 +7,6 @@ public class DirectedGraph<T>
     private readonly Dictionary<int, T> _nodes = [];
     private readonly Dictionary<int, List<int>> _edges = [];
     
-    public IReadOnlyDictionary<int, T> Nodes => _nodes;
-    public IReadOnlyDictionary<int, List<int>> Edges => _edges;
-    
     public int NodeCount => _nodes.Count;
 
     public void AddNode(int id, T value)
@@ -30,7 +27,21 @@ public class DirectedGraph<T>
         
         _edges[fromId].Add(toId);
     }
-    
+
+    public T GetNode(int nodeId)
+    {
+        return _nodes.TryGetValue(nodeId, out var node)
+            ? node
+            : throw NodeDoesNotExist(nodeId);
+    }
+
+    public IReadOnlyList<int> GetEdges(int fromId)
+    {
+        return _edges.TryGetValue(fromId, out var edges)
+            ? edges
+            : throw NodeDoesNotExist(fromId);
+    }
+
     public IReadOnlyList<ImmutableArray<T>> SimplePaths(int fromId, int? toId = null)
     {
         if (!_nodes.ContainsKey(fromId))

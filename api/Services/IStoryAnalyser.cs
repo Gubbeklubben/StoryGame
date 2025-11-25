@@ -5,5 +5,5 @@ namespace api.Services;
 
 public interface IStoryAnalyser
 {
-    IReadOnlyList<Error> Analyse(Story story);
+    IReadOnlyList<Problem> Analyse(Story story);
 }

@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useBuildContext } from '../BuildContext';
 import { ErrorBanner } from '@/shared/AlertBanner';
 import { useState } from 'react';
@@ -41,6 +41,7 @@ const StoryDetailsList = ({ storyId, activeActId }: StoryDetailsListProps) => {
                     className="btn btn-primary w-100"
                     onClick={handleNavigateToStorySettings}
                 >
+                    <i className="bi bi-gear me-2"></i>
                     Story Settings
                 </button>
             </div>
@@ -48,11 +49,22 @@ const StoryDetailsList = ({ storyId, activeActId }: StoryDetailsListProps) => {
             <div>
                 <button
                     type="button"
-                    className="btn btn-primary w-100"
+                    className="btn btn-outline-info w-100"
                     onClick={handleAddAct}
                 >
+                    <i className="bi bi-plus-lg me-2"></i>
                     Add New Act
                 </button>
+            </div>
+
+            <div>
+                <Link
+                    to={`/build/stories/${storyId}/validate`}
+                    className="btn btn-outline-warning w-100"
+                >
+                    <i className="bi bi-check-circle me-2"></i>
+                    Validate Story
+                </Link>
             </div>
 
             {loading ? (
@@ -72,7 +84,7 @@ const StoryDetailsList = ({ storyId, activeActId }: StoryDetailsListProps) => {
                                 return (
                                     <li
                                         key={act.actId}
-                                        className={`list-group-item p-0 ${isActive ? 'active' : ''}`}
+                                        className={`list-group-item list-group-item-action p-0 ${isActive ? 'active' : ''}`}
                                     >
                                         <button
                                             type="button"

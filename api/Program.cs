@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json.Serialization;
 using api.DAL;
 using api.Handlers;
 using api.Models;
@@ -26,6 +27,9 @@ builder.Services.AddControllers()
             // Include statement/expression fields
             options.JsonSerializerOptions.IncludeFields = true;
             options.JsonSerializerOptions.WriteIndented = false;
+
+            // Serialize enums as strings
+            options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
         }
     );
 builder.Services.AddDbContext<StoryDbContext>(options =>
@@ -86,7 +90,7 @@ builder.Services.AddCors(options =>
 // Application services
 builder.Services.AddScoped<IUploadService, UploadService>();
 builder.Services.AddScoped<IGameEngine, GameEngine>();
-builder.Services.AddScoped<IChoiceCfgBuilder, ChoiceCfgBuilder>();
+builder.Services.AddScoped<ICfgBuilder, CfgBuilder>();
 builder.Services.AddScoped<IStoryAnalyser, StoryAnalyser>();
 builder.Services.AddScoped<IStoryRepository, StoryRepository>();
 builder.Services.AddScoped<IGameStateRepository, GameStateRepository>();
