@@ -90,7 +90,7 @@ builder.Services.AddCors(options =>
 // Application services
 builder.Services.AddScoped<IUploadService, UploadService>();
 builder.Services.AddScoped<IGameEngine, GameEngine>();
-builder.Services.AddScoped<IChoiceCfgBuilder, ChoiceCfgBuilder>();
+builder.Services.AddScoped<ICfgBuilder, CfgBuilder>();
 builder.Services.AddScoped<IStoryAnalyser, StoryAnalyser>();
 builder.Services.AddScoped<IStoryRepository, StoryRepository>();
 builder.Services.AddScoped<IGameStateRepository, GameStateRepository>();

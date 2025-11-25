@@ -99,7 +99,7 @@ public class StoryController(
         return NoContent();
     }
 
-    //[Authorize]
+    [Authorize]
     [HttpGet("{storyId:int}/static-analysis")]
     public async Task<ActionResult<StaticAnalysisResultDto>> GetStaticAnalysis(int storyId)
     {
@@ -109,9 +109,9 @@ public class StoryController(
         if (story == null)
             return StoryNotFound(storyId);
 
-        var errors = storyAnalyser.Analyse(story);
+        var problems = storyAnalyser.Analyse(story);
         
-        return Ok(new StaticAnalysisResultDto(storyId, errors.Count == 0, errors));
+        return Ok(new StaticAnalysisResultDto(storyId, problems));
     }
 
     [Authorize]

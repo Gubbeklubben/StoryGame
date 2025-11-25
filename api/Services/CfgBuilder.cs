@@ -3,25 +3,27 @@ using api.StaticAnalysis;
 
 namespace api.Services;
 
-public class ChoiceCfgBuilder :
-    IChoiceCfgBuilder,
-    Statement.IVoidVisitor, Expression.IVisitor<string>
+/*  Creates a control flow graph for a sequence of statements.
+ *  Goto act statements exits the current scope.
+ *
+ *  The control flow graph is represented by a directed graph rooted at
+ *  nodeId 0 where node values are the statement sequences representing
+ *  basic blocks in the control flow.
+ *
+ *  This is done to create a data structure that makes it straight
+ *  forward both to compute all execution paths, and find all unreachable
+ *  statements, for a given choice.
+ */
+public class CfgBuilder : ICfgBuilder, Statement.IVoidVisitor
 {
-    private int _currStmtIndex;
     private List<Statement> _currBlock = [];
-    private DirectedGraph<BasicBlock>? _graph;
+    private DirectedGraph<IReadOnlyList<Statement>>? _graph;
     
-    public DirectedGraph<BasicBlock> BuildChoiceCfg(
-        ICollection<Statement> statements, 
-        string entryBlockLabel)
+    public DirectedGraph<IReadOnlyList<Statement>> BuildCfg(IEnumerable<Statement> statements)
     {
-        if (statements.Count == 0)
-            return new DirectedGraph<BasicBlock>();
-
-        _graph = new DirectedGraph<BasicBlock>();
-        _graph.AddNode(0, new BasicBlock(entryBlockLabel, 0, _currBlock));
+        _graph = new DirectedGraph<IReadOnlyList<Statement>>();
+        _graph.AddNode(0, _currBlock);
         ProcessStatements(statements);
-        
         return _graph;
     }
     
@@ -36,51 +38,38 @@ public class ChoiceCfgBuilder :
     public void VisitAssignVariable(AssignVariable stmt)
     {
         _currBlock.Add(stmt);
-        _currStmtIndex++;
     }
 
     public void VisitGotoAct(GotoAct stmt)
     {
         _currBlock.Add(stmt);
-        _currStmtIndex++;
-        AddNode("Unreachable");
+        AddNode();  // Any stmt added to this node is unreachable
     }
 
     public void VisitIfElse(IfElse stmt)
     {
         _currBlock.Add(stmt);
-        _currStmtIndex++;
         var predecessorId = _graph!.NodeCount - 1;
         
-        AddNode($"If branch ({stmt.Condition.Accept(this)} -> true)");
+        AddNode();
         AddEdge(from: predecessorId);
         ProcessStatements(stmt.IfBranch);
         var ifBranchId = _graph.NodeCount - 1;
         
-        AddNode($"Else branch ({stmt.Condition.Accept(this)} -> false)");
+        AddNode();
         AddEdge(from: predecessorId);
         ProcessStatements(stmt.ElseBranch);
         var elseBranchId = _graph.NodeCount - 1;
 
-        AddNode($"Endif ({stmt.Condition.Accept(this)})");
+        AddNode();
         AddEdge(from: ifBranchId);
         AddEdge(from: elseBranchId);
     }
-    
-    public string VisitLiteral(Literal expr)
-    {
-        return expr.Value.ToString();
-    }
 
-    public string VisitVariable(Variable expr)
-    {
-        return expr.Name;
-    }
-
-    private void AddNode(string label)
+    private void AddNode()
     {
         _currBlock = [];
-        _graph!.AddNode(_graph.NodeCount, new BasicBlock(label, _currStmtIndex, _currBlock));
+        _graph!.AddNode(_graph.NodeCount, _currBlock);
     }
 
     private void AddEdge(int from)

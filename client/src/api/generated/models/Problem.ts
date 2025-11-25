@@ -2,13 +2,12 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { ErrorType } from './ErrorType';
-export type Error = {
-    errorType: ErrorType;
-    errorMessage: string;
+import type { ProblemType } from './ProblemType';
+export type Problem = {
+    type: ProblemType;
+    description: string;
     actId?: number | null;
     choiceId?: number | null;
-    stmtIndex?: number | null;
-    path?: Array<number> | null;
+    readonly title: string;
 };
 

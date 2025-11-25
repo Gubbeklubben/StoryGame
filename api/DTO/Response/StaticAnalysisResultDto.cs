@@ -2,9 +2,12 @@ using api.StaticAnalysis;
 
 namespace api.DTO.Response;
 
-public class StaticAnalysisResultDto(int storyId, bool ok, IEnumerable<Error> errors)
+public class StaticAnalysisResultDto(int storyId, IEnumerable<Problem> problems)
 {
-    public int StoryId { get; } = storyId;
-    public bool Ok { get; } = ok;
-    public IEnumerable<Error> Errors { get; } = errors;
+    public int StoryId => storyId;
+    
+    public IEnumerable<Problem> Warnings => problems
+        .Where(p => p.Type.GetSeverity() == Severity.Warning);
+    public IEnumerable<Problem> Errors => problems
+        .Where(p => p.Type.GetSeverity() == Severity.Error);
 };
