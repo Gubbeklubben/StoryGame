@@ -14,7 +14,7 @@ namespace api.Controllers;
 public class GameController(
     IStoryRepository storyRepo,
     IGameStateRepository gameStateRepo,
-    UserManager<AuthUser> userManager,
+    UserManager<User> userManager,
     IGameEngine gameEngine,
     ILogger<GameController> logger) : ControllerBase
 {
@@ -87,7 +87,7 @@ public class GameController(
 
     private async Task<ActionResult<GameStateDto>> CreateGameState(
         Act rootAct,
-        AuthUser user)
+        User user)
     {
         var gameState = new GameState(rootAct, user.Id);
         await gameStateRepo.AddGameState(gameState);
@@ -98,7 +98,7 @@ public class GameController(
     private async Task<ActionResult<GameStateDto>> ResetGameState(
         GameState gameState,
         Act rootAct,
-        AuthUser user)
+        User user)
     {
         gameState.CurrentAct = rootAct;
         gameState.Environment.Clear();
@@ -162,7 +162,7 @@ public class GameController(
         });
     }
 
-    private BadRequestObjectResult HasNoGameState(AuthUser user)
+    private BadRequestObjectResult HasNoGameState(User user)
     {
         const string title = "No game state";
         var detail = $"Can not execute choice for user {user.UserName} with no game state";
@@ -177,7 +177,7 @@ public class GameController(
         });
     }
 
-    private BadRequestObjectResult InvalidChoice(AuthUser user, int actId)
+    private BadRequestObjectResult InvalidChoice(User user, int actId)
     {
         const string title = "Invalid choice";
         var detail = $"Invalid choice submitted for user {user.UserName}, act {actId}";

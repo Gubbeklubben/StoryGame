@@ -22,21 +22,21 @@ public static class DbSeed
         await authContext.Database.EnsureCreatedAsync();
 
         var userManager = serviceScope.ServiceProvider
-            .GetRequiredService<UserManager<AuthUser>>();
+            .GetRequiredService<UserManager<User>>();
         var roleManager = serviceScope.ServiceProvider
             .GetRequiredService<RoleManager<IdentityRole>>();
 
         await roleManager.CreateAsync(new IdentityRole("Admin"));
         await roleManager.CreateAsync(new IdentityRole("User"));
 
-        var admin = new AuthUser
+        var admin = new User
         {
             UserName = "admin",
             Email = "admin@example.com",
             EmailConfirmed = true
         };
 
-        var user = new AuthUser
+        var user = new User
         {
             UserName = "user",
             Email = "user@example.com",

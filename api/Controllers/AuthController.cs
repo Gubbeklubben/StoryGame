@@ -14,14 +14,14 @@ namespace api.Controllers;
 [ApiController]
 [Route("api/auth")]
 public class AuthController(
-    UserManager<AuthUser> userManager,
+    UserManager<User> userManager,
     IConfiguration config,
     ILogger<AuthController> logger) : ControllerBase
 {
     [HttpPost("register")]
     public async Task<IActionResult> Register([FromBody] RegisterDto dto)
     {
-        var user = new AuthUser { UserName = dto.Username, Email = dto.Email, };
+        var user = new User { UserName = dto.Username, Email = dto.Email, };
         var result = await userManager.CreateAsync(user, dto.Password);
 
         if (result.Succeeded)
@@ -65,7 +65,7 @@ public class AuthController(
         return Ok(userDto);
     }
 
-    private string GenerateJwtToken(AuthUser user)
+    private string GenerateJwtToken(User user)
     {
         var jwtKey = config["Jwt:Key"];
 
