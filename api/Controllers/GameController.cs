@@ -39,7 +39,7 @@ public class GameController(
         if (rootAct == null)
             return RootActNotFound(storyId, story.RootActId);
         
-        var gameState = await gameStateRepo.FindByAuthUserId(user.Id);
+        var gameState = await gameStateRepo.FindByUserId(user.Id);
         return gameState != null
             ? await ResetGameState(gameState, rootAct, user)
             : await CreateGameState(rootAct, user);
@@ -53,7 +53,7 @@ public class GameController(
         if (user == null)
             return Unauthorized();
         
-        var gameState = await gameStateRepo.FindByAuthUserId(user.Id, includeAct: true);
+        var gameState = await gameStateRepo.FindByUserId(user.Id, includeAct: true);
         if (gameState == null)
             return HasNoGameState(user);
         
@@ -77,7 +77,7 @@ public class GameController(
         if (user == null)
             return Unauthorized();
         
-        var gameState = await gameStateRepo.FindByAuthUserId(user.Id, includeAct: true);
+        var gameState = await gameStateRepo.FindByUserId(user.Id, includeAct: true);
         if (gameState != null)
             return Ok(CreateResponseDto(gameState));
         
