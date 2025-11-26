@@ -1,6 +1,7 @@
 using api.DAL;
 using api.DTO.Request;
 using api.DTO.Response;
+using api.Exceptions;
 using api.Models;
 using api.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -31,7 +32,7 @@ public class GameController(
             return StoryNotFound(storyId);
 
         if (story.RootActId == 0)
-            return HasNoRootAct(storyId);
+            throw new InvalidStoryException($"Story '{story.Title}' has no root act.");
         
         var rootAct = await storyRepo.FindAct(
             story.RootActId, includeChoices: true);
@@ -61,11 +62,23 @@ public class GameController(
             .FirstOrDefault(choice => choice.Text == dto.Text);
 
         if (choice == null)
-            return InvalidChoice(user, gameState.CurrentAct.ActId);
-                
+            return BadChoice(user, gameState.CurrentAct.ActId);
+
+        /* Any work below that is not executing choice or updating game state
+         * is part of a temporary hack to compensate for the fact that it is
+         * currently possible to play invalid stories.
+         */
+        var prevAct = gameState.CurrentAct;
         gameEngine.Execute(choice.Statements, gameState);
-        await gameStateRepo.UpdateGameState(gameState);
         
+        var nextAct = await storyRepo.FindAct(gameState.CurrentActId);
+        
+        if (nextAct == null || nextAct.ActId == prevAct.ActId
+                            || nextAct.StoryId != prevAct.StoryId)
+            throw new InvalidStoryException(
+                $"Invalid or missing goto act in choice '{choice.Text}'.");
+                
+        await gameStateRepo.UpdateGameState(gameState);
         return Ok(CreateResponseDto(gameState));
     }
 
@@ -147,21 +160,6 @@ public class GameController(
         });
     }
 
-    private BadRequestObjectResult HasNoRootAct(int storyId)
-    {
-        const string title = "No root act";
-        var detail = $"Can not start game for story {storyId} with no root act";
-        logger.LogWarning("{title}: {detail}", title, detail);
-        
-        return BadRequest(new ProblemDetails
-        {
-            Status = StatusCodes.Status400BadRequest,
-            Title = title,
-            Detail = detail,
-            Instance = HttpContext.Request.Path
-        });
-    }
-
     private BadRequestObjectResult HasNoGameState(User user)
     {
         const string title = "No game state";
@@ -177,10 +175,10 @@ public class GameController(
         });
     }
 
-    private BadRequestObjectResult InvalidChoice(User user, int actId)
+    private BadRequestObjectResult BadChoice(User user, int actId)
     {
-        const string title = "Invalid choice";
-        var detail = $"Invalid choice submitted for user {user.UserName}, act {actId}";
+        const string title = "Bad choice";
+        var detail = $"Bad choice submitted for user {user.UserName}, act {actId}";
         logger.LogWarning("{title}: {detail}", title, detail);
         
         return BadRequest(new ProblemDetails
