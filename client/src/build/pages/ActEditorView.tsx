@@ -1,15 +1,14 @@
 import React, { useRef } from 'react';
 import type { ActFullDto, UpdateActDto, UpdateChoiceDto } from '@/api';
-import type { NonNullPartial } from '@/types/utils';
 import ChoiceListEditor from '../components/ChoiceListEditor';
 import useAutoResizeTextarea from '@/shared/hooks/useAutoResizeTextarea';
 
 interface ActEditorViewProps {
     act: ActFullDto;
-    onUpdateAct: (patch: NonNullPartial<UpdateActDto>) => void;
+    onUpdateAct: (patch: UpdateActDto) => void;
     onDeleteAct: () => void;
     onAddChoice: () => void;
-    onUpdateChoice: (choiceId: number, patch: NonNullPartial<UpdateChoiceDto>) => void;
+    onUpdateChoice: (choiceId: number, patch: UpdateChoiceDto) => void;
     onDeleteChoice: (choiceId: number) => void;
     onUploadImage: (file: File) => void;
 }

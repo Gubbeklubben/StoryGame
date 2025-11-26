@@ -1,12 +1,11 @@
 import type { ActFullDto, UpdateChoiceDto } from "@/api"
 import ChoiceEditor from "./ChoiceEditor";
-import type { NonNullPartial } from "@/types/utils";
 import React from "react";
 
 interface ChoiceListEditorLayoutProps {
     act: ActFullDto;
     onAddChoice: () => void;
-    onUpdateChoice: (choiceId: number, patch: NonNullPartial<UpdateChoiceDto>) => void;
+    onUpdateChoice: (choiceId: number, patch: UpdateChoiceDto) => void;
     onDeleteChoice: (choiceId: number) => void;
 }
 

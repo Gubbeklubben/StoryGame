@@ -3,8 +3,8 @@
 /* tslint:disable */
 /* eslint-disable */
 export type UpdateStoryDto = {
-    title?: string | null;
-    description?: string | null;
-    rootActId?: number | null;
+    title?: string;
+    description?: string;
+    rootActId?: number;
 };
 

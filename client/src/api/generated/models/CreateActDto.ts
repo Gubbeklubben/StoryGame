@@ -4,6 +4,6 @@
 /* eslint-disable */
 export type CreateActDto = {
     title: string;
-    description?: string | null;
+    description?: string;
 };
 

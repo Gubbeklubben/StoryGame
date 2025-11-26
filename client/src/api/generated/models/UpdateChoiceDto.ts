@@ -4,7 +4,7 @@
 /* eslint-disable */
 import type { Statement } from './Statement';
 export type UpdateChoiceDto = {
-    text?: string | null;
-    statements?: Array<Statement> | null;
+    text?: string;
+    statements?: Array<Statement>;
 };
 

@@ -6,8 +6,8 @@ import type { ProblemType } from './ProblemType';
 export type Problem = {
     type: ProblemType;
     description: string;
-    actId?: number | null;
-    choiceId?: number | null;
+    actId?: number;
+    choiceId?: number;
     readonly title: string;
 };
 
