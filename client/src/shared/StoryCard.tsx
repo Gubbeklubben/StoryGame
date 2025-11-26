@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import type { StoryMinimalDto } from '@/api';
 import { useNavigate } from 'react-router-dom';
 import { startGame } from '../game/GameService';
-import { ApiError } from '../utils/apiFetch';
 import { ErrorBanner } from './AlertBanner';
 
 type Props = {
