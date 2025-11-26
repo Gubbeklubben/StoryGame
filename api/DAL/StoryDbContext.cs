@@ -91,7 +91,7 @@ public class StoryDbContext(DbContextOptions<StoryDbContext> options) : DbContex
             .HasForeignKey("CurrentActId");
         
         modelBuilder.Entity<GameState>()
-            .HasIndex(gs => gs.AuthUserId);
+            .HasIndex(gs => gs.UserId);
 
         modelBuilder.Entity<GameState>()
             .Property(gs => gs.Environment)

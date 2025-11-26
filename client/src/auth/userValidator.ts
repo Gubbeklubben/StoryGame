@@ -1,6 +1,6 @@
 export function validateUsername(username: string): string | null {
     if (!username || username.trim().length === 0) return 'Username is required.';
-    const maxLen = 16;
+    const maxLen = 32;
     if (username.length > maxLen) return `Username must be at most ${maxLen} characters.`;
     return null;
 }

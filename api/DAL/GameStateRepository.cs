@@ -5,16 +5,16 @@ namespace api.DAL;
 
 public class GameStateRepository(StoryDbContext context) : IGameStateRepository
 {
-    public async Task<GameState?> FindByAuthUserId(string authUserId, bool includeAct = false)
+    public async Task<GameState?> FindByUserId(string userId, bool includeAct = false)
     {
         if (!includeAct)
             return await context.GameStates.FirstOrDefaultAsync(
-                gs => gs.AuthUserId == authUserId);
+                gs => gs.UserId == userId);
         
         return await context.GameStates
             .Include(gs => gs.CurrentAct)
             .ThenInclude(act => act.Choices)
-            .FirstOrDefaultAsync(gs => gs.AuthUserId == authUserId);
+            .FirstOrDefaultAsync(gs => gs.UserId == userId);
     }
     
     public async Task AddGameState(GameState gameState)

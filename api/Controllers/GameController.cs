@@ -14,7 +14,7 @@ namespace api.Controllers;
 public class GameController(
     IStoryRepository storyRepo,
     IGameStateRepository gameStateRepo,
-    UserManager<AuthUser> userManager,
+    UserManager<User> userManager,
     IGameEngine gameEngine,
     ILogger<GameController> logger) : ControllerBase
 {
@@ -39,7 +39,7 @@ public class GameController(
         if (rootAct == null)
             return RootActNotFound(storyId, story.RootActId);
         
-        var gameState = await gameStateRepo.FindByAuthUserId(user.Id);
+        var gameState = await gameStateRepo.FindByUserId(user.Id);
         return gameState != null
             ? await ResetGameState(gameState, rootAct, user)
             : await CreateGameState(rootAct, user);
@@ -53,7 +53,7 @@ public class GameController(
         if (user == null)
             return Unauthorized();
         
-        var gameState = await gameStateRepo.FindByAuthUserId(user.Id, includeAct: true);
+        var gameState = await gameStateRepo.FindByUserId(user.Id, includeAct: true);
         if (gameState == null)
             return HasNoGameState(user);
         
@@ -77,7 +77,7 @@ public class GameController(
         if (user == null)
             return Unauthorized();
         
-        var gameState = await gameStateRepo.FindByAuthUserId(user.Id, includeAct: true);
+        var gameState = await gameStateRepo.FindByUserId(user.Id, includeAct: true);
         if (gameState != null)
             return Ok(CreateResponseDto(gameState));
         
@@ -87,7 +87,7 @@ public class GameController(
 
     private async Task<ActionResult<GameStateDto>> CreateGameState(
         Act rootAct,
-        AuthUser user)
+        User user)
     {
         var gameState = new GameState(rootAct, user.Id);
         await gameStateRepo.AddGameState(gameState);
@@ -98,7 +98,7 @@ public class GameController(
     private async Task<ActionResult<GameStateDto>> ResetGameState(
         GameState gameState,
         Act rootAct,
-        AuthUser user)
+        User user)
     {
         gameState.CurrentAct = rootAct;
         gameState.Environment.Clear();
@@ -162,7 +162,7 @@ public class GameController(
         });
     }
 
-    private BadRequestObjectResult HasNoGameState(AuthUser user)
+    private BadRequestObjectResult HasNoGameState(User user)
     {
         const string title = "No game state";
         var detail = $"Can not execute choice for user {user.UserName} with no game state";
@@ -177,7 +177,7 @@ public class GameController(
         });
     }
 
-    private BadRequestObjectResult InvalidChoice(AuthUser user, int actId)
+    private BadRequestObjectResult InvalidChoice(User user, int actId)
     {
         const string title = "Invalid choice";
         var detail = $"Invalid choice submitted for user {user.UserName}, act {actId}";

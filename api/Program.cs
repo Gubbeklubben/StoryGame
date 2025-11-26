@@ -42,7 +42,7 @@ builder.Services.AddDbContext<AuthDbContext>(options =>
     options.UseSqlite(
         builder.Configuration.GetConnectionString("AuthDbContext"));
 });
-builder.Services.AddIdentity<AuthUser, IdentityRole>()
+builder.Services.AddIdentity<User, IdentityRole>()
     .AddEntityFrameworkStores<AuthDbContext>()
     .AddDefaultTokenProviders();
 
