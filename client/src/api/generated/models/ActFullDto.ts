@@ -7,8 +7,8 @@ export type ActFullDto = {
     storyId: number;
     actId: number;
     title: string;
-    description?: string | null;
-    imagePath?: string | null;
+    description?: string;
+    imagePath?: string;
     choices: Array<ChoiceDto>;
 };
 

@@ -5,6 +5,6 @@
 export type StoryMinimalDto = {
     storyId: number;
     title: string;
-    description?: string | null;
+    description?: string;
 };
 

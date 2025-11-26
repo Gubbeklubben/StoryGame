@@ -3,7 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export type UpdateActDto = {
-    title?: string | null;
-    description?: string | null;
+    title?: string;
+    description?: string;
 };
 

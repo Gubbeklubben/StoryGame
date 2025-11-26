@@ -6,7 +6,7 @@ import type { ChoiceMinimalDto } from './ChoiceMinimalDto';
 export type GameStateDto = {
     title: string;
     description: string;
-    imagePath?: string | null;
+    imagePath?: string;
     choices: Array<ChoiceMinimalDto>;
 };
 

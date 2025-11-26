@@ -16,6 +16,9 @@ public class RequiredSchemaFilter : ISchemaFilter
             // Add property to list of required properties if not nullable
             if (!prop.Value.Nullable)
                 schema.Required.Add(prop.Key);
+
+            // Make property non-nullable, as it being non-required is sufficient for correct TypeScript codegen
+            prop.Value.Nullable = false;
         }
     }
 }
