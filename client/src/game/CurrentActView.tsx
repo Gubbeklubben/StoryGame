@@ -13,7 +13,11 @@ const CurrentActView: React.FC<CurrentActViewProps> = ({ act, onChoiceSelected }
 
     const imageUrl = useMemo(() => {
         if (act.imagePath) {
-            return `${API_URL}/${act.imagePath}`;
+            const cleanPath = act.imagePath.startsWith('/') 
+                ? act.imagePath.substring(1) 
+                : act.imagePath;
+            
+            return `${API_URL}/${cleanPath}`;
         }
 
         const random = Math.floor(Math.random() * 9) + 1;
