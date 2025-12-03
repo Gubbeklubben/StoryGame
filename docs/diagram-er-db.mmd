@@ -26,12 +26,12 @@ erDiagram
 
   GAME_STATE {
     int GameStateId PK
-    string AuthUserId FK
+    string UserId FK
     int CurrentActId FK
     json Environment
   }
 
-  AUTH_USER {
+  USER {
     string Id PK
     string UserName
     string Email
@@ -42,7 +42,7 @@ erDiagram
   STORY ||--o{ ACT : "has"
   STORY ||--o| ACT : "root_act"
   ACT ||--o{ CHOICE : "provides"
-  AUTH_USER ||--o{ GAME_STATE : "owns"
+  USER ||--o| GAME_STATE : "owns"
   ACT ||--o{ GAME_STATE : "current_act_for"
 
 %% Notes:
