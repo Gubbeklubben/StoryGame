@@ -95,7 +95,7 @@ const ActEditorView: React.FC<ActEditorViewProps> = ({
                         {act.imagePath && (
                             <div className="mt-2">
                                 <img 
-                                    src={`${API_URL}/${act.imagePath}`}
+                                    src={new URL(act.imagePath, API_URL).toString()}
                                     alt={act.title} 
                                     className="img-thumbnail"
                                     style={{ 

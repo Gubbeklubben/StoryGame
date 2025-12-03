@@ -1,5 +1,3 @@
-using api.Models;
-
 namespace api.StaticAnalysis;
 
 public record Problem(

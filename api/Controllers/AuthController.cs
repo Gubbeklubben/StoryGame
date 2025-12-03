@@ -45,7 +45,7 @@ public class AuthController(
             return Ok(token);
         }
         logger.LogWarning("Login not authorized for {username}", dto.Username);
-        return Unauthorized();
+        return Unauthorized("Invalid username or password.");
     }
 
     [Authorize]
