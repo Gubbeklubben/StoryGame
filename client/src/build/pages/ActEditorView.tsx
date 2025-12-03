@@ -13,7 +13,7 @@ interface ActEditorViewProps {
     onUploadImage: (file: File) => void;
 }
 
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = import.meta.env.VITE_API_URL || '';
 
 const ActEditorView: React.FC<ActEditorViewProps> = ({
     act,
