@@ -43,7 +43,7 @@ public static class DbSeed
             EmailConfirmed = true
         };
 
-        await userManager.CreateAsync(admin, "Admin1!");
+        await userManager.CreateAsync(admin, "Admin1!supersecretpassword");
         await userManager.CreateAsync(user, "User1!");
 
         await userManager.AddToRoleAsync(admin, "Admin");
