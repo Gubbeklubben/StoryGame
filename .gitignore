@@ -473,3 +473,4 @@ $RECYCLE.BIN/
 *.swp
 
 .github/workflows/deploy-to-monsterasp.yml
+client/dist

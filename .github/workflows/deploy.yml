@@ -1,7 +1,5 @@
 name: Deploy StoryGame to Raspberry Pi
 
-
-
 on:
   push:
     branches:
@@ -34,10 +32,6 @@ jobs:
             PROJECT_DIR="/home/${{ secrets.SSH_USER }}/storygame"
             COMPOSE_FILE="$PROJECT_DIR/docker-compose.yml"
             
-            # ENDRE DENNE HVIS NØDVENDIG: Stien til ditt *andre* compose-prosjekt
-            NGINX_PROJECT_DIR="/home/${{ secrets.SSH_USER }}/kenremen.no" 
-            NGINX_COMPOSE_FILE="$NGINX_PROJECT_DIR/docker-compose.yml"
-
             # 2. Naviger til storygame-mappen og hent koden
             echo "--- Navigating to $PROJECT_DIR ---"
             cd $PROJECT_DIR || { echo "ERROR: Failed to navigate to $PROJECT_DIR"; exit 1; }
@@ -49,20 +43,13 @@ jobs:
             
             # 3. Bygg de nye container-imagene
             echo "--- Building storygame images on Pi ---"
-            # ENDRET: Bruker tjenestenavnene 'api' og 'client'
             docker compose -f $COMPOSE_FILE build api client || { echo "ERROR: Failed to build images"; exit 1; }
 
             # 4. Start/oppdater de nye tjenestene
             echo "--- Starting new containers ---"
-            # ENDRET: Bruker tjenestenavnene 'api' og 'client'
             docker compose -f $COMPOSE_FILE up -d api client || { echo "ERROR: Failed to start containers"; exit 1; }
 
-            # 5. Start Nginx-proxyen på nytt
-            echo "--- Restarting Nginx proxy ---"
-            # ENDRET: Bruker riktig compose-fil ($NGINX_COMPOSE_FILE) og riktig tjenestenavn ('nginx')
-            docker compose -f $NGINX_COMPOSE_FILE restart nginx || { echo "ERROR: Failed to restart nginx"; exit 1; }
-
-            # 6. Rydd opp i gamle images
+            # 5. Rydd opp i gamle images
             echo "--- Pruning unused Docker images ---"
             docker image prune -f
             
