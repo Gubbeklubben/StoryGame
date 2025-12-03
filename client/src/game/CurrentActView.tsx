@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import type { ChoiceMinimalDto, GameStateDto } from '@/api';
 
@@ -10,6 +10,11 @@ interface CurrentActViewProps {
 const API_URL = import.meta.env.VITE_API_URL || '';
 
 const CurrentActView: React.FC<CurrentActViewProps> = ({ act, onChoiceSelected }) => {
+
+    // Update document title when act changes
+    useEffect(() => {
+        document.title = `${act.title} | StoryGame`;
+    }, [act.title]);
 
     const imageUrl = useMemo(() => {
         if (act.imagePath) {
@@ -29,11 +34,7 @@ const CurrentActView: React.FC<CurrentActViewProps> = ({ act, onChoiceSelected }
     };
 
     return (
-        <>
-            {/* React 19 flytter disse automatisk til <head> */}
-            <title>{act.title} | StoryGame</title>
-            <meta name="description" content={act.description?.substring(0, 150) || ''} />
-            <div className="play-mode row justify-content-center mt-4">
+        <div className="play-mode row justify-content-center mt-4">
                 <div className="col-12 col-md-10 col-lg-8">
                     <div
                         className="card story-card"
@@ -99,7 +100,6 @@ const CurrentActView: React.FC<CurrentActViewProps> = ({ act, onChoiceSelected }
                     </div>
                 </div>
             </div>
-        </>
     );
 };
 
