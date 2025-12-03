@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from './AuthContext';
+import { ErrorBanner, SuccessBanner } from '@/shared/AlertBanner';
 
 export default function LoginPage() {
     const [username, setUsername] = useState('');
@@ -13,6 +14,8 @@ export default function LoginPage() {
     const navigate = useNavigate();
     const location = useLocation();
     const successMessage = location.state?.message;
+    const errorMessage = location.state?.error;
+    useEffect(() => setError(errorMessage), []);
 
     const handleSubmit = async (event: FormEvent) => {
         event.preventDefault();
@@ -23,7 +26,8 @@ export default function LoginPage() {
             await login({ username, password });
             navigate('/');
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Login failed');
+            console.error(err);
+            setError(`Login failed: ${err instanceof Error ? err.message : err}`);
         } finally {
             setLoading(false);
         }
@@ -34,17 +38,8 @@ export default function LoginPage() {
             <div className="home-container rounded-3 py-4 px-5 mt-5">
                 <h1 className="text-center text-outline mb-4">Log In</h1>
 
-                {successMessage && (
-                    <div className="alert alert-success text-center" role="alert">
-                        {successMessage}
-                    </div>
-                )}
-
-                {error && (
-                    <div className="alert alert-danger text-center" role="alert">
-                        {error}
-                    </div>
-                )}
+                {successMessage && <SuccessBanner message={successMessage} />}
+                {error && <ErrorBanner message={error} />}
 
                 <form onSubmit={handleSubmit}>
                     <div className="mb-4">
@@ -59,6 +54,7 @@ export default function LoginPage() {
                             onChange={(e) => setUsername(e.target.value)}
                             required
                             disabled={loading}
+                            maxLength={32}
                         />
                     </div>
 

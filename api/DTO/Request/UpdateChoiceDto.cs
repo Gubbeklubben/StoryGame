@@ -5,7 +5,6 @@ using api.Models;
 namespace api.DTO.Request;
 
 public record UpdateChoiceDto(
-    [Required]
     [MaxLength(StoryDbContext.DefaultStringMaxLength)]
     string? Text,
     IList<Statement>?  Statements);

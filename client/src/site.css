@@ -90,6 +90,10 @@ button:focus {
     line-height: 60px;
 }
 
+.bi {
+    vertical-align: 3px;
+}
+
 #active-content-anchor {
     scroll-margin-top: calc(var(--nav-height) + 8px);
 }
@@ -102,6 +106,12 @@ button:focus {
     text-shadow: var(--text-outline-shadow);
 }
 
+/* ensure navbar fills the full width and keeps consistent height/alignment */
+.navbar {
+    min-height: var(--nav-height);
+    align-items: center;
+}
+
 .navbar .nav-link.active,
 .navbar .nav-link[aria-current="page"] {
     color: var(--highlight);
@@ -110,7 +120,7 @@ button:focus {
 
 .navbar .nav-link {
     display: inline-flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 0.35rem;
 }
 
@@ -232,15 +242,15 @@ button:focus {
 }
 
 /* --- Buttons --- */
-.btn-warning {
+.btn-play {
     background-color: var(--highlight);
     color: #111;
     border-color: rgba(0, 0, 0, 0.12);
     transition: background-color 180ms ease, color 180ms ease, transform 120ms ease, box-shadow 180ms ease;
 }
 
-.btn-warning:hover,
-.btn-warning:focus {
+.btn-play:hover,
+.btn-play:focus {
     background-color: #111;
     color: var(--highlight);
     box-shadow: var(--box-shadow-hover);
@@ -671,4 +681,14 @@ button:focus {
         max-height: none;
         overflow: visible;
     }
+}
+
+/* Small password help layout & info button tweaks */
+#passwordHelp, .password-help {
+    font-size: 0.7rem;
+    color: var(--muted);
+}
+
+.password-info-btn {
+    transform: translateY(-0.3rem);
 }

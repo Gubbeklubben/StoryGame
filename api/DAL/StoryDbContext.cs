@@ -1,16 +1,17 @@
 using System.Text.Json;
 using api.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace api.DAL;
 
-public class StoryDbContext(DbContextOptions options) : DbContext(options)
+public class StoryDbContext(DbContextOptions<StoryDbContext> options) : DbContext(options)
 {
     public const int DefaultStringMaxLength = 255;
     public const int DescriptionMaxLength = 2000;
 
     public DbSet<Story> Stories { get; set; }
-    public DbSet<StoryAct> StoryActs { get; set; }
+    public DbSet<Act> Acts { get; set; }
     public DbSet<Choice> Choices { get; set; }
     public DbSet<GameState>  GameStates { get; set; }
     
@@ -24,22 +25,9 @@ public class StoryDbContext(DbContextOptions options) : DbContext(options)
     {
         base.OnModelCreating(modelBuilder);
         ConfigureStory(modelBuilder);
-        ConfigureStoryAct(modelBuilder);
+        ConfigureAct(modelBuilder);
         ConfigureChoice(modelBuilder);
-        
-        modelBuilder.Entity<GameState>()
-            .HasOne(gs => gs.CurrentAct)
-            .WithMany()
-            .HasForeignKey("CurrentActId");
-        
-        modelBuilder.Entity<GameState>()
-            .Property(gs => gs.Environment)
-            .HasColumnType("text")
-            .HasConversion(
-                v => JsonSerializer.Serialize(v, JsonOptions),
-                v => JsonSerializer.Deserialize<Dictionary<string, bool>>(v, JsonOptions)
-                     ?? new Dictionary<string, bool>()
-            );
+        ConfigureGameState(modelBuilder);
     }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
@@ -54,7 +42,7 @@ public class StoryDbContext(DbContextOptions options) : DbContext(options)
     private static void ConfigureStory(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Story>()
-            .HasMany(story => story.StoryActs)
+            .HasMany(story => story.Acts)
             .WithOne()
             .HasForeignKey(act => act.StoryId)
             .OnDelete(DeleteBehavior.Cascade);
@@ -65,15 +53,15 @@ public class StoryDbContext(DbContextOptions options) : DbContext(options)
             .HasMaxLength(DescriptionMaxLength);
     }
 
-    private static void ConfigureStoryAct(ModelBuilder modelBuilder)
+    private static void ConfigureAct(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<StoryAct>()
-            .HasMany(storyAct => storyAct.Choices)
-            .WithOne(choice => choice.StoryAct)
+        modelBuilder.Entity<Act>()
+            .HasMany(act => act.Choices)
+            .WithOne(choice => choice.Act)
             .OnDelete(DeleteBehavior.Cascade);
         
-        modelBuilder.Entity<StoryAct>()
-            .Property(storyAct => storyAct.Description)
+        modelBuilder.Entity<Act>()
+            .Property(act => act.Description)
             .IsRequired(false)
             .HasMaxLength(DescriptionMaxLength);
     }
@@ -86,6 +74,33 @@ public class StoryDbContext(DbContextOptions options) : DbContext(options)
             .HasConversion(
                 v => JsonSerializer.Serialize(v, JsonOptions),
                 v => JsonSerializer.Deserialize<IList<Statement>>(v, JsonOptions)
-                     ?? Array.Empty<Statement>());
+                     ?? new List<Statement>(),
+                // https://learn.microsoft.com/en-us/ef/core/modeling/value-comparers?tabs=ef5
+                new ValueComparer<IList<Statement>>(
+                    (c1, c2) => (c1 == null && c2 == null) || 
+                                (c1 != null && c2 != null && c1.SequenceEqual(c2)),
+                    c => c.Aggregate(0,  (a, v) => HashCode.Combine(a, v.GetHashCode())),
+                    c => c.ToList()));
+    }
+
+    private static void ConfigureGameState(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<GameState>()
+            .HasOne(gs => gs.CurrentAct)
+            .WithMany()
+            .HasForeignKey("CurrentActId");
+        
+        modelBuilder.Entity<GameState>()
+            .HasIndex(gs => gs.UserId);
+
+        modelBuilder.Entity<GameState>()
+            .Property(gs => gs.Environment)
+            .HasColumnType("text")
+            .HasConversion(
+                v => JsonSerializer.Serialize(v, JsonOptions),
+                v => JsonSerializer.Deserialize<Dictionary<string, bool>>(v,
+                         JsonOptions)
+                     ?? new Dictionary<string, bool>(),
+                new EnvironmentValueComparer());
     }
 }

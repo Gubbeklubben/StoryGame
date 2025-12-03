@@ -1,5 +1,6 @@
-using System.Text.Json;
+using api.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
 
 namespace api.Handlers;
 
@@ -10,12 +11,15 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
     {
         switch (exception)
         {
-            case JsonException exc:
-                /* TODO! Should probably perform some custom
-                 * validation of incoming (polymorphic custom) json and
-                 * provide meaningful error messages for any errors relating to
-                 * non-standard json.
-                 */
+            case InvalidStoryException exc:
+                await httpContext.Response.WriteAsJsonAsync(new ProblemDetails
+                {
+                    Status = StatusCodes.Status500InternalServerError,
+                    Title = "Invalid story",
+                    Detail = exc.Message,
+                    Instance = httpContext.Request.Path
+                }, cancellationToken);
+                return true;
             
             default:
                 logger.LogCritical(
@@ -24,7 +28,6 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
                 
                 httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
                 await httpContext.Response.WriteAsJsonAsync("Unexpected error", cancellationToken);
-                
                 return true;
         }
     }

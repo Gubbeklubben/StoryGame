@@ -1,0 +1,85 @@
+import { Link } from 'react-router-dom';
+import type { ActMinimalDto, StoryFullDto, UpdateStoryDto } from "@/api";
+import { SuccessBanner } from "@/shared/AlertBanner";
+import useAutoResizeTextarea from '@/shared/hooks/useAutoResizeTextarea';
+
+interface StorySettingsEditorViewProps {
+    story: StoryFullDto;
+    acts: ActMinimalDto[];
+    onUpdate: (patch: UpdateStoryDto) => void;
+    onDelete: () => void;
+    successMessage: string;
+}
+
+const StorySettingsEditorView: React.FC<StorySettingsEditorViewProps> = ({
+    story,
+    acts,
+    onUpdate,
+    onDelete,
+    successMessage
+}) => {
+    return <>
+        <div className="d-flex justify-content-between align-items-center gap-2">
+            <h1 className="h3 flex-grow-1">Story Settings</h1>
+            <Link 
+                to={`/build/stories/${story.storyId}/validate`}
+                className="btn btn-sm btn-outline-warning"
+            >
+                <i className="bi bi-check-circle me-2"></i>
+                Validate Story
+            </Link>
+            <button type="button" className="btn btn-sm btn-danger" onClick={onDelete} >
+                <i className="bi bi-trash me-2"></i>
+                Delete Story
+            </button>
+        </div>
+
+        {successMessage && <SuccessBanner message={successMessage} />}
+
+        <div className="d-grid gap-2 p-3 border rounded">
+            <div>
+                <label>Title</label>
+                <input
+                    value={story.title}
+                    onChange={e => onUpdate({ title: e.target.value })}
+                    className="form-control"
+                    required
+                />
+            </div>
+            <div>
+                <label>Description</label>
+                <textarea
+                    ref={useAutoResizeTextarea(story.description ?? '')}
+                    value={story.description ?? ''}
+                    onChange={e => onUpdate({ description: e.target.value })}
+                    className="form-control"
+                    maxLength={2000}
+                />
+                <div className="text-light">Max 2000 characters.</div>
+            </div>
+            <div>
+                <label>Root Act</label>
+                {acts.length === 0 ? <>
+                    <div className="text-secondary">Story has no acts yet.</div>
+                </> : <>
+                    <select
+                        className="form-select"
+                        value={story.rootActId ?? 0}
+                        onChange={e => onUpdate({ rootActId: Number(e.target.value) })}
+                    >
+                        {acts.map(
+                            (act: ActMinimalDto) => (
+                                <option key={act.actId} value={act.actId}>
+                                    {act.title}
+                                </option>
+                            )
+                        )}
+                    </select>
+                    <div className="text-light">Select the starting act for this story.</div>
+                </>}
+            </div>
+        </div>
+    </>;
+};
+
+export default StorySettingsEditorView;

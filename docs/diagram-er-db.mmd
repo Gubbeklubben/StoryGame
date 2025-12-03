@@ -1,0 +1,52 @@
+%% ERD: Core domain entities
+%% Purpose: Show main entities and relationships to support database/schema discussion.
+
+erDiagram
+  STORY {
+    int StoryId PK
+    string Title
+    string Description
+    int RootActId FK
+  }
+
+  ACT {
+    int ActId PK
+    string Title
+    string Description
+    string ImagePath
+    int StoryId FK
+  }
+
+  CHOICE {
+    int ChoiceId PK
+    string Text
+    json Statements
+    int ActId FK
+  }
+
+  GAME_STATE {
+    int GameStateId PK
+    string UserId FK
+    int CurrentActId FK
+    json Environment
+  }
+
+  USER {
+    string Id PK
+    string UserName
+    string Email
+    string PasswordHash
+  }
+
+  %% Relationships
+  STORY ||--o{ ACT : "has"
+  STORY ||--o| ACT : "root_act"
+  ACT ||--o{ CHOICE : "provides"
+  USER ||--o| GAME_STATE : "owns"
+  ACT ||--o{ GAME_STATE : "current_act_for"
+
+%% Notes:
+%% - AuthUser extends ASP.NET Identity IdentityUser (includes Email, EmailConfirmed, etc.)
+%% - Environment in GameState stores boolean variables (Dictionary<string, bool>)
+%% - Statements in Choice stores execution logic (list of Statement objects: AssignVariable, GotoStoryAct, IfElse)
+%% - Story.RootActId points to the starting Act for the story

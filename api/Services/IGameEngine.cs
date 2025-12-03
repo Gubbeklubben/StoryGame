@@ -4,5 +4,5 @@ namespace api.Services;
 
 public interface IGameEngine
 {
-    void ExecuteChoice(Choice choice, GameState gameState);
+    void Execute(IEnumerable<Statement> statements, GameState gameState);
 }

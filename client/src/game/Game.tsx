@@ -1,15 +1,19 @@
 import { Routes, Route } from 'react-router-dom';
-import StoryList from './StoryList.tsx';
-import CurrentAct from './CurrentAct.tsx';
+import CurrentAct from './CurrentAct';
+import PageNotFound from '../shared/PageNotFound';
+import ProtectedRoute from '../auth/ProtectedRoute';
+import GameIndex from './GameIndex';
 
 const Game = () => {
     return (
         <Routes>
-            {/* 'index' renders at the parent's path ("/game") */}
-            <Route index element={<StoryList />} />
+            <Route index element={<GameIndex />} />
 
-            {/* ':id' renders at "/game/:id" (e.g., /game/1) */}
-            <Route path=":id" element={<CurrentAct />} />
+            <Route element={<ProtectedRoute />}>
+                <Route path="current-act" element={<CurrentAct />} />
+            </Route>
+
+            <Route path="*" element={<PageNotFound />} />
         </Routes>
     );
 };

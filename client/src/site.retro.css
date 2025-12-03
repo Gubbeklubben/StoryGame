@@ -37,7 +37,16 @@ body.theme-retro {
 /* --- Header --- */
 .theme-retro .header-retro {
     background: var(--retro-background);
+    background-size: cover;
+    width: 100%;
+    padding: 0.5rem 0;
     border-bottom: var(--retro-border-width) dotted var(--retro-border-color);
+}
+
+/* ensure the header wrapper (sticky-top) also shows the retro background edge-to-edge */
+.theme-retro header.sticky-top {
+    background: var(--retro-background);
+    background-size: cover;
 }
 
 /* --- Cards --- */
@@ -45,6 +54,7 @@ body.theme-retro {
 .theme-retro .story-card,
 .theme-retro .chooser-card,
 .theme-retro .home-container,
+.theme-retro .story-list .card,
 .theme-retro .story-list-card .card {
     border: var(--retro-border-width) var(--retro-border-style) var(--retro-border-color);
     box-shadow: var(--retro-glow-large), var(--retro-shadow);
@@ -107,14 +117,14 @@ body.theme-retro {
 }
 
 /* --- Buttons --- */
-.theme-retro .btn-warning {
+.theme-retro .btn-play {
     background-color: var(--retro-border-color);
     color: var(--retro-dark);
     border-color: rgba(var(--c-black), 0.12);
 }
 
-.theme-retro .btn-warning:hover,
-.theme-retro .btn-warning:focus {
+.theme-retro .btn-play:hover,
+.theme-retro .btn-play:focus {
     background-color: var(--retro-dark);
     color: var(--retro-border-color);
     box-shadow: var(--retro-glow-small);

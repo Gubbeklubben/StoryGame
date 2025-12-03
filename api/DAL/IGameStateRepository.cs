@@ -4,7 +4,7 @@ namespace api.DAL;
 
 public interface IGameStateRepository
 {
-    Task<GameState?> GetGameState(bool includeStoryAct = false);
+    Task<GameState?> FindByUserId(string userId, bool includeAct = false);
     Task AddGameState(GameState gameState);
     Task UpdateGameState(GameState gameState);
 }

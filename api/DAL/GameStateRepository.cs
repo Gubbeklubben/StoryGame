@@ -5,15 +5,16 @@ namespace api.DAL;
 
 public class GameStateRepository(StoryDbContext context) : IGameStateRepository
 {
-    public async Task<GameState?> GetGameState(bool includeStoryAct = false)
+    public async Task<GameState?> FindByUserId(string userId, bool includeAct = false)
     {
-        if (!includeStoryAct)
-            return await context.GameStates.FirstOrDefaultAsync(gs => gs.GameStateId > 0);
+        if (!includeAct)
+            return await context.GameStates.FirstOrDefaultAsync(
+                gs => gs.UserId == userId);
         
         return await context.GameStates
             .Include(gs => gs.CurrentAct)
             .ThenInclude(act => act.Choices)
-            .FirstOrDefaultAsync(gs => gs.GameStateId > 0);
+            .FirstOrDefaultAsync(gs => gs.UserId == userId);
     }
     
     public async Task AddGameState(GameState gameState)
@@ -24,10 +25,8 @@ public class GameStateRepository(StoryDbContext context) : IGameStateRepository
 
     public async Task UpdateGameState(GameState gameState)
     {
-        // EF Core does not automatically detect Dictionary modifications
-        context.Entry(gameState).Property(gs => gs.Environment).IsModified = true;
+        context.GameStates.Update(gameState);
         await context.SaveChangesAsync();
-        
         /* Explicit reloads necessary because after switching to API
          * GameController no longer redirects after executing a choice.
          */

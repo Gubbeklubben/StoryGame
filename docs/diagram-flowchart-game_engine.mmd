@@ -1,0 +1,39 @@
+flowchart TD
+    %% _stopExecution retains its previous value; code does not reset it here.
+    Start(["GameEngine.Execute\nstatements, gameState"]) --> Init["Store _gameState reference"]
+    Init --> Loop{"for each\nStatement"}
+    
+    Loop -->|next statement| CheckStop{"_stopExecution already true?"}
+    Loop -->|no more statements| Cleanup["Clear _gameState reference"]
+    Cleanup --> End([Return])
+    
+    CheckStop -->|Yes| Break["Break out of loop"]
+    Break --> Cleanup
+    CheckStop -->|No| Dispatch{"Statement type"}
+    
+    %% AssignVariable
+    Dispatch -->|AssignVariable| Evaluate["Evaluate stmt.Value expression"]
+    Evaluate --> UpdateEnv["Environment[stmt.Name] = result"]
+    UpdateEnv --> Loop
+    
+    %% GotoAct
+    Dispatch -->|GotoAct| SetAct["Set CurrentActId = stmt.ActId"]
+    SetAct --> MarkStop["Set _stopExecution = true"]
+    MarkStop --> Loop
+    
+    %% IfElse
+    Dispatch -->|IfElse| ResolveVar{"Environment contains\ncondition.Name?"}
+    ResolveVar -->|Yes: true| ExecIf["Execute IfBranch\nrecursive call"]
+    ResolveVar -->|No: false| ExecElse["Execute ElseBranch\nrecursive call"]
+    
+    ExecIf --> Loop
+    ExecElse --> Loop
+    
+    %% Styling
+    classDef startEnd fill:#d4edda,stroke:#28a745,stroke-width:2px
+    classDef process fill:#d1ecf1,stroke:#0c5460,stroke-width:2px
+    classDef decision fill:#fff3cd,stroke:#856404,stroke-width:2px
+    
+    class Start,End startEnd
+    class Init,Cleanup,Break,Evaluate,UpdateEnv,SetAct,MarkStop,ExecIf,ExecElse process
+    class Loop,CheckStop,Dispatch,ResolveVar decision

@@ -2,17 +2,17 @@ using System.Text.Json.Serialization;
 
 namespace api.Models;
 
-[JsonPolymorphic(TypeDiscriminatorPropertyName = "expr_type")]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "expressionType")]
 [JsonDerivedType(typeof(Literal), "literal")]
 [JsonDerivedType(typeof(Variable), "variable")]
-public abstract class Expression
+public abstract record Expression
 {
     /* For the best explanation of the Visitor design pattern
      * that I know of, go to https://craftinginterpreters.com/representing-code.html#working-with-trees
      * and read sections 5.3.1 and 5.3.2.
      */
     public interface IVoidVisitor
-        // C# has no Void pseudo-type
+    // C# has no Void pseudo-type
     {
         void VisitLiteral(Literal expr);
         void VisitVariable(Variable expr);
@@ -22,38 +22,34 @@ public abstract class Expression
         TR VisitLiteral(Literal expr);
         TR VisitVariable(Variable expr);
     }
-    
+
     public abstract void Accept(IVoidVisitor visitor);
     public abstract TR Accept<TR>(IVisitor<TR> visitor);
-    
-    // Concrete implementations
-    public class Literal(bool value) : Expression
-    {
-        public readonly bool Value = value;
-        
-        public override void Accept(IVoidVisitor visitor)
-        {
-            visitor.VisitLiteral(this);
-        }
+}
 
-        public override TR Accept<TR>(IVisitor<TR> visitor)
-        {
-            return visitor.VisitLiteral(this);
-        }
+// Concrete implementations
+public record Literal(bool Value) : Expression
+{
+    public override void Accept(IVoidVisitor visitor)
+    {
+        visitor.VisitLiteral(this);
     }
 
-    public class Variable(string name) : Expression
+    public override TR Accept<TR>(IVisitor<TR> visitor)
     {
-        public readonly string Name = name;
-        
-        public override void Accept(IVoidVisitor visitor)
-        {
-            visitor.VisitVariable(this);
-        }
+        return visitor.VisitLiteral(this);
+    }
+}
 
-        public override TR Accept<TR>(IVisitor<TR> visitor)
-        {
-            return visitor.VisitVariable(this);
-        }
+public record Variable(string Name) : Expression
+{
+    public override void Accept(IVoidVisitor visitor)
+    {
+        visitor.VisitVariable(this);
+    }
+
+    public override TR Accept<TR>(IVisitor<TR> visitor)
+    {
+        return visitor.VisitVariable(this);
     }
 }

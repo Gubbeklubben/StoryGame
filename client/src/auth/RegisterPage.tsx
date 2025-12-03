@@ -2,6 +2,9 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import * as authService from './AuthService';
+import { validateUserRegistration } from './userValidator';
+import PasswordHelp from './PasswordHelp';
+import { ErrorBanner } from '@/shared/AlertBanner';
 
 export default function RegisterPage() {
     const [username, setUsername] = useState('');
@@ -9,6 +12,8 @@ export default function RegisterPage() {
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [fieldErrors, setFieldErrors] = useState<{ username?: string; email?: string; password?: string }>({});
+    const [showPwdHelp, setShowPwdHelp] = useState(false);
 
     const navigate = useNavigate();
 
@@ -17,11 +22,21 @@ export default function RegisterPage() {
         setLoading(true);
         setError(null);
 
+        const errors = validateUserRegistration({ username, email, password });
+        if (errors.password) setShowPwdHelp(true);
+        if (Object.keys(errors).length > 0) {
+            setFieldErrors(errors);
+            setLoading(false);
+            return;
+        }
+        setFieldErrors({});
+
         try {
             await authService.register({ username, email, password });
             navigate('/login', { state: { message: 'Registered successfully! Please log in.' } });
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Registration failed');
+            console.error(err);
+            setError(`Registration failed: ${err instanceof Error ? err.message : err}`);
         } finally {
             setLoading(false);
         }
@@ -32,11 +47,7 @@ export default function RegisterPage() {
             <div className="home-container rounded-3 py-4 px-5 mt-5">
                 <h1 className="text-center text-outline mb-4">Register</h1>
 
-                {error && (
-                    <div className="alert alert-danger text-center" role="alert">
-                        {error}
-                    </div>
-                )}
+                {error && <ErrorBanner message={error} />}
 
                 <form onSubmit={handleSubmit}>
                     <div className="mb-4">
@@ -49,9 +60,13 @@ export default function RegisterPage() {
                             id="username"
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
+                            maxLength={32}
                             required
                             disabled={loading}
                         />
+                        {fieldErrors.username && (
+                            <div className="invalid-feedback d-block">{fieldErrors.username}</div>
+                        )}
                     </div>
 
                     <div className="mb-4">
@@ -67,11 +82,26 @@ export default function RegisterPage() {
                             required
                             disabled={loading}
                         />
+                        {fieldErrors.email && (
+                            <div className="invalid-feedback d-block">{fieldErrors.email}</div>
+                        )}
                     </div>
 
                     <div className="mb-4">
                         <label htmlFor="password" className="form-label">
                             Password
+                            <button
+                                type="button"
+                                className="btn btn-link btn-sm p-0 ms-2 password-info-btn"
+                                aria-controls="passwordHelp"
+                                aria-expanded={showPwdHelp}
+                                onClick={() => setShowPwdHelp(s => !s)}
+                                title="Show password requirements"
+                            >
+                                {/* Use Bootstrap Icons for crisper rendering */}
+                                <i className="bi bi-info-circle" aria-hidden="true" />
+                                <span className="visually-hidden">Show password requirements</span>
+                            </button>
                         </label>
                         <input
                             type="password"
@@ -79,9 +109,14 @@ export default function RegisterPage() {
                             id="password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
+                            aria-describedby={showPwdHelp || !!fieldErrors.password ? 'passwordHelp' : undefined}
                             required
                             disabled={loading}
                         />
+                        {fieldErrors.password && (
+                            <div className="invalid-feedback d-block">{fieldErrors.password}</div>
+                        )}
+                        <PasswordHelp id="passwordHelp" visible={showPwdHelp || !!fieldErrors.password} />
                     </div>
 
                     <div className="d-grid gap-2">
