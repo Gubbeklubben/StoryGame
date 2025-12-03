@@ -74,13 +74,16 @@ builder.Services.AddAuthentication(options =>
         };
     });
 
+// Hent origins fra appsettings.json
+var corsOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
+
 const string corsPolicyName = "AllowReactApp";
 builder.Services.AddCors(options =>
 {
     options.AddPolicy(corsPolicyName,
         policy =>
         {
-            policy.WithOrigins("http://localhost:5173")
+            policy.WithOrigins(corsOrigins)
                 .AllowAnyHeader()
                 .AllowAnyMethod()
                 .AllowCredentials();

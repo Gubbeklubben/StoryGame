@@ -5,6 +5,8 @@ services:
     restart: unless-stopped
     environment:
       - ASPNETCORE_URLS=http://+:8080
+      - Jwt__Issuer=https://storygame.no
+      - Jwt__Audience=https://storygame.no
     expose:
       - "8080"
     networks:
